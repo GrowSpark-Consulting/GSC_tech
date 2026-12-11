@@ -18,7 +18,11 @@ const { particles, grain } = site.features;
       </video>
     </div>
   ) : (
-    <div class="bg-waves bg-waves--fallback" aria-hidden="true" />
+    <div class="bg-waves bg-waves--fallback" aria-hidden="true">
+      <div class="bg-waves__drift bg-waves__drift--a" />
+      <div class="bg-waves__drift bg-waves__drift--b" />
+      <div class="bg-waves__shafts" />
+    </div>
   )
 }
 {particles && <canvas class="bg-particles mask-fade-top" data-particles-canvas aria-hidden="true" />}
