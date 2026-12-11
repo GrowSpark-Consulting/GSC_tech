@@ -47,8 +47,9 @@ The reverse-engineering research and blueprints are the source of truth, but the
 ## Roadmap progress
 | Phase | Status |
 |---|---|
-| 0 Setup (done as part of 1) · 1 Foundations | built, awaiting Gate 1 approval |
-| 2 Layout shell … 10 Hardening, 11 i18n (optional) | not started |
+| 0 Setup (done as part of 1) · 1 Foundations | approved (Gate 1) |
+| 2 Layout shell | built, awaiting Gate 2 approval |
+| 3 Home … 10 Hardening, 11 i18n (optional) | not started |
 
 ### Phase 1 assumptions and deviations
 - `.badge--title` uses Syne 400 (the original requests weight 100, which Syne lacks); its white text colour is unverified.
@@ -56,6 +57,15 @@ The reverse-engineering research and blueprints are the source of truth, but the
 - Process-slider fade-mask stops (70% → transparent) are not from the research.
 - `container-fluid` follows the documented `px-2 / lg:px-4`; it measures 1392 px at 1440 vs 1376 px on the original.
 - Only Chromium is tested so far; Firefox/WebKit and Lighthouse runs belong to Phase 10.
+
+### Phase 2 assumptions and deviations
+- Logo and outline wordmarks are generated from `site.brand.name` until brand assets exist.
+- Footer CTA copy, offices (3 placeholders) and social profile URLs are placeholders in `src/config/site.ts`.
+- No licensed video yet: the top "waves" layer is a CSS light fall-off; the footer video slot renders only when `site.media.footer` is set.
+- Language bar omitted until i18n (Phase 11). SEO / Marketing footer links target `#seo` / `#marketing` anchors on the web-design page (built in Phase 5).
+- Nav link spacing follows the screenshot (~48 px), not the documented `0 .5rem` padding.
+- Consent cookie `site_consent` (180 days, versioned): the original's duration is unknown. There is no "change preferences" control yet; clear the cookie to see the bar again.
+- Links to pages not yet built (about, projects, services, …, cookie policy) return 404 until their phases.
 
 ## Licences of third-party assets
 Fonts: Syne, Inter, Caveat (SIL OFL, via Fontsource). UI icons: Lucide (ISC). Social marks: Simple Icons (CC0); use them per each brand's guidelines.

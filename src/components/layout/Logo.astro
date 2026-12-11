@@ -1,0 +1,15 @@
+---
+import { site } from '../../config/site';
+
+/** Text logo in place of a brand mark (brand assets not supplied yet). Height 4.5rem [R]. */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<a href="/" class:list={['logo', className]}>
+  <span class="logo__name">{site.brand.name}</span>
+  {site.brand.tagline && <span class="logo__tagline">{site.brand.tagline}</span>}
+  <span class="sr-only">, home</span>
+</a>
