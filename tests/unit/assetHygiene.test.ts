@@ -1,10 +1,14 @@
 import { describe, expect, it } from 'vitest';
-import { readdirSync, statSync } from 'node:fs';
-import { join, relative } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
 
 /**
  * Acceptance criterion 4 (implementation-roadmap.md): no proprietary asset from the original site
  * may enter this repository. Name patterns come from the research inventory (assets.md §1–§5).
+ *
+ * "The repository" is what Git could commit: tracked files plus untracked files that are not
+ * ignored. Locally supplied media kept in gitignored folders (public/media/video/, see
+ * docs/video-integration.md) is therefore allowed on disk but can never be staged by accident.
  */
 const FORBIDDEN = [
   /^obviously-(regular|medium|semibold|bold)\.(woff2?|ttf|otf)$/i,
@@ -25,21 +29,19 @@ const FORBIDDEN = [
 const SECRETS = [/^\.env(\..+)?$/, /\.(pem|key|jks|keystore|p12)$/i];
 const ALLOWED = [/^\.env\.example$/];
 
-const SKIP = new Set(['node_modules', '.git', 'dist', '.astro', 'test-results', 'playwright-report', '__out__']);
 const ROOT = join(__dirname, '..', '..');
 
-function walk(dir: string, out: string[] = []): string[] {
-  for (const name of readdirSync(dir)) {
-    if (SKIP.has(name)) continue;
-    const p = join(dir, name);
-    if (statSync(p).isDirectory()) walk(p, out);
-    else out.push(p);
-  }
-  return out;
+function git(...args: string[]): string {
+  return execFileSync('git', args, { cwd: ROOT, encoding: 'utf8' });
+}
+
+/** Every file Git would include: tracked + untracked-but-not-ignored. */
+function committableFiles(): string[] {
+  return git('ls-files', '--cached', '--others', '--exclude-standard', '-z').split('\0').filter(Boolean);
 }
 
 describe('asset hygiene', () => {
-  const files = walk(ROOT).map((p) => ({ rel: relative(ROOT, p), name: p.split(/[\\/]/).pop()! }));
+  const files = committableFiles().map((rel) => ({ rel, name: rel.split('/').pop()! }));
 
   it('contains no file named like an original proprietary asset', () => {
     const hits = files.filter((f) => FORBIDDEN.some((re) => re.test(f.name))).map((f) => f.rel);
@@ -51,6 +53,12 @@ describe('asset hygiene', () => {
       .filter((f) => SECRETS.some((re) => re.test(f.name)) && !ALLOWED.some((re) => re.test(f.name)))
       .map((f) => f.rel);
     expect(hits).toEqual([]);
+  });
+
+  it('keeps locally supplied background videos ignored by Git', () => {
+    const probes = ['public/media/video/waves-loop.mp4', 'public/media/video/any-poster.jpg', 'fish-2.mp4'];
+    const ignored = git('check-ignore', '--no-index', ...probes).split(/\r?\n/).filter(Boolean);
+    expect(ignored).toEqual(probes);
   });
 
   it('does not include the reverse-engineering research', () => {

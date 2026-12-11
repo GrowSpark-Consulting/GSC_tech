@@ -1,11 +1,14 @@
 ---
 import ArrowIcon from '../ui/ArrowIcon.astro';
-/** Services rows [R components §4.5]: divider token rules, lime number, H3 at h2 size, lime arrow circle, hover row bg. */
+import BackgroundVideo from '../ui/BackgroundVideo.astro';
+import { site } from '../../config/site';
+/** Services rows [R components §4.5]: divider token rules, lime number, H3 at h2 size, lime arrow circle, hover row bg.
+ * Background: the `services` loop centred behind the list [R: the original's fish video sits in this section]. */
 interface Props { items: { n: string; title: string; href: string }[] }
 const { items } = Astro.props;
 ---
 
-<section class="track-clip" data-section="services" aria-label="Services" data-reveal-section>
+<section class="track-clip relative" data-section="services" aria-label="Services" data-reveal-section>
   <ul>
     {items.map((s, i) => (
       <li class:list={['divider-b', i === 0 && 'divider-t']} data-reveal="content">
@@ -19,4 +22,5 @@ const { items } = Astro.props;
       </li>
     ))}
   </ul>
+  {site.media.services && <BackgroundVideo source={site.media.services} variant="section" />}
 </section>

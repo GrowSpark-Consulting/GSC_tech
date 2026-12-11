@@ -1,11 +1,15 @@
 ---
-/** Client logos [R components §4.7]: centred row of white marks, pt48 pb112; stacked on mobile. Placeholder text marks. */
+import BackgroundVideo from '../ui/BackgroundVideo.astro';
+import { site } from '../../config/site';
+/** Client logos [R components §4.7]: centred row of white marks, pt48 pb112; stacked on mobile. Placeholder text marks.
+ * Background: the `clients` loop at 25 % centred on the strip, spilling above and below it [R: the original's jelly video]. */
 interface Props { logos: string[] }
 const { logos } = Astro.props;
 ---
 
-<section class="pt-12 pb-28" data-section="logos" aria-label="Clients">
+<section class="track-clip relative pt-12 pb-28" data-section="logos" aria-label="Clients">
   <ul class="container-site flex flex-col items-center gap-10 md:flex-row md:flex-wrap md:justify-around">
     {logos.map((l) => <li class="logo-placeholder" data-placeholder>{l}</li>)}
   </ul>
+  {site.media.clients && <BackgroundVideo source={site.media.clients} variant="section" class="bg-video--faint" />}
 </section>

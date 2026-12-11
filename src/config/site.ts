@@ -9,7 +9,13 @@
 export interface VideoSource {
   webm?: string;
   mp4?: string;
+  /** Still frame shown before playback, under reduced motion, and while paused. */
   poster: string;
+  /**
+   * Second at which playback starts the first time (the poster is that exact frame, so the
+   * hand-over is invisible). Lets loops that fade in from black open on visible footage.
+   */
+  startAt?: number;
 }
 
 export const site = {
@@ -69,12 +75,36 @@ export const site = {
   },
 
   /**
-   * Background video loops [R: waves on every page, a footer loop]. No licensed replacement media
-   * exists yet, so these are null and a CSS fallback is shown (asset-replacement-plan §2.2).
+   * Background video loops, placed as in the original (docs/video-integration.md):
+   * - `waves`: top of every page (100vw × 100vh, opacity .65, masked to the top).
+   * - `services`: centred behind the home services list (100vw wide, opacity .5).
+   * - `clients`: centred behind the home client-logo strip (100vw wide, opacity .25).
+   * - `footer`: bottom-right of every footer (70vw wide, opacity .5).
+   * Like the original, no video loads below 768 px; there the waves layer shows only its poster
+   * still (approved deviation). Set an entry to null to remove that video (waves: CSS light instead).
+   * The files live in public/media/video/, which is gitignored until their licence and repository
+   * policy are confirmed: on a fresh clone they 404 and every layer degrades quietly.
    */
   media: {
-    waves: null as VideoSource | null,
-    footer: null as VideoSource | null,
+    waves: {
+      mp4: '/media/video/waves-loop.mp4',
+      poster: '/media/video/waves-loop-poster.jpg',
+    } as VideoSource | null,
+    services: {
+      mp4: '/media/video/fish-2.mp4',
+      poster: '/media/video/fish-2-poster.jpg',
+      startAt: 22,
+    } as VideoSource | null,
+    clients: {
+      mp4: '/media/video/jelly-2.mp4',
+      poster: '/media/video/jelly-2-poster.jpg',
+      startAt: 10,
+    } as VideoSource | null,
+    footer: {
+      mp4: '/media/video/bottom.mp4',
+      poster: '/media/video/bottom-poster.jpg',
+      startAt: 8,
+    } as VideoSource | null,
   },
 
   /**

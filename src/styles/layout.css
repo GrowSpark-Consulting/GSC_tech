@@ -335,14 +335,51 @@ html.menu-open { overflow: hidden; }
   height: auto;
   transform: translateX(-50%);
 }
-.footer-video {
+/* ================= Background video loops [R videos.scss] =================
+ * Exact values from the original theme. No video plays below 768 px, where the original serves none
+ * either (`<source media="(min-width: 768px)">`); only the waves layer keeps its poster still there.
+ * z-index sits under particles and grain. */
+.bg-video {
   position: absolute;
+  z-index: var(--z-bg-video);
+  display: block;
+  max-width: none; /* undo the preflight's max-width: 100% so 100vw videos can span the page */
+  aspect-ratio: 16 / 9; /* box size is known before metadata arrives */
+  pointer-events: none;
+  user-select: none;
+}
+@media (max-width: 767.98px) {
+  .bg-video:not(.bg-video--small-poster) { display: none; }
+}
+/* Top of every page: 100vw × 100vh, cover, opacity .65, opaque top half fading out below */
+.bg-video--waves {
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  aspect-ratio: auto;
+  object-fit: cover;
+  opacity: 0.65;
+  -webkit-mask-image: linear-gradient(to top, transparent, #000 50%);
+  mask-image: linear-gradient(to top, transparent, #000 50%);
+}
+/* Inside a section: full viewport width, natural height, centred on the section (may spill over it) */
+.bg-video--section {
+  top: 50%;
+  left: 50%;
+  width: 100vw;
+  height: auto;
+  transform: translate(-50%, -50%);
+  opacity: 0.5;
+}
+.bg-video--faint { opacity: 0.25; }
+/* Footer: 70vw wide, anchored bottom-right of the footer, behind the glass panel */
+.bg-video--footer {
   right: 0;
   bottom: 0;
-  z-index: -1;
   width: 70vw;
+  height: auto;
   opacity: 0.5;
-  pointer-events: none;
 }
 
 /* ================= Cookie bar [R §5.7, S colours] ================= */
@@ -392,7 +429,7 @@ html.menu-open { overflow: hidden; }
   height: 100%;
   pointer-events: none;
 }
-/* Top "waves" layer: 100 vw × 100 vh, opacity .65, masked to the top [R] */
+/* Procedural "waves" light: the fallback for the waves video (no JS, missing media) */
 .bg-waves {
   position: absolute;
   inset: 0 0 auto;
@@ -403,12 +440,7 @@ html.menu-open { overflow: hidden; }
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 25%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 25%, transparent 100%);
 }
-.bg-waves video {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-/* Placeholder until licensed footage exists [D]: an underwater-surface light built from
+/* Fallback for the waves video [D]: an underwater-surface light built from
  * procedural SVG noise (stretched horizontally into ripples), two layers drifting in opposite
  * directions (transform-only, compositor-friendly), soft diagonal light shafts and a wide surface
  * glow. Everything fades into the charcoal page by ~70 % of the viewport. Paused under reduced motion. */
@@ -455,6 +487,8 @@ html.menu-open { overflow: hidden; }
   -webkit-mask-image: radial-gradient(90% 80% at 25% 0%, #000, transparent 75%);
   mask-image: radial-gradient(90% 80% at 25% 0%, #000, transparent 75%);
 }
+/* Covered by the waves video (or, below 768 px, its poster) once the poster has loaded. */
+.bg-waves--fallback[data-covered] { display: none; }
 @keyframes waves-drift {
   from { transform: translateX(0); }
   to { transform: translateX(-1200px); }

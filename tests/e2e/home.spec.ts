@@ -79,6 +79,7 @@ test('placeholder content is flagged', async ({ page }) => {
 });
 
 test('no overflow, console errors or serious a11y issues; screenshot', async ({ page }, info) => {
+  test.setTimeout(90_000);
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
@@ -87,6 +88,13 @@ test('no overflow, console errors or serious a11y issues; screenshot', async ({ 
   await scrollThrough(page);
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.evaluate(() => window.scrollTo(0, 0));
+  // Contrast is only meaningful once reveals have finished. Parallel headless workers software-render
+  // the page at a few fps, and GSAP's lag smoothing then slows every tween, so a fixed wait can catch
+  // cards mid-fade (measured: the same happens with the background videos blocked).
+  await expect
+    .poll(() => page.locator('[data-project-card], [data-reveal]').evaluateAll((els) =>
+      els.filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.99).length), { timeout: 45_000 })
+    .toBe(0);
   const axe = await new AxeBuilder({ page }).analyze();
   expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
   expect(errors).toEqual([]);
