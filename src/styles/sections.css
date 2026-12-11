@@ -293,3 +293,54 @@
 
 /* Unlayered so it beats utilities such as `flex`: controls that need JS are hidden without it. */
 html:not(.js) [data-requires-js] { display: none; }
+
+/* ================= Project detail (/projects/<slug>) [R reference markup] ================= */
+@layer components {
+  /* Summary under the H1: fs-4 (24 px, RFS-scaled) at 75 % */
+  .project-lead { font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem); font-weight: 300; color: rgb(255 255 255 / 0.75); }
+
+  /* Tag strip: col-6 below 992 px, col-lg-2 ×4 then offset-1 col-3 for the button */
+  .tag-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1.5rem; margin: 0; }
+  .tag-strip__group { min-width: 0; }
+  .tag-strip__label {
+    font-family: var(--font-heading);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .tag-strip__values { margin: 0; padding-top: 0.5rem; }
+  .tag-strip__visit { margin-top: 2rem; }
+  @media (min-width: 992px) {
+    .container-site:has(> .tag-strip__visit) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; }
+    .container-site:has(> .tag-strip__visit) .tag-strip { grid-column: span 8; }
+    .tag-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tag-strip__visit { grid-column: 10 / span 3; margin-top: 0; justify-self: end; }
+  }
+
+  /* Case-study images: fluid container, small radius [R: Bootstrap `rounded`], neutral placeholder fill */
+  .case-media { padding-block: 3rem; }
+  .case-media--first { padding-top: 0; }
+  .case-media--triple { padding-top: 1.5rem; padding-bottom: 0; }
+  .case-media__image {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 11 / 6;
+    border-radius: var(--radius-input);
+    font-size: var(--text-sm);
+    color: rgb(255 255 255 / 0.5);
+    background: radial-gradient(70% 90% at 30% 20%, #2a2a2a, #161616); /* same neutral fill as project covers */
+  }
+  .case-media__image--portrait { aspect-ratio: 4 / 5; }
+
+  .case-mission { padding-block: 2.5rem; }
+  .case-mission__text { display: grid; gap: 1.8em; font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem); color: rgb(255 255 255 / 0.8); }
+
+  .case-text { padding-block: 2.5rem 3rem; }
+  .case-text__number { font-size: 1.25rem; color: var(--color-lime); }
+  .case-text__title { font-size: var(--text-h3); }
+  .case-text__body { margin-top: 1.5rem; color: rgb(255 255 255 / 0.8); }
+  @media (min-width: 992px) {
+    .case-text__body { margin-top: 0; padding-top: 3.5rem; }
+  }
+}

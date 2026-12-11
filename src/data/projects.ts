@@ -120,8 +120,8 @@ export const projects: ProjectRecord[] = NAMES.map((n, i) => {
 
 /**
  * Project detail page (page-specifications.md §4), structured like the reference case study:
- * cover → "Our mission" → four numbered sections, each introduced by an image (the second by a
- * three-image collage) → closing image → "Similar projects".
+ * cover image → "Our mission" → four numbered sections, each introduced by an image (the second by a
+ * three-image row) → closing image → "Similar projects".
  * THE CASE-STUDY BODY IS ONE SHARED PLACEHOLDER (implementation-plan.md: "project case-study bodies
  * other than the lago structure" ship as a clearly marked placeholder). The reference's copy and
  * screenshots are not reproduced. Images are neutral generated blocks until real ones are supplied.
@@ -138,6 +138,7 @@ export const projectDetail = {
 
 export type CaseBlock =
   | { kind: 'image'; layout: 'single' | 'triple' }
+  | { kind: 'mission' }
   | { kind: 'text'; n: string; title: string; text: string };
 
 export interface CaseStudy {
@@ -156,6 +157,8 @@ export const caseStudyPlaceholder: CaseStudy = {
     'Second mission paragraph placeholder. Replace with why the chosen platform and approach fit the client, and how the team can manage and grow the site after launch.',
   ],
   blocks: [
+    { kind: 'image', layout: 'single' }, // cover
+    { kind: 'mission' },
     { kind: 'image', layout: 'single' },
     { kind: 'text', n: '01', title: 'Section title placeholder', text: sectionText },
     { kind: 'image', layout: 'triple' },

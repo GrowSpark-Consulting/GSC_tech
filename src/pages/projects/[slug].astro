@@ -1,0 +1,57 @@
+---
+/**
+ * Project detail (page-specifications.md §4): hero (back link, name, summary) → tag strip →
+ * case-study body → "Similar projects". Content: placeholders in src/data/projects.ts.
+ * `/projects/<number>` redirects to `/projects/<slug>` [R: `/projects/32` → `/projects/lago-32`].
+ */
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Container from '../../components/ui/Container.astro';
+import Button from '../../components/ui/Button.astro';
+import GlowBlob from '../../components/ui/GlowBlob.astro';
+import SectionTitle from '../../components/ui/SectionTitle.astro';
+import TagStrip from '../../components/sections/TagStrip.astro';
+import CaseStudy from '../../components/sections/CaseStudy.astro';
+import ProjectGrid from '../../components/sections/ProjectGrid.astro';
+import { caseStudyFor, projectDetail as d, projects, type ProjectRecord } from '../../data/projects';
+import { similarProjects } from '../../scripts/projectFilter';
+
+export const getStaticPaths = (() => [
+  ...projects.map((project) => ({ params: { slug: project.slug }, props: { project } })),
+  ...projects.map((project) => ({ params: { slug: String(project.number) }, props: { redirectTo: `/projects/${project.slug}` } })),
+]) satisfies GetStaticPaths;
+
+type Props = { project: ProjectRecord; redirectTo?: never } | { project?: never; redirectTo: string };
+const props = Astro.props as Props;
+if (props.redirectTo) return Astro.redirect(props.redirectTo, 301);
+const p = props.project!;
+const similar = similarProjects(projects, p, d.similarCount);
+---
+
+<BaseLayout title={p.name} description={p.description} noindex>
+  <!-- 1. Hero [R]: 256 px top, pb64; back link, then H1 + summary (fs-4 at 75 %) 40 px below -->
+  <section class="relative pt-hero pb-16" data-section="project-hero" data-reveal-section>
+    <GlowBlob color="lime" size="16rem" class="top-[30%] right-[8%]" />
+    <Container>
+      <div data-reveal="content">
+        <Button variant="text" href="/projects" label={d.backLabel} class="btn--arrow-left" />
+      </div>
+      <h1 class="mt-10" data-reveal="content" data-placeholder>{p.name}</h1>
+      <p class="project-lead mt-2 max-w-[60rem]" data-reveal="content" data-placeholder>{p.description}</p>
+    </Container>
+  </section>
+
+  <!-- 2. Tag strip [R] -->
+  <TagStrip project={p} />
+
+  <!-- 3. Case-study body [R structure; placeholder content] -->
+  <CaseStudy study={caseStudyFor(p)} imageAlt={d.imageAlt} />
+
+  <!-- 4–5. Similar projects [R]: title pt80, cards pt64 pb112 in the fluid container -->
+  <section class="pt-20" data-section="similar-title" data-reveal-section>
+    <SectionTitle class="container-site" title={d.similarTitle} />
+  </section>
+  <section class="pt-16 pb-28" data-section="similar-projects">
+    <div class="container-fluid-site"><ProjectGrid projects={similar} /></div>
+  </section>
+</BaseLayout>

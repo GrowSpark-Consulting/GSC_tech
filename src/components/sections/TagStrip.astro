@@ -1,0 +1,46 @@
+---
+/**
+ * Project tag strip [R component-inventory TagStrip; reference markup]: label rows APPS / INDUSTRY /
+ * TYPE OF PROJECT / HOURS SPENT with badges, then a "Visit website" button when the project has a
+ * live site. 2 × 2 below 992 px; one row (2 + 2 + 2 + 2 columns, button in the last 3) from 992 px.
+ */
+import Badge from '../ui/Badge.astro';
+import Button from '../ui/Button.astro';
+import { projectDetail as d, type ProjectRecord } from '../../data/projects';
+
+interface Props { project: ProjectRecord }
+const { project: p } = Astro.props;
+const groups = [
+  { key: 'app', label: d.labels.app, values: p.app },
+  { key: 'industry', label: d.labels.industry, values: p.industry },
+  { key: 'type', label: d.labels.type, values: p.type },
+] as const;
+---
+
+<section class="relative z-[5] pb-10" data-section="project-tags" data-reveal-section>
+  <div class="container-site">
+    <dl class="tag-strip">
+      {
+        groups.map((g) => (
+          <div class="tag-strip__group" data-reveal="content">
+            <dt class="tag-strip__label">{g.label}</dt>
+            <dd class="tag-strip__values">
+              <ul class="flex flex-wrap gap-1" aria-label={g.label}>
+                {g.values.map((v) => <li><Badge variant={g.key} label={v} /></li>)}
+              </ul>
+            </dd>
+          </div>
+        ))
+      }
+      <div class="tag-strip__group" data-reveal="content">
+        <dt class="tag-strip__label">{d.labels.hours}</dt>
+        <dd class="tag-strip__values text-white/75" data-placeholder>{p.hours} {d.hoursUnit}</dd>
+      </div>
+    </dl>
+    {p.websiteUrl && (
+      <div class="tag-strip__visit" data-reveal="content">
+        <Button variant="primary" href={p.websiteUrl} external label={d.visitLabel} />
+      </div>
+    )}
+  </div>
+</section>

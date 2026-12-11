@@ -1,0 +1,60 @@
+---
+/**
+ * Case-study body [R reference markup for /projects/lago-32]: cover image, "Our mission" (H2 + large-type
+ * paragraphs at 80 %), then numbered sections (lime number, H2 at h3 size, text in the right
+ * column) between full-width images; the second image block is a three-image row (stacked < 992 px).
+ * Images span the fluid container, text uses the standard container. Content: src/data/projects.ts.
+ */
+import type { CaseStudy } from '../../data/projects';
+
+interface Props {
+  study: CaseStudy;
+  imageAlt: string;
+}
+const { study, imageAlt } = Astro.props;
+---
+
+<div class="case-study" data-section="project-body" data-placeholder>
+  {
+    study.blocks.map((b, i) =>
+      b.kind === 'mission' ? (
+        <section class="case-mission" data-reveal-section>
+          <div class="container-site">
+            <h2 data-reveal="title">{study.missionTitle}</h2>
+            <div class="case-mission__text mt-12" data-reveal="content">
+              {study.mission.map((para) => <p>{para}</p>)}
+            </div>
+          </div>
+        </section>
+      ) : b.kind === 'image' ? (
+        <section class:list={['case-media', b.layout === 'triple' ? 'case-media--triple' : i === 0 ? 'case-media--first' : '']} data-reveal-section>
+          <div class="container-fluid-site">
+            {b.layout === 'triple' ? (
+              <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                {[1, 2, 3].map((n) => (
+                  <div class="case-media__image case-media__image--portrait" role="img" aria-label={`${imageAlt} ${n} of 3`} data-reveal="content">
+                    <span aria-hidden="true">{imageAlt}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div class="case-media__image" role="img" aria-label={imageAlt} data-reveal="content">
+                <span aria-hidden="true">{imageAlt}</span>
+              </div>
+            )}
+          </div>
+        </section>
+      ) : (
+        <section class="case-text" data-reveal-section>
+          <div class="container-site grid grid-cols-1 lg:grid-cols-12 lg:gap-x-6">
+            <div class="lg:col-span-5" data-reveal="content">
+              <p class="case-text__number">{b.n}</p>
+              <h2 class="case-text__title">{b.title}</h2>
+            </div>
+            <p class="case-text__body lg:col-span-6 lg:col-start-7" data-reveal="content">{b.text}</p>
+          </div>
+        </section>
+      ),
+    )
+  }
+</div>
