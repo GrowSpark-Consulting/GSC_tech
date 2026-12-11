@@ -1,0 +1,25 @@
+---
+import { site } from '../../config/site';
+
+/**
+ * Atmosphere behind every page [R design-system §1]: top "waves" layer, fixed particle field, fixed grain.
+ * Without licensed footage the waves layer is a CSS light fall-off [D]. All layers are decorative.
+ */
+const { waves } = site.media;
+const { particles, grain } = site.features;
+---
+
+{
+  waves ? (
+    <div class="bg-waves" aria-hidden="true">
+      <video autoplay muted loop playsinline preload="metadata" poster={waves.poster} data-bg-video>
+        {waves.webm && <source src={waves.webm} type="video/webm" />}
+        {waves.mp4 && <source src={waves.mp4} type="video/mp4" />}
+      </video>
+    </div>
+  ) : (
+    <div class="bg-waves bg-waves--fallback" aria-hidden="true" />
+  )
+}
+{particles && <canvas class="bg-particles mask-fade-top" data-particles-canvas aria-hidden="true" />}
+{grain && <div class="fx-grain" aria-hidden="true" />}

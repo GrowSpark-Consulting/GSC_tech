@@ -1,0 +1,419 @@
+/*
+ * Shared layout shell [R components.md §0–§2, §4.18; interactions.md §4, §5.2, §5.7].
+ * Measurements from the reference screenshots are marked [S].
+ */
+
+@layer components {
+:root {
+  /* Stacking order. The menu layer is the highest, so no page content can paint over the open
+   * mobile menu (fixes the original's overlap defect, interactions §5.2). */
+  --z-bg-video: -3;
+  --z-particles: -2;
+  --z-grain: -1;
+  --z-rail: 10;
+  --z-cookie: 900;
+  --z-header: 1000;
+  --z-skip: 1100;
+}
+
+/* ================= Skip link [R technical §7] ================= */
+.skip-link {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: var(--z-skip);
+  padding: 0.75rem 1.25rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-lime);
+  color: var(--color-surface);
+  font-family: var(--font-heading);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+.skip-link:focus-visible { transform: none; }
+
+/* ================= Header [R: absolute overlay, not sticky, 168 px] ================= */
+.site-header {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: var(--z-header);
+  padding-block: 4rem 2rem; /* 64 + 72 logo + 32 = 168 [R height, S logo top] */
+}
+
+/* Text logo standing in for the brand mark (4.5rem tall, like --logo-height [R]) */
+.logo {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  flex-direction: column;
+  justify-content: center;
+  height: 4.5rem;
+  color: var(--color-white);
+  line-height: 1;
+}
+.logo__name {
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 2.25rem;
+  letter-spacing: -0.01em;
+}
+.logo__tagline {
+  font-family: var(--font-script);
+  font-size: 1.6rem;
+  margin-top: 0.1rem;
+}
+
+/* ---------- Desktop nav link with the squiggle underline [R interactions §4] ---------- */
+.nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.5rem 1.5rem; /* ~48 px between labels [S]; the research lists 0 .5rem [A: conflict] */
+  font-family: var(--font-body);
+  font-size: var(--text-nav);
+  font-weight: 400;
+  line-height: 1.5;
+  color: rgb(255 255 255 / 0.75);
+  transition: color 0.2s ease-in-out;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.nav-link::before {
+  content: '';
+  position: absolute;
+  left: 1.5rem;
+  right: 1.5rem;
+  bottom: -0.35rem;
+  height: 10px;
+  background-image: var(--squiggle-tile);
+  background-repeat: repeat-x;
+  background-size: 80px 10px;
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 300ms var(--ease-settle);
+  pointer-events: none;
+}
+.nav-link:hover,
+.nav-link:focus-visible,
+.nav-link[aria-expanded='true'] {
+  color: var(--color-lime);
+}
+.nav-link:hover::before,
+.nav-link:focus-visible::before,
+.nav-link[aria-current='page']::before,
+.nav-link.is-active::before {
+  transform: scaleX(1);
+  transform-origin: left center;
+  transition-timing-function: var(--ease-overshoot);
+  animation: var(--animate-waving);
+}
+.nav-link[aria-current='page'],
+.nav-link.is-active {
+  color: var(--color-white);
+}
+.nav-link[aria-current='page']:hover,
+.nav-link.is-active:hover { color: var(--color-lime); }
+/* Dropdown toggle has no squiggle on hover, only the colour change */
+.nav-link--toggle:not(.is-active)::before { display: none; }
+.nav-link__chevron {
+  color: var(--color-lime);
+  transition: transform 0.25s ease-in-out;
+}
+.nav-link[aria-expanded='true'] .nav-link__chevron { transform: rotate(180deg); }
+
+/* ---------- Click-to-open dropdown [R: .25s ease-in-out, translateY -15 → -5] ---------- */
+.nav-dropdown { position: relative; }
+.nav-dropdown__panel {
+  position: absolute;
+  top: calc(100% + 1rem);
+  left: 0.75rem;
+  min-width: 12rem;
+  padding: 0.5rem 0;
+  border-radius: var(--radius-input);
+  background: var(--color-surface);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-15px);
+  transition:
+    opacity 0.25s ease-in-out,
+    transform 0.25s ease-in-out,
+    visibility 0.25s ease-in-out;
+}
+.nav-dropdown__panel.is-open {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(-5px);
+  /* visible immediately on open, so keyboard focus can move into the panel at once */
+  transition:
+    opacity 0.25s ease-in-out,
+    transform 0.25s ease-in-out,
+    visibility 0s;
+}
+.nav-dropdown__item {
+  display: block;
+  padding: 0.5rem 1.25rem;
+  font-size: var(--text-nav);
+  font-weight: 400;
+  color: rgb(255 255 255 / 0.75);
+  transition:
+    transform 0.25s,
+    color 0.2s;
+}
+.nav-dropdown__item:hover,
+.nav-dropdown__item:focus-visible {
+  transform: translateX(4px);
+  color: var(--color-white);
+}
+.nav-dropdown__item[aria-current='page'] { color: var(--color-lime); }
+
+/* ---------- Burger [R: 30×23, three 2 px lime lines] ---------- */
+.menu-toggle {
+  position: relative;
+  z-index: 2; /* stays above the open menu so it can close it */
+  display: inline-grid;
+  width: 30px;
+  height: 23px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  box-sizing: content-box;
+  padding: 0.5rem;
+  margin: -0.5rem;
+}
+.menu-toggle span {
+  display: block;
+  width: 30px;
+  height: 2px;
+  background: var(--color-lime);
+  align-self: center;
+}
+
+/* ---------- Mobile menu [R: full width #151515, scale .8 → 1 + fade, 0.15 s] ---------- */
+.mobile-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow-y: auto;
+  padding: 9rem 1.5rem 3rem;
+  background: var(--color-surface);
+  opacity: 0;
+  transform: scale(0.8);
+  transition:
+    opacity 0.15s ease,
+    transform 0.15s ease;
+}
+.mobile-menu[hidden] { display: none; }
+.mobile-menu.is-open {
+  opacity: 1;
+  transform: none;
+}
+.mobile-menu__list {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  text-align: center;
+}
+.mobile-menu__link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  font-family: var(--font-body);
+  font-size: 1.5rem;
+  font-weight: 400;
+  line-height: 1.8;
+  color: rgb(255 255 255 / 0.75);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  transition: color 0.2s ease-in-out;
+}
+.mobile-menu__link:hover { color: var(--color-white); }
+.mobile-menu__link[aria-current='page'],
+.mobile-menu__link.is-active { color: var(--color-lime); }
+/* Bootstrap-style filled caret, drawn with borders [R: screenshot] */
+.mobile-menu__caret {
+  width: 0;
+  height: 0;
+  border-left: 0.35em solid transparent;
+  border-right: 0.35em solid transparent;
+  border-top: 0.4em solid currentColor;
+  transition: transform 0.2s ease;
+}
+.mobile-menu__link[aria-expanded='true'] .mobile-menu__caret { transform: rotate(180deg); }
+.mobile-menu__sub {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-block: 0.5rem 1rem;
+}
+.mobile-menu__sub[hidden] { display: none; }
+.mobile-menu__sublink {
+  padding: 0.15rem 0;
+  font-size: 1rem;
+  font-weight: 400;
+  color: var(--color-white);
+}
+.mobile-menu__sublink:hover,
+.mobile-menu__sublink[aria-current='page'] { color: var(--color-lime); }
+
+html.menu-open { overflow: hidden; }
+
+/* ================= Social rail [R: ≥ 992 only, top 60vh, right 10vh] ================= */
+.social-rail {
+  position: absolute;
+  top: 60vh;
+  right: 10vh;
+  z-index: var(--z-rail);
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.5rem;
+}
+@media (min-width: 992px) {
+  .social-rail { display: flex; }
+}
+.social-rail__label { font-size: var(--text-nav); font-weight: 400; }
+.social-rail__link {
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  color: var(--color-white);
+  transition: opacity 0.25s;
+}
+.social-rail__link:hover { opacity: 0.7; }
+/* Vertical outline wordmark behind the rail [R: 230×730]; vertical offset estimated [S/A] */
+.social-rail__wordmark {
+  position: absolute;
+  z-index: -1;
+  bottom: -6rem;
+  left: 50%;
+  width: 230px;
+  height: 730px;
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* ================= Footer [R §4.18] ================= */
+.footer-panel {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  max-width: 1200px; /* [S] 120–1320 px at 1440 */
+  margin-inline: auto;
+  border-radius: var(--radius-panel) var(--radius-panel) 0 0;
+  background: var(--color-glass);
+}
+.footer-link {
+  font-weight: 400;
+  color: var(--color-white);
+  transition: color 0.2s;
+}
+.footer-link:hover { color: var(--color-lime); }
+.footer-rule {
+  border: 0;
+  border-top: 1px solid var(--color-line);
+}
+.footer-wordmark {
+  position: relative;
+  height: clamp(6.5rem, 17vw, 11.5rem); /* the wordmark is cropped by the page bottom [S] */
+  overflow: hidden;
+}
+.footer-wordmark svg {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: min(730px, 92%);
+  height: auto;
+  transform: translateX(-50%);
+}
+.footer-video {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: -1;
+  width: 70vw;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ================= Cookie bar [R §5.7, S colours] ================= */
+.cookie-bar {
+  position: fixed;
+  inset: auto 0 0;
+  z-index: var(--z-cookie);
+  background: var(--color-surface);
+  padding-block: 1.25rem;
+}
+.cookie-bar[hidden] { display: none; }
+.cookie-bar__policy {
+  display: inline-block;
+  font-family: var(--font-heading);
+  font-weight: 500;
+  color: var(--color-white);
+  border-radius: 6px;
+  transition: color 0.2s;
+}
+.cookie-bar__policy:hover { color: var(--color-lime); }
+.cookie-bar__btn {
+  padding: 0.3rem 1rem;
+  border: var(--border-width) solid var(--color-lime);
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--color-lime);
+  font-family: var(--font-heading);
+  font-weight: 700;
+  font-size: 1rem;
+  line-height: 1.4;
+  cursor: pointer;
+  transition:
+    background-color 0.15s ease-in-out,
+    color 0.15s ease-in-out;
+}
+.cookie-bar__btn:hover {
+  background: var(--color-lime);
+  color: var(--color-surface);
+}
+
+/* ================= Background layers [R design-system §1] ================= */
+.bg-particles {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-particles);
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+/* Top "waves" layer: 100 vw × 100 vh, opacity .65, masked to the top [R] */
+.bg-waves {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: var(--z-bg-video);
+  height: 100vh;
+  opacity: 0.65;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 25%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 25%, transparent 100%);
+}
+.bg-waves video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+/* Placeholder until licensed footage exists: soft light from the surface [D] */
+.bg-waves--fallback {
+  background:
+    radial-gradient(60% 45% at 50% -8%, rgb(255 255 255 / 0.32), transparent 70%),
+    radial-gradient(30% 22% at 28% 6%, rgb(255 255 255 / 0.1), transparent 70%),
+    radial-gradient(34% 20% at 74% 4%, rgb(255 255 255 / 0.1), transparent 70%),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.12), transparent 60%);
+}
+}

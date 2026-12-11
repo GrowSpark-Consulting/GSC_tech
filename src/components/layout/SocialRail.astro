@@ -1,0 +1,23 @@
+---
+import Icon from '../ui/Icon.astro';
+import Wordmark from './Wordmark.astro';
+import { site } from '../../config/site';
+
+/** Floating social rail [R components §2]: home hero only, ≥ 992 px. Place it inside a relative hero. */
+---
+
+<aside class="social-rail" aria-label="Social media">
+  <Wordmark orientation="vertical" class="social-rail__wordmark" />
+  <span class="social-rail__label text-vertical">Follow us</span>
+  <ul class="flex flex-col items-center gap-3">
+    {
+      site.socials.items.map((s) => (
+        <li>
+          <a class="social-rail__link" href={s.href} target="_blank" rel="noopener noreferrer" aria-label={`${s.name} (opens in a new tab)`}>
+            <Icon name={s.icon} size={20} />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
+</aside>

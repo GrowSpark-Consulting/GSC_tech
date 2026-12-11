@@ -26,6 +26,8 @@ export function initMotion(): void {
       initParticles(c, { static: reduced }),
     );
 
+    initBackgroundVideos(reduced);
+
     if (reduced) {
       root.classList.add('no-motion');
       return;
@@ -52,4 +54,30 @@ export function initMotion(): void {
     root.classList.add('no-motion');
     console.error('[motion] init failed; content shown without animation', err);
   }
+}
+
+/**
+ * Background videos: posters only under reduced motion [D]; `data-lazy-video` loads its sources
+ * when it comes near the viewport (footer loop, asset-replacement-plan §2.2).
+ */
+function initBackgroundVideos(reduced: boolean): void {
+  document.querySelectorAll<HTMLVideoElement>('video[data-bg-video]').forEach((v) => {
+    if (reduced) {
+      v.removeAttribute('autoplay');
+      v.pause();
+      return;
+    }
+    if (!v.hasAttribute('data-lazy-video')) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting)) return;
+        v.querySelectorAll<HTMLSourceElement>('source[data-src]').forEach((s) => (s.src = s.dataset.src!));
+        v.load();
+        void v.play().catch(() => {});
+        io.disconnect();
+      },
+      { rootMargin: '400px' },
+    );
+    io.observe(v);
+  });
 }

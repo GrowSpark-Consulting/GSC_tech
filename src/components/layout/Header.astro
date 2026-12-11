@@ -1,0 +1,112 @@
+---
+import Logo from './Logo.astro';
+import Icon from '../ui/Icon.astro';
+import { isActive, isGroup, isGroupActive, mainNav } from '../../data/navigation';
+
+/**
+ * Site header [R components §1]: absolute overlay, not sticky. ≥ 992 px inline nav with a
+ * click-to-open services dropdown; below, a burger that opens the full-screen menu.
+ */
+const path = Astro.url.pathname;
+const current = (href: string) => (isActive(href, path) ? 'page' : undefined);
+---
+
+<header id="top" class="site-header" data-header>
+  <div class="container-site flex items-center justify-between">
+    <Logo />
+
+    <nav class="hidden lg:block" aria-label="Main">
+      <ul class="flex items-center">
+        {
+          mainNav.map((item, i) =>
+            isGroup(item) ? (
+              <li class="nav-dropdown" data-dropdown>
+                <button
+                  type="button"
+                  class:list={['nav-link nav-link--toggle', isGroupActive(item, path) && 'is-active']}
+                  aria-expanded="false"
+                  aria-controls={`nav-dropdown-${i}`}
+                  data-dropdown-toggle
+                >
+                  {item.label}
+                  <Icon name="arrow-down" size={16} class="nav-link__chevron" />
+                </button>
+                <ul id={`nav-dropdown-${i}`} class="nav-dropdown__panel" data-dropdown-panel>
+                  {item.children.map((c) => (
+                    <li>
+                      <a class="nav-dropdown__item" href={c.href} aria-current={c.href.includes('#') ? undefined : current(c.href)}>
+                        {c.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ) : (
+              <li>
+                <a class="nav-link" href={item.href} aria-current={current(item.href)}>
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
+        }
+      </ul>
+    </nav>
+
+    <button
+      type="button"
+      class="menu-toggle lg:hidden"
+      aria-expanded="false"
+      aria-controls="mobile-menu"
+      aria-label="Open navigation"
+      data-menu-toggle
+    >
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+
+  <div id="mobile-menu" class="mobile-menu" hidden data-mobile-menu>
+    <nav aria-label="Main mobile">
+      <ul class="mobile-menu__list">
+        {
+          mainNav.map((item, i) =>
+            isGroup(item) ? (
+              <li class="flex flex-col items-center">
+                <button
+                  type="button"
+                  class:list={['mobile-menu__link', isGroupActive(item, path) && 'is-active']}
+                  aria-expanded="false"
+                  aria-controls={`mobile-sub-${i}`}
+                  data-submenu-toggle
+                >
+                  {item.label}
+                  <span class="mobile-menu__caret" aria-hidden="true" />
+                </button>
+                <ul id={`mobile-sub-${i}`} class="mobile-menu__sub" hidden>
+                  {item.children.map((c) => (
+                    <li>
+                      <a class="mobile-menu__sublink" href={c.href} aria-current={c.href.includes('#') ? undefined : current(c.href)}>
+                        {c.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </li>
+            ) : (
+              <li>
+                <a class="mobile-menu__link" href={item.href} aria-current={current(item.href)}>
+                  {item.label}
+                </a>
+              </li>
+            ),
+          )
+        }
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<script>
+  import { initHeader } from '../../scripts/header';
+  initHeader();
+</script>

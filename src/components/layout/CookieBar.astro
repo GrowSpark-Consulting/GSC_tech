@@ -1,0 +1,28 @@
+---
+import { site } from '../../config/site';
+
+/**
+ * Cookie consent bar [R interactions §5.7]: fixed bottom, "Only essentials" / "I agree" + policy link.
+ * Hidden in the HTML and revealed by script only when no valid choice is stored, so visitors without JS
+ * (who receive no optional cookies) never see a bar that can't work. Wording is our own.
+ */
+const { cookies } = site;
+---
+
+<div id="cookie-bar" class="cookie-bar" role="region" aria-label="Cookie consent" hidden data-cookie-bar>
+  <div class="container-site flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+    <p class="font-normal">
+      This website uses cookies to improve your experience.
+      <a class="cookie-bar__policy ml-1" href={cookies.policyHref}>Cookie Policy</a>
+    </p>
+    <div class="ml-auto flex gap-2">
+      <button type="button" class="cookie-bar__btn" data-consent="essential">Only essentials</button>
+      <button type="button" class="cookie-bar__btn" data-consent="all">I agree</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { initCookieBar } from '../../scripts/cookieBar';
+  initCookieBar();
+</script>

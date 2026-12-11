@@ -112,9 +112,12 @@ test.describe('style guide', () => {
     await expect(page.locator('html')).not.toHaveClass(/lenis/);
   });
 
-  test('no serious or critical accessibility violations', async ({ page }) => {
+  test('no serious or critical accessibility violations', async ({ page, context }) => {
+    // Record a consent choice so the fixed cookie bar doesn't overlap content during the scan.
+    await context.addCookies([{ name: 'site_consent', value: `essential.1.${Date.now()}`, url: 'http://localhost:4329' }]);
     await page.goto(URL);
     await scrollThrough(page);
+    await page.evaluate(() => window.scrollTo(0, 0));
     const results = await new AxeBuilder({ page }).analyze();
     const bad = results.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical');
     expect(bad.map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);
@@ -139,7 +142,7 @@ test.describe('reduced motion', () => {
     );
     expect(hidden).toBe(0);
     expect(await page.locator('.split-char').count()).toBe(0);
-    await expect(page.locator('canvas[data-particles-canvas]')).toHaveAttribute('data-particles', 'ready');
+    await expect(page.locator('main canvas[data-particles-canvas]')).toHaveAttribute('data-particles', 'ready');
   });
 });
 

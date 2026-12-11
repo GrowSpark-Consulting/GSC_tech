@@ -1,7 +1,7 @@
 ---
 /**
- * Phase 1 base layout: document head, fonts, tokens, `.js` gate and motion bootstrap.
- * Header, footer, background layers and cookie bar are added in Phase 2.
+ * Base layout: head, fonts, tokens, `.js` gate, background layers, header, footer, cookie bar
+ * and the motion bootstrap (component-inventory §2).
  */
 import '@fontsource/syne/latin-400.css';
 import '@fontsource/syne/latin-500.css';
@@ -14,6 +14,10 @@ import '@fontsource/inter/latin-700.css';
 import '@fontsource/caveat/latin-400.css';
 import '../styles/global.css';
 import { site } from '../config/site';
+import BackgroundLayers from '../components/layout/BackgroundLayers.astro';
+import Header from '../components/layout/Header.astro';
+import SiteFooter from '../components/layout/SiteFooter.astro';
+import CookieBar from '../components/layout/CookieBar.astro';
 
 interface Props {
   title: string;
@@ -35,7 +39,14 @@ const { title, description, noindex = false } = Astro.props;
     <script is:inline>document.documentElement.classList.add('js');</script>
   </head>
   <body>
-    <slot />
+    <a class="skip-link" href="#wrap">Skip to content</a>
+    <BackgroundLayers />
+    <Header />
+    <main id="wrap" tabindex="-1" class="relative outline-none">
+      <slot />
+    </main>
+    <SiteFooter />
+    <CookieBar />
     <script>
       import { initMotion } from '../scripts/motion';
       initMotion();

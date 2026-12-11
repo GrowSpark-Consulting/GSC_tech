@@ -1,12 +1,20 @@
 ---
+/**
+ * Placeholder home: shows the Phase 2 shell (header, background, social rail, footer, cookie bar)
+ * on an otherwise blank page for Gate 2. The real home page is built in Phase 3.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
+import SocialRail from '../components/layout/SocialRail.astro';
 ---
 
 <BaseLayout title="Home" noindex>
-  <main id="wrap">
-    <Container class="pt-hero pb-30">
-      <p class="text-lead-muted">Placeholder. The home page is built in Phase 3.</p>
+  <section class="track-clip relative min-h-screen pt-hero pb-30" aria-label="Placeholder hero">
+    <SocialRail />
+    <Container>
+      <p class="text-lead-muted max-w-xl">
+        Placeholder. The home page is built in Phase 3; this page shows the shared layout shell.
+      </p>
     </Container>
-  </main>
+  </section>
 </BaseLayout>

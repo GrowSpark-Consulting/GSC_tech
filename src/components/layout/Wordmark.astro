@@ -1,0 +1,41 @@
+---
+import { site } from '../../config/site';
+
+/**
+ * Outline wordmark built from the brand name [D: replaces the original's outline logo SVGs,
+ * asset-replacement-plan §2.3]. Horizontal (footer, 730×146) or vertical (social rail, 230×730).
+ */
+interface Props {
+  orientation?: 'horizontal' | 'vertical';
+  text?: string;
+  class?: string;
+}
+const { orientation = 'horizontal', text = site.brand.name.toLowerCase(), class: className } = Astro.props;
+const vertical = orientation === 'vertical';
+const w = vertical ? 230 : 730;
+const h = vertical ? 730 : 280; // horizontal glyphs are tall so the footer crops them [S]
+---
+
+<svg
+  class={className}
+  viewBox={`0 0 ${w} ${h}`}
+  width={w}
+  height={h}
+  fill="none"
+  aria-hidden="true"
+  focusable="false"
+>
+  <text
+    x={vertical ? 0 : 0}
+    y={vertical ? 0 : 250}
+    transform={vertical ? 'translate(48 6) rotate(90)' : undefined}
+    textLength={(vertical ? h : w) - 12}
+    lengthAdjust="spacingAndGlyphs"
+    font-family="Syne, helvetica, arial, sans-serif"
+    font-weight="500"
+    font-size={vertical ? 180 : 290}
+    stroke="rgb(255 255 255 / 0.18)"
+    stroke-width="2"
+    vector-effect="non-scaling-stroke">{text}</text
+  >
+</svg>
