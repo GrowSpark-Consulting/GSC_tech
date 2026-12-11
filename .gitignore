@@ -1,0 +1,31 @@
+# Dependencies and build output
+node_modules/
+dist/
+.astro/
+
+# Test artefacts
+test-results/
+playwright-report/
+tests/visual/__out__/
+coverage/
+
+# Environment and secrets: never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.jks
+*.keystore
+*.p12
+
+# Reverse-engineering research stays outside this repository
+reverse-engineering/
+research/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.log
