@@ -425,7 +425,6 @@ html.menu-open { overflow: hidden; }
   inset: 0 auto 0 0;
   width: calc(100% + 1200px);
   background-repeat: repeat;
-  filter: blur(2px);
   will-change: transform;
 }
 .bg-waves__drift--a {
