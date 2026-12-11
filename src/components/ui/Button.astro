@@ -1,0 +1,53 @@
+---
+import ArrowIcon from './ArrowIcon.astro';
+
+/**
+ * Button [R design-system §5, component-inventory §3].
+ * primary · outline · text (card CTA, reacts to a parent `.group` hover) · arrow (left | right).
+ */
+interface Props {
+  variant?: 'primary' | 'outline' | 'text' | 'arrow';
+  direction?: 'left' | 'right';
+  href?: string;
+  label?: string;
+  external?: boolean;
+  type?: 'button' | 'submit' | 'reset';
+  class?: string;
+  /** Accessible name for the arrow-only variant (no visible label). */
+  ariaLabel?: string;
+  [key: `data-${string}`]: unknown;
+}
+const {
+  variant = 'primary',
+  direction = 'right',
+  href,
+  label,
+  external = false,
+  type = 'button',
+  class: className,
+  ariaLabel,
+  ...rest
+} = Astro.props;
+
+const isArrow = variant === 'arrow';
+const classes = [
+  'btn',
+  `btn--${variant}`,
+  isArrow && `btn--arrow-${direction}`,
+  className,
+]
+  .filter(Boolean)
+  .join(' ');
+const Tag = href ? 'a' : 'button';
+const linkAttrs = href
+  ? { href, ...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {}) }
+  : { type };
+const name = isArrow ? (ariaLabel ?? (direction === 'left' ? 'Previous' : 'Next')) : ariaLabel;
+const showLabelFirst = variant === 'primary' || variant === 'outline';
+---
+
+<Tag class={classes} aria-label={name} {...linkAttrs} {...rest}>
+  {showLabelFirst && <span class="btn__label">{label}<slot /></span>}
+  <span class="btn__circle"><ArrowIcon class="btn__arrow" /></span>
+  {variant === 'text' && <span class="btn__label">{label}<slot /></span>}
+</Tag>

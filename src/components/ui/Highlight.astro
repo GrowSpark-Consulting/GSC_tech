@@ -1,0 +1,32 @@
+---
+/**
+ * Hand-drawn lime stroke under a word [R: o_text_highlight]. The paths are our own drawing [D].
+ * `data-highlight` tells titleReveal to keep this span whole.
+ */
+interface Props {
+  variant?: 'squiggle' | 'underline';
+  class?: string;
+}
+const { variant = 'squiggle', class: className } = Astro.props;
+const d =
+  variant === 'squiggle'
+    ? 'M2 8 C10 2 18 2 26 8 S42 14 50 8 S66 2 74 8 S90 14 98 8 S114 2 118 6'
+    : 'M2 9 Q40 3 80 6 T118 5';
+---
+
+<span class:list={['highlight', className]} data-highlight
+  ><slot /><svg
+    class="highlight__svg"
+    viewBox="0 0 120 12"
+    preserveAspectRatio="none"
+    fill="none"
+    aria-hidden="true"
+    focusable="false"
+    ><path
+      d={d}
+      stroke="currentColor"
+      stroke-width="3"
+      stroke-linecap="round"
+      vector-effect="non-scaling-stroke"></path></svg
+  ></span
+>

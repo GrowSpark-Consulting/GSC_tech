@@ -1,0 +1,9 @@
+---
+/** Outline text [R]: transparent fill, 2 px white stroke. Inline; works inside headings. */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<span class:list={['text-stroke', className]}><slot /></span>

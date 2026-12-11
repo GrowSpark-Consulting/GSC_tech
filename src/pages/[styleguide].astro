@@ -1,0 +1,379 @@
+---
+/**
+ * /_styleguide: not linked, noindex. Shows every Phase 1 token and primitive for approval (Gate 1).
+ * Astro skips page files that start with "_", so the route is produced by a static param.
+ * Sample text is neutral placeholder text, not marketing copy.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from '../components/ui/Container.astro';
+import Section from '../components/ui/Section.astro';
+import SectionTitle from '../components/ui/SectionTitle.astro';
+import Button from '../components/ui/Button.astro';
+import Badge from '../components/ui/Badge.astro';
+import NumberBadge from '../components/ui/NumberBadge.astro';
+import GlassCard from '../components/ui/GlassCard.astro';
+import GlowBlob from '../components/ui/GlowBlob.astro';
+import StrokeText from '../components/ui/StrokeText.astro';
+import Highlight from '../components/ui/Highlight.astro';
+import ScriptNote from '../components/ui/ScriptNote.astro';
+import ArrowIcon from '../components/ui/ArrowIcon.astro';
+import Icon from '../components/ui/Icon.astro';
+import { ICON_NAMES } from '../components/ui/icons';
+
+export function getStaticPaths() {
+  return [{ params: { styleguide: '_styleguide' } }];
+}
+
+const colours = [
+  { name: 'bg', hex: '#000000', cls: 'bg-bg' },
+  { name: 'surface', hex: '#151515', cls: 'bg-surface' },
+  { name: 'line', hex: '#434343', cls: 'bg-line' },
+  { name: 'plum', hex: '#654064', cls: 'bg-plum' },
+  { name: 'mint', hex: '#72F5E3', cls: 'bg-mint' },
+  { name: 'lime', hex: '#E7FE56', cls: 'bg-lime' },
+  { name: 'lavender', hex: '#D5BFF0', cls: 'bg-lavender' },
+  { name: 'text', hex: '#FFFFFF', cls: 'bg-white' },
+  { name: 'glass', hex: 'rgba(255,255,255,.06)', cls: 'bg-glass' },
+  { name: 'hover-row', hex: 'rgba(255,255,255,.08)', cls: 'bg-hover-row' },
+  { name: 'subtle', hex: 'rgba(255,255,255,.1)', cls: 'bg-subtle' },
+  { name: 'glass-border', hex: 'rgba(255,255,255,.3)', cls: 'bg-glass-border' },
+];
+const spacing = [
+  { px: 40, cls: 'h-10' },
+  { px: 48, cls: 'h-12' },
+  { px: 64, cls: 'h-16' },
+  { px: 80, cls: 'h-20' },
+  { px: 112, cls: 'h-28' },
+  { px: 120, cls: 'h-30' },
+  { px: 256, cls: 'h-hero' },
+];
+const radii = [
+  { name: 'pill 50px', cls: 'rounded-pill' },
+  { name: 'card 20px', cls: 'rounded-card' },
+  { name: 'input 10px', cls: 'rounded-input' },
+  { name: 'panel 80px (top)', cls: 'rounded-t-panel' },
+];
+const pastel = ['bg-lavender', 'bg-lime', 'bg-mint'];
+---
+
+<BaseLayout title="Style guide" noindex>
+  <div class="fx-grain" aria-hidden="true"></div>
+  <main id="wrap" class="relative">
+    <!-- Intro -->
+    <Section pt="hero" pb={64}>
+      <GlowBlob color="lime" class="top-40 right-[10%]" />
+      <Container>
+        <p class="font-script text-2xl text-lavender">Phase 1 · Foundations</p>
+        <h1 data-testid="type-h1" data-reveal="title">
+          Style <Highlight>guide</Highlight>
+        </h1>
+        <p class="text-lead-muted mt-6 max-w-2xl">
+          Every token and primitive for review at 1440, 820 and 390 px. Viewport:
+          <strong data-viewport>—</strong>.
+        </p>
+      </Container>
+    </Section>
+
+    <!-- 1. Colours -->
+    <Section pb={80} aria-labelledby="sg-colours">
+      <Container>
+        <h2 id="sg-colours" class="mb-10">Colours</h2>
+        <ul class="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-6">
+          {
+            colours.map((c) => (
+              <li>
+                <div class={`${c.cls} h-20 rounded-card border border-glass-border`} />
+                <p class="mt-2 text-sm font-semibold">{c.name}</p>
+                <p class="text-sm opacity-75">{c.hex}</p>
+              </li>
+            ))
+          }
+        </ul>
+      </Container>
+    </Section>
+
+    <!-- 2. Typography -->
+    <Section pb={80} aria-labelledby="sg-type">
+      <Container>
+        <h2 id="sg-type" class="mb-10">Typography</h2>
+        <div class="space-y-10">
+          <div>
+            <p class="text-sm opacity-75">display · Syne 500 · 59.25 / 91.5 / 120 <span data-measure="display"></span></p>
+            <div class="track-clip"><p class="text-display-style whitespace-nowrap" data-testid="type-display">Display <StrokeText>Sample</StrokeText></p></div>
+          </div>
+          <div>
+            <p class="text-sm opacity-75">h1 · Syne 600 · 45.12 / 65.76 / 84 <span data-measure="h1"></span></p>
+            <div><p class="font-heading text-h1 font-semibold">Heading level one</p></div>
+          </div>
+          <div>
+            <p class="text-sm opacity-75">h2 · Syne 600 · 31.78 / 41.45 / 50 <span data-measure="h2"></span></p>
+            <div><h3 class="text-h2" data-testid="type-h2">Heading level two</h3></div>
+          </div>
+          <div>
+            <p class="text-sm opacity-75">h3 · Syne 600 · 28 <span data-measure="h3"></span></p>
+            <div><h3 data-testid="type-h3">Heading level three</h3></div>
+          </div>
+          <div>
+            <p class="text-sm opacity-75">body · Inter 300 · 18 / 1.8 <span data-measure="body"></span></p>
+            <div>
+              <p class="max-w-3xl" data-testid="type-body">
+                Body text sample. The quick brown fox jumps over the lazy dog. Pack my box with five dozen
+                liquor jugs. <strong>Bold fragment</strong> and an <a class="inline-link" href="#sg-type">inline link</a>.
+              </p>
+            </div>
+          </div>
+          <div class="grid gap-6 md:grid-cols-3">
+            <div><p class="text-sm opacity-75">FAQ question · Inter 400 · 26</p><div class="text-faq font-normal">Question sample?</div></div>
+            <div><p class="text-sm opacity-75">nav · Inter 400 · 16 · 75 %</p><div class="text-nav font-normal opacity-75">nav item</div></div>
+            <div><p class="text-sm opacity-75">article h1 · 32 → 72 at ≥ 992</p><div class="font-heading text-article-h1-sm lg:text-article-h1 font-semibold leading-tight">Article</div></div>
+          </div>
+        </div>
+      </Container>
+    </Section>
+
+    <!-- 3. Typographic devices -->
+    <Section pb={80} aria-labelledby="sg-devices">
+      <Container>
+        <h2 id="sg-devices" class="mb-10">Typographic devices</h2>
+        <div class="grid gap-12 lg:grid-cols-2">
+          <div class="space-y-8">
+            <h3 class="text-h2"><StrokeText>Outline</StrokeText> and solid</h3>
+            <h3 class="text-h2">Squiggle <Highlight>highlight</Highlight></h3>
+            <h3 class="text-h2">Underline <Highlight variant="underline">highlight</Highlight></h3>
+          </div>
+          <div class="relative flex min-h-64 flex-wrap items-start gap-16 pt-4">
+            <ScriptNote text="Script note, 15°" rotate={15} arrow="twirl" />
+            <ScriptNote text="Script note, 20°" rotate={20} arrow="curved" />
+            <span class="text-vertical text-nav font-normal opacity-75">Vertical text</span>
+          </div>
+        </div>
+      </Container>
+    </Section>
+
+    <!-- 4. Buttons -->
+    <Section pb={80} aria-labelledby="sg-buttons">
+      <Container>
+        <h2 id="sg-buttons" class="mb-10">Buttons</h2>
+        <div class="flex flex-wrap items-center gap-6" data-testid="buttons">
+          <Button variant="primary" href="#sg-buttons" label="Primary button" />
+          <Button variant="outline" href="#sg-buttons" label="Outline button" />
+          <Button variant="text" href="#sg-buttons" label="Text button" />
+          <Button variant="arrow" direction="left" ariaLabel="Previous slide" />
+          <Button variant="arrow" direction="right" ariaLabel="Next slide" />
+          <span class="inline-flex items-center gap-2 text-sm opacity-75">
+            ArrowIcon <ArrowIcon class="text-lime" />
+          </span>
+        </div>
+        <GlassCard class="group mt-10 max-w-md p-8">
+          <h3 class="mb-4">Card hover</h3>
+          <p class="mb-6 opacity-75">Hovering anywhere on this card turns the text button mint.</p>
+          <Button variant="text" href="#sg-buttons" label="Discover more" />
+        </GlassCard>
+      </Container>
+    </Section>
+
+    <!-- 5. Badges -->
+    <Section pb={80} aria-labelledby="sg-badges">
+      <Container>
+        <h2 id="sg-badges" class="mb-10">Badges</h2>
+        <div class="flex flex-wrap gap-3">
+          <Badge variant="industry" label="Industry" />
+          <Badge variant="type" label="Type" />
+          <Badge variant="app" label="App" />
+        </div>
+        <div class="mt-6 inline-flex rounded-card bg-lavender p-6"><Badge variant="sm" label="Small on light" /></div>
+        <h3 class="mt-10 text-h2">
+          <StrokeText>Pack</StrokeText> <Badge variant="title" color="lavender" label="100h min." />
+          <Badge variant="title" color="mint" label="25h min." />
+          <Badge variant="title" color="lime" label="10h min." />
+        </h3>
+      </Container>
+    </Section>
+
+    <!-- 6. Number badges + pastel cards -->
+    <Section pb={80} aria-labelledby="sg-numbers">
+      <Container>
+        <h2 id="sg-numbers" class="mb-10">Number badges</h2>
+        <ul class="grid gap-6 lg:grid-cols-3">
+          {
+            pastel.map((bg, i) => (
+              <li class={`${bg} rounded-card p-8 text-black`}>
+                <NumberBadge n={i + 1} size={i === 2 ? 'sm' : 'md'} />
+                <h3 class="mt-6">Card title</h3>
+                <p class="mt-2 font-normal">Short card text on a pastel fill.</p>
+              </li>
+            ))
+          }
+        </ul>
+      </Container>
+    </Section>
+
+    <!-- 7. Icons -->
+    <Section pb={80} aria-labelledby="sg-icons">
+      <Container>
+        <h2 id="sg-icons" class="mb-10">Icons</h2>
+        <ul class="grid grid-cols-3 gap-6 sm:grid-cols-6 lg:grid-cols-11">
+          {
+            ICON_NAMES.map((name) => (
+              <li class="flex flex-col items-center gap-2 text-sm">
+                <Icon name={name} class={name === 'check' ? 'text-mint' : name === 'plus' || name === 'minus' ? 'text-lavender' : 'text-white'} />
+                <span class="opacity-75">{name}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="mt-6 text-sm opacity-75">UI icons: Lucide (ISC). Social marks: Simple Icons (CC0).</p>
+      </Container>
+    </Section>
+
+    <!-- 8. Glass + glows -->
+    <Section pb={80} aria-labelledby="sg-glass">
+      <Container>
+        <h2 id="sg-glass" class="mb-10">Glass cards and glows</h2>
+        <div class="grid gap-6 lg:grid-cols-3">
+          <GlassCard class="p-8"><h3>Default</h3><p class="mt-2 opacity-75">Glass fill, blur, masked border.</p></GlassCard>
+          <GlassCard variant="glow" class="p-8"><h3>Glow</h3><p class="mt-2 opacity-75">Lavender and lime blobs.</p></GlassCard>
+          <GlassCard variant="flat" class="p-8"><h3>Flat</h3><p class="mt-2 opacity-75">Testimonial style.</p></GlassCard>
+        </div>
+        <div class="relative mt-10 h-64 overflow-hidden rounded-card bg-surface">
+          <GlowBlob color="lime" class="top-8 left-[15%]" />
+          <GlowBlob color="lavender" class="top-8 right-[15%]" />
+          <p class="absolute bottom-4 left-6 text-sm opacity-75">Glow blobs: lime, lavender</p>
+        </div>
+      </Container>
+    </Section>
+
+    <!-- 9. Effects -->
+    <Section pb={80} aria-labelledby="sg-effects">
+      <Container>
+        <h2 id="sg-effects" class="mb-10">Effects</h2>
+        <div class="grid gap-6 lg:grid-cols-2">
+          <div>
+            <div class="fx-grain-local h-40 rounded-card bg-surface"></div>
+            <p class="mt-2 text-sm opacity-75">Grain (generated SVG noise; the page also has the fixed overlay)</p>
+          </div>
+          <div>
+            <div class="flex h-40 items-center rounded-card bg-surface px-6">
+              <span class="fx-squiggle animate-waving block h-[10px] w-full"></span>
+            </div>
+            <p class="mt-2 text-sm opacity-75">Squiggle tile + waving keyframe (3 s)</p>
+          </div>
+        </div>
+        <div class="track-clip mask-fade-x mt-10 rounded-card bg-surface py-6">
+          <div class="animate-marquee flex w-max gap-12 whitespace-nowrap">
+            {Array.from({ length: 16 }, (_, i) => <span class={`font-heading text-h3 ${i % 2 ? 'text-stroke' : ''}`}>Loop</span>)}
+          </div>
+          <div class="animate-marquee-reverse mt-4 flex w-max gap-12 whitespace-nowrap">
+            {Array.from({ length: 16 }, (_, i) => <span class={`font-heading text-h3 ${i % 2 ? '' : 'text-stroke'}`}>Loop</span>)}
+          </div>
+        </div>
+        <p class="mt-2 text-sm opacity-75">marquee / marquee-reverse keyframes (20 s below 992 px, 60 s above) inside a fade-x mask; paused under reduced motion</p>
+      </Container>
+    </Section>
+
+    <!-- 10. Layout -->
+    <Section pb={80} aria-labelledby="sg-layout">
+      <Container>
+        <h2 id="sg-layout" class="mb-10">Layout</h2>
+        <h3 class="mb-4">Containers</h3>
+      </Container>
+      <Container><div class="rounded-input bg-subtle p-3 text-sm">container: <span data-measure-width>—</span></div></Container>
+      <Container size="fluid" class="mt-3"><div class="rounded-input bg-glass p-3 text-sm">container-fluid: <span data-measure-width>—</span></div></Container>
+      <Container class="mt-12">
+        <div class="grid gap-12 lg:grid-cols-2">
+          <div>
+            <h3 class="mb-4">Section spacing</h3>
+            <div class="flex items-end gap-3">
+              {spacing.map((s) => (
+                <div class="text-center text-sm">
+                  <div class={`${s.cls} w-10 rounded-t-input bg-plum`} />
+                  <span class="opacity-75">{s.px}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+          <div>
+            <h3 class="mb-4">Radii</h3>
+            <div class="flex flex-wrap gap-4">
+              {radii.map((r) => (
+                <div class="text-center text-sm">
+                  <div class={`${r.cls} h-20 w-32 border-2 border-glass-border bg-glass`} />
+                  <span class="opacity-75">{r.name}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+        <h3 class="mt-12 mb-4">Dividers (token <code>--divider-width</code>: 2px)</h3>
+        <ul data-testid="dividers">
+          {['01', '02', '03'].map((n) => (
+            <li class="divider-b flex items-center gap-8 py-6 transition-colors duration-250 first:divider-t hover:bg-hover-row">
+              <span class="text-sm text-lime">{n}</span><span class="font-heading text-h3 font-semibold">Divided row</span>
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </Section>
+
+    <!-- 11. Section titles -->
+    <Section pb={80} reveal aria-label="Section titles">
+      <Container class="space-y-16">
+        <SectionTitle title="Section title" action={{ href: '#sg-layout', label: 'Action (12)' }} />
+        <SectionTitle title="Centred title" align="center" />
+      </Container>
+    </Section>
+
+    <!-- 12. Motion -->
+    <Section pt={120} pb={120} reveal aria-labelledby="sg-motion">
+      <Container>
+        <h2 id="sg-motion" data-reveal="title" data-testid="reveal-title">
+          Letter <StrokeText>reveal</StrokeText> demo
+        </h2>
+        <div class="mt-10 grid gap-6 lg:grid-cols-3">
+          {[1, 2, 3].map((n) => (
+            <GlassCard class="p-8" data-reveal="content">
+              <NumberBadge n={n} class="bg-subtle" />
+              <h3 class="mt-4">Content reveal {n}</h3>
+              <p class="mt-2 opacity-75">Staggered by 0.2 s with a 1° settle.</p>
+            </GlassCard>
+          ))}
+        </div>
+      </Container>
+    </Section>
+
+    <!-- 13. Particles -->
+    <Section pb={120} aria-labelledby="sg-particles">
+      <Container>
+        <h2 id="sg-particles" class="mb-10">Particles</h2>
+        <div class="relative h-80 overflow-hidden rounded-card bg-black">
+          <canvas data-particles-canvas class="mask-fade-top absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
+        </div>
+        <p class="mt-2 text-sm opacity-75">2,000 dots at ≥ 992 px, 400 below; static frame under reduced motion; hover for the bubble effect.</p>
+      </Container>
+    </Section>
+  </main>
+
+  <script>
+    // Style-guide only: print live computed values so the scale can be checked at any width.
+    const fill = () => {
+      const vp = document.querySelector('[data-viewport]');
+      if (vp) vp.textContent = `${window.innerWidth} px`;
+      const map: Record<string, string> = {
+        display: '[data-testid="type-display"]',
+        h1: '[data-testid="type-h1"]',
+        h2: '[data-testid="type-h2"]',
+        h3: '[data-testid="type-h3"]',
+        body: '[data-testid="type-body"]',
+      };
+      document.querySelectorAll<HTMLElement>('[data-measure]').forEach((el) => {
+        const t = document.querySelector(map[el.dataset.measure ?? ''] ?? '');
+        if (t) el.textContent = `→ now ${parseFloat(getComputedStyle(t).fontSize).toFixed(2)} px`;
+      });
+      document.querySelectorAll<HTMLElement>('[data-measure-width]').forEach((el) => {
+        el.textContent = `${Math.round(el.closest('.container-site, .container-fluid-site')!.getBoundingClientRect().width)} px`;
+      });
+    };
+    fill();
+    window.addEventListener('resize', fill);
+  </script>
+</BaseLayout>

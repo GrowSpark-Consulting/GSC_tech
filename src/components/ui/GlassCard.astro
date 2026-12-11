@@ -1,0 +1,27 @@
+---
+import GlowBlob from './GlowBlob.astro';
+
+/**
+ * Glass card [R design-system §1].
+ * default · glow (lavender top-right + lime bottom-left blobs) · flat (testimonials: plain border, no glows).
+ */
+interface Props {
+  as?: 'div' | 'article' | 'section' | 'li' | 'aside';
+  variant?: 'default' | 'glow' | 'flat';
+  class?: string;
+  [key: `data-${string}`]: unknown;
+}
+const { as: Tag = 'div', variant = 'default', class: className, ...rest } = Astro.props;
+---
+
+<Tag class:list={['glass', variant !== 'default' && `glass--${variant}`, className]} {...rest}>
+  {
+    variant === 'glow' && (
+      <>
+        <GlowBlob color="lavender" size="12rem" class="-top-16 -right-16" />
+        <GlowBlob color="lime" size="12rem" class="-bottom-16 -left-16" />
+      </>
+    )
+  }
+  <slot />
+</Tag>

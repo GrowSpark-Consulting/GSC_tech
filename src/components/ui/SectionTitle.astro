@@ -1,0 +1,30 @@
+---
+import Button from './Button.astro';
+
+/**
+ * Section title [R components §4.1]: H2 (50 px / 600, heading font), left or centred,
+ * optional outline button on the same row. Below 576 px the button wraps under the title [A].
+ */
+interface Props {
+  title?: string;
+  level?: 'h1' | 'h2' | 'h3';
+  align?: 'left' | 'center';
+  action?: { href: string; label: string; external?: boolean };
+  reveal?: boolean;
+  id?: string;
+  class?: string;
+}
+const { title, level: Tag = 'h2', align = 'left', action, reveal = true, id, class: className } =
+  Astro.props;
+---
+
+<div
+  class:list={[
+    'flex flex-wrap items-center gap-x-8 gap-y-6',
+    align === 'center' ? 'justify-center text-center' : 'justify-between',
+    className,
+  ]}
+>
+  <Tag id={id} class="text-h2" data-reveal={reveal ? 'title' : undefined}>{title}<slot /></Tag>
+  {action && <Button variant="outline" {...action} />}
+</div>

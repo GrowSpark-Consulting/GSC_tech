@@ -1,0 +1,11 @@
+---
+/** Numbered circle [R]: 40 px (md) or 35 px (sm), rgba(0,0,0,.1), .8rem/600. */
+interface Props {
+  n: number | string;
+  size?: 'md' | 'sm';
+  class?: string;
+}
+const { n, size = 'md', class: className } = Astro.props;
+---
+
+<span class:list={['number-badge', size === 'sm' && 'number-badge--sm', className]}>{n}</span>

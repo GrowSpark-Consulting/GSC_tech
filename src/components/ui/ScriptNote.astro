@@ -1,0 +1,47 @@
+---
+/**
+ * Handwritten note [R]: Caveat 400, rotated 15° or 20°, with a hand-drawn arrow.
+ * Arrow drawings are our own [D]. Position it with `class` (usually absolute).
+ */
+interface Props {
+  text: string;
+  rotate?: 15 | 20;
+  arrow?: 'twirl' | 'curved' | 'none';
+  /** Which side of the text the arrow sits on. */
+  arrowSide?: 'start' | 'end';
+  class?: string;
+}
+const { text, rotate = 15, arrow = 'twirl', arrowSide = 'end', class: className } = Astro.props;
+---
+
+<span
+  class:list={[
+    'script-note',
+    `script-note--rotate-${rotate}`,
+    arrowSide === 'start' && 'flex-row-reverse',
+    className,
+  ]}
+>
+  <span>{text}</span>
+  {
+    arrow === 'twirl' && (
+      <svg class="script-note__arrow" width="52" height="59" viewBox="0 0 52 59" fill="none" aria-hidden="true">
+        <path
+          d="M5 4 C28 5 44 18 35 30 C28 40 13 33 20 25 C27 17 43 28 39 52"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+        <path d="M32 46 L39 53 L45 45" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    )
+  }
+  {
+    arrow === 'curved' && (
+      <svg class="script-note__arrow" width="15" height="63" viewBox="0 0 15 63" fill="none" aria-hidden="true">
+        <path d="M11 2 C2 20 2 42 8 59" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+        <path d="M3 53 L8 60 L13 53" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+      </svg>
+    )
+  }
+</span>

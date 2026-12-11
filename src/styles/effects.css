@@ -1,0 +1,154 @@
+/*
+ * Atmosphere and motion effects [R design-system §1, interactions §3].
+ * Every texture/shape here is generated from scratch; no original asset is used.
+ */
+
+@theme {
+  /* Loop speeds: 20 s below 992 px, 60 s at ≥ 992 px [R interactions §3] */
+  --animate-marquee: marquee var(--loop-duration) linear infinite;
+  --animate-marquee-reverse: marquee-reverse var(--loop-duration) linear infinite;
+  --animate-testimonial-left: testimonial-left 60s linear infinite;
+  --animate-testimonial-right: testimonial-right 60s linear infinite;
+  --animate-waving: waving 3s linear infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(-25%); }
+    to { transform: translateX(-75%); }
+  }
+  @keyframes marquee-reverse {
+    from { transform: translateX(-50%); }
+    to { transform: translateX(0); }
+  }
+  @keyframes testimonial-left {
+    from { transform: translateX(5%); }
+    to { transform: translateX(-75%); }
+  }
+  @keyframes testimonial-right {
+    from { transform: translateX(-75%); }
+    to { transform: translateX(5%); }
+  }
+  @keyframes waving {
+    from { background-position-x: 0; }
+    to { background-position-x: 80px; }
+  }
+}
+
+:root {
+  --loop-duration: 20s;
+
+  /* Own sine-wave tile (80 px period) for the nav squiggle and the waving animation [D] */
+  --squiggle-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='10' viewBox='0 0 80 10'%3E%3Cpath d='M0 5 Q10 0 20 5 T40 5 T60 5 T80 5' fill='none' stroke='%23E7FE56' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
+
+  /* Generated film grain (SVG feTurbulence), replaces the 520 KB PNG [D asset plan §2.3] */
+  --grain-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+@media (min-width: 992px) {
+  :root { --loop-duration: 60s; }
+}
+
+/* ---------- Grain: fixed, opacity .5 [R] ---------- */
+.fx-grain {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.5;
+  background-image: var(--grain-tile);
+  background-size: 160px 160px;
+}
+/* Same texture inside a box (style guide, cards) */
+.fx-grain-local {
+  background-image: var(--grain-tile);
+  background-size: 160px 160px;
+}
+
+/* ---------- Glass card [R] ----------
+ * rgba(255,255,255,.06) fill, blur(3px), 2 px white-30 % border masked by two diagonal
+ * gradients (bright at the top-left and bottom-right corners), 20 px radius. */
+.glass {
+  position: relative;
+  isolation: isolate;
+  background: var(--color-glass);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+  border-radius: var(--radius-card);
+}
+.glass::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  border: var(--border-width) solid var(--color-glass-border);
+  -webkit-mask-image: linear-gradient(135deg, #000 0%, transparent 35%, transparent 65%, #000 100%);
+  mask-image: linear-gradient(135deg, #000 0%, transparent 35%, transparent 65%, #000 100%);
+  pointer-events: none;
+}
+.glass--glow { overflow: hidden; }
+.glass--flat::before { display: none; }
+.glass--flat { border: var(--border-width) solid var(--color-glass-border); }
+
+/* ---------- Glow blob: 15 rem circle, blur(90px), .6 [R] ----------
+ * Its parent gets its own stacking context so the blob sits behind content but above the parent's background. */
+:has(> .fx-glow) { isolation: isolate; }
+.fx-glow {
+  position: absolute;
+  z-index: -1;
+  width: var(--glow-size, 15rem);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.6;
+  pointer-events: none;
+}
+.fx-glow--lime { background: var(--color-lime); }
+.fx-glow--lavender { background: var(--color-lavender); }
+
+/* ---------- Masks [R] ---------- */
+/* Testimonial rows: transparent → black 10 % → black 90 % → transparent */
+.mask-fade-x {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 10%, #000 90%, transparent);
+}
+/* Particle field: fade in from the top */
+.mask-fade-top {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 50%);
+  mask-image: linear-gradient(to bottom, transparent, #000 50%);
+}
+/* Process slider: fade on the right edge [A: exact stops not extracted] */
+.mask-fade-right {
+  -webkit-mask-image: linear-gradient(to right, #000 70%, transparent);
+  mask-image: linear-gradient(to right, #000 70%, transparent);
+}
+
+/* ---------- Waving squiggle ---------- */
+.fx-squiggle {
+  background-image: var(--squiggle-tile);
+  background-repeat: repeat-x;
+  background-size: 80px 10px;
+  background-position: 0 center;
+}
+
+/* Track wrappers: clip, not hidden, so focus/scrollIntoView can't shift the page sideways
+ * (fixes technical-analysis §8 #2) */
+.track-clip { overflow-x: clip; }
+
+/* ---------- Reveal gating ----------
+ * Elements start hidden ONLY when JS is running and the user accepts motion,
+ * so content is never trapped at opacity 0 (fixes technical-analysis §8 #4). */
+@media (prefers-reduced-motion: no-preference) {
+  .js:not(.no-motion) [data-reveal] { opacity: 0; }
+  .js:not(.no-motion) [data-reveal].is-revealed { opacity: 1; }
+}
+[data-reveal='title'] .split-word { display: inline-block; white-space: nowrap; }
+[data-reveal='title'] .split-char { display: inline-block; }
+
+/* ---------- Reduced motion: stop loops and transitions [D, the original had none] ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-play-state: paused !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
