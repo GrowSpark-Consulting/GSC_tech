@@ -109,3 +109,21 @@ export function debounce<A extends unknown[]>(fn: (...args: A) => void, wait: nu
   };
   return debounced;
 }
+
+/**
+ * "Similar projects" [D: the reference's rule wasn't researched; proposal "same type or industry"].
+ * Score: 3 per shared industry, 2 for the same type, 1 per shared app. Ties keep data order.
+ */
+export function similarProjects<T extends FilterableProject>(projects: readonly T[], current: T, limit = 3): T[] {
+  const shared = (a: readonly string[], b: readonly string[]) => a.filter((v) => b.includes(v)).length;
+  return projects
+    .filter((p) => p.id !== current.id)
+    .map((p, i) => ({
+      p,
+      i,
+      score: 3 * shared(p.industry, current.industry) + 2 * shared(p.type, current.type) + shared(p.app, current.app),
+    }))
+    .sort((a, b) => b.score - a.score || a.i - b.i)
+    .slice(0, limit)
+    .map(({ p }) => p);
+}

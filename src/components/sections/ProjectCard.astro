@@ -5,16 +5,13 @@ import Icon from '../ui/Icon.astro';
 import type { Project } from '../../data/home';
 /**
  * Project card [R components §4.2]: 16:9 cover, mint hours, H3, badges industry → type → app, 180-char excerpt, "Discover more", stretched link.
- * `linked={false}` renders the CTA as plain text with no link, for pages whose detail route doesn't exist yet
- * (`cta` sets its label). Any other attribute (data-*, tabindex) is passed to the <article>.
+ * Any other attribute (data-*, tabindex) is passed to the <article>.
  */
 interface Props {
   project: Project;
-  linked?: boolean;
-  cta?: string;
   [key: string]: unknown;
 }
-const { project: p, linked = true, cta = 'Discover more', ...rest } = Astro.props;
+const { project: p, ...rest } = Astro.props;
 const href = p.externalUrl ?? `/projects/${p.slug}`;
 const excerpt = p.description.length > 180 ? `${p.description.slice(0, 180)}...` : p.description;
 ---
@@ -30,16 +27,9 @@ const excerpt = p.description.length > 180 ? `${p.description.slice(0, 180)}...`
       {p.app.map((t) => <li><Badge variant="app" label={t} /></li>)}
     </ul>
     <p class="project-card__excerpt mt-6 flex-1">{excerpt}</p>
-    {linked ? (
-      <a href={href} class="btn btn--text project-card__link mt-8 self-start" {...(p.externalUrl ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
-        <span class="btn__circle"><ArrowIcon class="btn__arrow" /></span>
-        <span class="btn__label">{cta}<span class="sr-only">: {p.name}</span></span>
-      </a>
-    ) : (
-      <p class="btn btn--text project-card__cta-static mt-8 self-start">
-        <span class="btn__circle" aria-hidden="true"><ArrowIcon class="btn__arrow" /></span>
-        <span class="btn__label">{cta}</span>
-      </p>
-    )}
+    <a href={href} class="btn btn--text project-card__link mt-8 self-start" {...(p.externalUrl ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      <span class="btn__circle"><ArrowIcon class="btn__arrow" /></span>
+      <span class="btn__label">Discover more<span class="sr-only">: {p.name}</span></span>
+    </a>
   </div>
 </article>

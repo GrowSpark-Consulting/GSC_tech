@@ -19,6 +19,7 @@ import {
  * /projects filter bar [R interactions §5.3], fully client-side over src/data/projects.ts (no backend):
  * - Type / App / Industry selects combine with AND and apply immediately.
  * - Search: 400 ms debounce; filters the grid and opens an autocomplete listbox (WAI-ARIA combobox).
+ *   Choosing a suggestion (Enter or click) opens that project's detail page.
  *   Escape or focus-out closes it; a "keep last" guard drops any result older than the newest one.
  * - 6 cards per page; "Load more (N)" reveals the next 6 matches without touching the filters.
  * - No match: "No project found" + "Reset filters". "All projects" also resets everything.
@@ -155,12 +156,13 @@ export function initProjectsFilter(root: HTMLElement): void {
   );
   const debouncedSearch = debounce((term: string) => void runSearch(term), SEARCH_DEBOUNCE_MS);
 
+  /** Choosing a suggestion opens that project's page [R: the original's suggestions link to the project]. */
   function choose(id: string) {
     const p = byId.get(id);
     if (!p) return;
     debouncedSearch.cancel();
-    input!.value = p.name;
-    void runSearch(p.name).then(close);
+    close();
+    window.location.assign(`/projects/${p.slug}`);
   }
 
   input.addEventListener('input', () => debouncedSearch(input.value));

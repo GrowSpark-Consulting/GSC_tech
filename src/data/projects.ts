@@ -45,6 +45,10 @@ export type ProjectIndustry = (typeof PROJECT_INDUSTRIES)[number];
 /** A listing record. Structurally compatible with the home `Project`, so ProjectCard renders both. */
 export interface ProjectRecord extends Project {
   id: string;
+  /** Short numeric id: `/projects/<number>` redirects to `/projects/<slug>` [R: `/projects/32` → `/projects/lago-32`]. */
+  number: number;
+  /** The client's live site ("Visit website" button). Placeholders have none, so the button isn't rendered. */
+  websiteUrl?: string;
   type: ProjectType[];
   app: ProjectApp[];
   industry: ProjectIndustry[];
@@ -70,8 +74,6 @@ export const projectsPage = {
   pageSize: 6,
   emptyTitle: 'No project found',
   resetLabel: 'Reset filters',
-  /** Detail pages are a separate task: until they exist, cards carry no link (no broken URLs). */
-  cardCta: 'Case study coming soon',
 };
 
 const NAMES = [
@@ -105,6 +107,7 @@ export const projects: ProjectRecord[] = NAMES.map((n, i) => {
   const num = String(i + 1).padStart(2, '0');
   return {
     id: `placeholder-${num}`,
+    number: i + 1,
     slug: `placeholder-project-${n.toLowerCase()}`,
     name: `Placeholder project ${n}`,
     hours: '00',
@@ -114,3 +117,58 @@ export const projects: ProjectRecord[] = NAMES.map((n, i) => {
     description: desc,
   };
 });
+
+/**
+ * Project detail page (page-specifications.md §4), structured like the reference case study:
+ * cover → "Our mission" → four numbered sections, each introduced by an image (the second by a
+ * three-image collage) → closing image → "Similar projects".
+ * THE CASE-STUDY BODY IS ONE SHARED PLACEHOLDER (implementation-plan.md: "project case-study bodies
+ * other than the lago structure" ship as a clearly marked placeholder). The reference's copy and
+ * screenshots are not reproduced. Images are neutral generated blocks until real ones are supplied.
+ */
+export const projectDetail = {
+  backLabel: 'Back to all projects',
+  labels: { app: 'Apps', industry: 'Industry', type: 'Type of project', hours: 'Hours spent' },
+  hoursUnit: 'hours',
+  visitLabel: 'Visit website',
+  similarTitle: 'Similar projects',
+  similarCount: 3,
+  imageAlt: 'Project image placeholder',
+};
+
+export type CaseBlock =
+  | { kind: 'image'; layout: 'single' | 'triple' }
+  | { kind: 'text'; n: string; title: string; text: string };
+
+export interface CaseStudy {
+  missionTitle: string;
+  mission: string[];
+  blocks: CaseBlock[];
+}
+
+const sectionText =
+  'Case study section placeholder. Replace with two or three sentences on one decision in this project: the problem it addressed and the result for the client.';
+
+export const caseStudyPlaceholder: CaseStudy = {
+  missionTitle: 'Our mission',
+  mission: [
+    'Mission placeholder. Replace with a paragraph on what the client needed from the website: who it is for, what visitors should be able to do, and what the project set out to change.',
+    'Second mission paragraph placeholder. Replace with why the chosen platform and approach fit the client, and how the team can manage and grow the site after launch.',
+  ],
+  blocks: [
+    { kind: 'image', layout: 'single' },
+    { kind: 'text', n: '01', title: 'Section title placeholder', text: sectionText },
+    { kind: 'image', layout: 'triple' },
+    { kind: 'text', n: '02', title: 'Section title placeholder', text: sectionText },
+    { kind: 'image', layout: 'single' },
+    { kind: 'text', n: '03', title: 'Section title placeholder', text: sectionText },
+    { kind: 'image', layout: 'single' },
+    { kind: 'text', n: '04', title: 'Section title placeholder', text: sectionText },
+    { kind: 'image', layout: 'single' },
+  ],
+};
+
+/** Per-project body; every placeholder uses the shared template until real case studies exist. */
+export function caseStudyFor(_project: ProjectRecord): CaseStudy {
+  return caseStudyPlaceholder;
+}

@@ -62,7 +62,7 @@ const taxonomies = TAXONOMIES.map((tax) => ({ ...tax, counts: countTaxonomy(proj
 
     <p class="sr-only" role="status" aria-live="polite" data-status></p>
 
-    <ProjectGrid projects={projects} limit={t.pageSize} linked={false} cta={t.cardCta} filterable id="project-grid" />
+    <ProjectGrid projects={projects} limit={t.pageSize} filterable id="project-grid" />
 
     <div class="projects-empty" hidden data-empty>
       <h3 class="projects-empty__title">{t.emptyTitle}</h3>

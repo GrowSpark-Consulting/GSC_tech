@@ -9,12 +9,10 @@ import type { Project } from '../../data/home';
 interface Props {
   projects: (Project & { id?: string })[];
   limit?: number;
-  linked?: boolean;
-  cta?: string;
   filterable?: boolean;
   id?: string;
 }
-const { projects, limit, linked = true, cta, filterable = false, id } = Astro.props;
+const { projects, limit, filterable = false, id } = Astro.props;
 const list = filterable ? projects : projects.slice(0, limit);
 ---
 
@@ -24,15 +22,13 @@ const list = filterable ? projects : projects.slice(0, limit);
       filterable ? (
         <ProjectCard
           project={p}
-          linked={linked}
-          cta={cta}
           data-project-id={p.id}
           data-overflow={limit !== undefined && i >= limit ? '' : undefined}
           tabindex="-1"
           aria-label={p.name}
         />
       ) : (
-        <ProjectCard project={p} linked={linked} cta={cta} />
+        <ProjectCard project={p} />
       ),
     )
   }

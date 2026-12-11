@@ -149,11 +149,6 @@
   [data-project-grid][hidden] { display: none; }
   .js [data-project-card][data-overflow] { display: none; } /* past page 1, only once JS can page */
   .project-card:focus-visible { outline: 2px solid var(--color-lime); outline-offset: 4px; }
-  /* No detail page yet: the CTA is plain text, muted so it doesn't read as a link */
-  .project-card__cta-static { cursor: default; color: rgb(255 255 255 / 0.75); }
-  .project-card__cta-static .btn__circle { background: var(--color-subtle); color: var(--color-white); }
-  .project-card:hover .project-card__cta-static { color: rgb(255 255 255 / 0.75); }
-  .project-card:hover .project-card__cta-static .btn__circle { background: var(--color-subtle); }
 
   /* Bar: stacked full width below 992 px [R: tablet/mobile shots]; one centred row from 992 px */
   .projects-filter__bar {
