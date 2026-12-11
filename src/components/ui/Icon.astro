@@ -1,0 +1,41 @@
+---
+/** Inline SVG icon rendered at build time (no runtime JS). Registry and licences: ./icons.ts */
+import { BRAND_ICONS, STROKE_ICONS, type IconName } from './icons';
+
+interface Props {
+  name: IconName;
+  size?: number;
+  strokeWidth?: number;
+  class?: string;
+  /** If set, the icon is announced; otherwise it is decorative. */
+  label?: string;
+}
+const { name, size = 24, strokeWidth = 2, class: className, label } = Astro.props;
+
+const brand = BRAND_ICONS[name as keyof typeof BRAND_ICONS];
+const nodes = STROKE_ICONS[name as keyof typeof STROKE_ICONS];
+const toAttrs = (a: Record<string, string | number | undefined>) =>
+  Object.entries(a)
+    .filter(([, v]) => v !== undefined)
+    .map(([k, v]) => `${k}="${String(v).replace(/"/g, '&quot;')}"`)
+    .join(' ');
+const inner = brand
+  ? `<path d="${brand.path}"/>`
+  : (nodes ?? []).map(([tag, attrs]) => `<${tag} ${toAttrs(attrs)}/>`).join('');
+const a11y = label ? { role: 'img' as const, 'aria-label': label } : { 'aria-hidden': 'true' as const };
+---
+
+<svg
+  class={className}
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill={brand ? 'currentColor' : 'none'}
+  stroke={brand ? undefined : 'currentColor'}
+  stroke-width={brand ? undefined : strokeWidth}
+  stroke-linecap={brand ? undefined : 'round'}
+  stroke-linejoin={brand ? undefined : 'round'}
+  focusable="false"
+  {...a11y}
+  set:html={inner}
+/>

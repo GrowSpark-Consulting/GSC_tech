@@ -1,0 +1,11 @@
+---
+/** default: breakpoint max widths 540/850/960/1140/1320 [R]; fluid: full width, px-2 / lg:px-4 [R]. */
+interface Props {
+  size?: 'default' | 'fluid';
+  as?: 'div' | 'section' | 'header' | 'footer' | 'nav';
+  class?: string;
+}
+const { size = 'default', as: Tag = 'div', class: className } = Astro.props;
+---
+
+<Tag class:list={[size === 'fluid' ? 'container-fluid-site' : 'container-site', className]}><slot /></Tag>

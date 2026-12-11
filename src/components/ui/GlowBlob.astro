@@ -1,0 +1,14 @@
+---
+/** Blurred colour glow [R]: 15 rem circle, blur(90px), opacity .6. Position it with `class`. */
+interface Props {
+  color?: 'lime' | 'lavender';
+  size?: string;
+  class?: string;
+}
+const { color = 'lime', size, class: className } = Astro.props;
+---
+
+<span
+  class:list={['fx-glow', `fx-glow--${color}`, className]}
+  style={size ? `--glow-size: ${size}` : undefined}
+  aria-hidden="true"></span>

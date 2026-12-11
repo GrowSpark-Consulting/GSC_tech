@@ -1,0 +1,16 @@
+---
+/** Badge [R design-system §6, component-inventory §3]. */
+interface Props {
+  variant?: 'industry' | 'type' | 'app' | 'sm' | 'title';
+  /** Border colour of the `title` variant. */
+  color?: 'lavender' | 'mint' | 'lime';
+  label?: string;
+  class?: string;
+}
+const { variant = 'industry', color = 'lavender', label, class: className } = Astro.props;
+const classes = ['badge', `badge--${variant}`, variant === 'title' && `badge--title-${color}`, className]
+  .filter(Boolean)
+  .join(' ');
+---
+
+<span class={classes}>{label}<slot /></span>

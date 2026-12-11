@@ -1,0 +1,27 @@
+---
+/** Generic arrow [R design-system §5]: viewBox 0 0 13 10, stroke 2, round caps. Redrawn, not copied. */
+interface Props {
+  class?: string;
+  /** Static rotation in degrees (buttons rotate via CSS instead). */
+  rotate?: number;
+}
+const { class: className, rotate } = Astro.props;
+---
+
+<svg
+  class={className}
+  viewBox="0 0 13 10"
+  width="13"
+  height="10"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="2"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+  aria-hidden="true"
+  focusable="false"
+  style={rotate !== undefined ? `transform: rotate(${rotate}deg)` : undefined}
+>
+  <path d="M1,5 L11,5"></path>
+  <polyline points="8 1 12 5 8 9"></polyline>
+</svg>

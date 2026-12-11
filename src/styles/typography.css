@@ -1,0 +1,71 @@
+/*
+ * Typographic devices [R design-system §3.3, component-inventory §3].
+ */
+
+/* Display: marquee words, 120 px at ≥1200, uppercase, heading font 500 [R] */
+@utility text-display-style {
+  font-family: var(--font-heading);
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+/* Outline / stroke text: transparent fill, 2 px white stroke [R] */
+@utility text-stroke {
+  color: transparent;
+  -webkit-text-stroke: 2px var(--color-white);
+}
+
+/* Vertical text, e.g. the "Follow us" social rail [R] */
+@utility text-vertical {
+  writing-mode: vertical-lr;
+}
+
+/* Lead paragraph [R hero: 18 px / 300 / 75 %] */
+@utility text-lead-muted {
+  font-size: var(--text-base);
+  font-weight: 300;
+  color: rgb(255 255 255 / 0.75);
+}
+
+/* Highlight: a hand-drawn lime stroke under a word. The SVG path is our own drawing [D]. */
+.highlight {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+}
+.highlight__svg {
+  position: absolute;
+  left: -2%;
+  width: 104%;
+  bottom: -0.18em;
+  height: 0.32em;
+  overflow: visible;
+  color: var(--color-lime);
+  pointer-events: none;
+}
+
+/* Script note: Caveat, rotated, with a hand-drawn arrow [R] */
+.script-note {
+  display: inline-flex;
+  align-items: flex-start;
+  gap: 0.25rem;
+  font-family: var(--font-script);
+  font-weight: 400;
+  font-size: 1.5rem;
+  line-height: 1.1;
+  color: var(--color-white);
+  transform-origin: left center;
+}
+.script-note--rotate-15 { transform: rotate(15deg); }
+.script-note--rotate-20 { transform: rotate(20deg); }
+.script-note__arrow { flex: none; color: var(--color-white); }
+
+/* Prose inline link [R interactions §4] */
+.inline-link {
+  color: var(--color-lime);
+  border-bottom: 1px solid var(--color-lime);
+  transition: color 0.25s, border-color 0.25s;
+}
+.inline-link:hover { color: var(--color-mint); border-color: var(--color-mint); }

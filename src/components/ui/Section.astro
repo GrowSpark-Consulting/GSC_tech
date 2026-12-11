@@ -1,0 +1,36 @@
+---
+/**
+ * Section wrapper with the original spacing rhythm [R design-system §4.2]: 40/48/64/80/112/120 px.
+ * `reveal` makes this section the trigger for its `[data-reveal="content"]` children.
+ */
+type Space = 0 | 40 | 48 | 64 | 80 | 112 | 120 | 'hero';
+interface Props {
+  pt?: Space;
+  pb?: Space;
+  id?: string;
+  reveal?: boolean;
+  as?: 'section' | 'div' | 'article' | 'aside';
+  class?: string;
+  'aria-label'?: string;
+  'aria-labelledby'?: string;
+}
+const { pt = 0, pb = 0, id, reveal = false, as: Tag = 'section', class: className, ...aria } =
+  Astro.props;
+
+// Literal class names so Tailwind can see them.
+const PT: Record<string, string> = {
+  0: '', 40: 'pt-10', 48: 'pt-12', 64: 'pt-16', 80: 'pt-20', 112: 'pt-28', 120: 'pt-30', hero: 'pt-hero',
+};
+const PB: Record<string, string> = {
+  0: '', 40: 'pb-10', 48: 'pb-12', 64: 'pb-16', 80: 'pb-20', 112: 'pb-28', 120: 'pb-30', hero: 'pb-hero',
+};
+---
+
+<Tag
+  id={id}
+  class:list={['relative', PT[String(pt)], PB[String(pb)], className]}
+  data-reveal-section={reveal ? '' : undefined}
+  {...aria}
+>
+  <slot />
+</Tag>
