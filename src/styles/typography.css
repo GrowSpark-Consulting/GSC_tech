@@ -62,6 +62,7 @@
 }
 .script-note--rotate-15 { transform: rotate(15deg); }
 .script-note--rotate-20 { transform: rotate(20deg); }
+.script-note--rotate-n10 { transform: rotate(-10deg); }
 .script-note__arrow { flex: none; color: var(--color-white); }
 
 /* Prose inline link [R interactions §4] */

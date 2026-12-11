@@ -1,0 +1,36 @@
+---
+/** About page (page-specifications.md §2). Content: placeholders in src/data/about.ts. */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from '../components/ui/Container.astro';
+import Highlight from '../components/ui/Highlight.astro';
+import SectionTitle from '../components/ui/SectionTitle.astro';
+import StrokeText from '../components/ui/StrokeText.astro';
+import TeamPhoto from '../components/sections/TeamPhoto.astro';
+import Marquee from '../components/sections/Marquee.astro';
+import FeatureCards from '../components/sections/FeatureCards.astro';
+import { aboutHero, team, values, valuesMarquee } from '../data/about';
+---
+
+<BaseLayout title="About us" noindex>
+  <!-- 1. Centred title hero [R]: 256 px top, 80 px bottom, intro in two columns ≥ 768 px -->
+  <section class="pt-hero pb-20" data-section="about-hero" data-reveal-section>
+    <Container>
+      <h1 class="mb-12 text-center" data-reveal="title"><Highlight>{aboutHero.titleHighlight}</Highlight> {aboutHero.titleRest}</h1>
+      <p class="text-two-col" data-reveal="content" data-placeholder>{aboutHero.intro}</p>
+    </Container>
+  </section>
+
+  <!-- 2. "Meet our team" [R]: pt80, centred, stroke words -->
+  <section class="pt-20" data-section="team-title" data-reveal-section>
+    <SectionTitle align="center" class="container-site" title={`${team.titleStart} `}><StrokeText>{team.titleStroke}</StrokeText></SectionTitle>
+  </section>
+
+  <!-- 3. Team photo [R] -->
+  <TeamPhoto note={team.note} photo={team.photo} />
+
+  <!-- 4–5. "Our values" dual marquee [R]: pt120 pb40 -->
+  <Marquee items={valuesMarquee} class="pt-20 pb-6 lg:pt-30 lg:pb-10" />
+
+  <!-- 6. Value cards [R]: full-width container, pb80, 3 columns ≥ 992 -->
+  <FeatureCards cards={values} label="Our values" fluid class="pb-20" />
+</BaseLayout>

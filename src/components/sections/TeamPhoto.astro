@@ -1,0 +1,35 @@
+---
+import Container from '../ui/Container.astro';
+import ScriptNote from '../ui/ScriptNote.astro';
+import BackgroundVideo from '../ui/BackgroundVideo.astro';
+import { site } from '../../config/site';
+
+/**
+ * Team photo block [R page-specifications §2, components TeamPhoto]: full container width, 20 px radius,
+ * 3:2, pt64 pb64. A handwritten note with a twirl arrow sits at the top left, ≥ 768 px only [R].
+ * Background: the original's `fish-1` loop (`site.media.team`), null until that file is supplied.
+ */
+interface Props {
+  note?: string;
+  photo: { src: string | null; alt: string };
+}
+const { note, photo } = Astro.props;
+---
+
+<section class="track-clip relative py-16" data-section="team-photo" data-reveal-section>
+  <Container class="relative" >
+    {note && (
+      <div class="team-photo__note" aria-hidden="true">
+        <ScriptNote text={note} rotate={-10} arrow="twirl" class="flex-col" />
+      </div>
+    )}
+    <figure class="team-photo" data-reveal="content">
+      {photo.src ? (
+        <img src={photo.src} alt={photo.alt} width="1900" height="1267" loading="lazy" decoding="async" />
+      ) : (
+        <div class="team-photo__placeholder" role="img" aria-label={photo.alt} data-placeholder>{photo.alt}</div>
+      )}
+    </figure>
+  </Container>
+  {site.media.team && <BackgroundVideo source={site.media.team} variant="section" />}
+</section>

@@ -100,6 +100,8 @@ export const site = {
       poster: '/media/video/jelly-2-poster.jpg',
       startAt: 10,
     } as VideoSource | null,
+    /** About team photo [R: the original's fish-1 loop]. Not supplied, so no video for now. */
+    team: null as VideoSource | null,
     footer: {
       mp4: '/media/video/bottom.mp4',
       poster: '/media/video/bottom-poster.jpg',

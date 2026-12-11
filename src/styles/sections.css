@@ -105,3 +105,39 @@
   .faq-item__btn[aria-expanded='true'] .faq-minus { display: block; }
   .faq-item__answer { padding-bottom: 1.5rem; color: rgb(255 255 255 / 0.75); }
 }
+
+/* ================= About [R page-specifications §2] ================= */
+@layer components {
+  /* Intro paragraph in two columns from 768 px [R: .x_wd_two_col { column-count: 2 }] */
+  @media (min-width: 768px) {
+    .text-two-col { column-count: 2; column-gap: 1.5rem; }
+  }
+  /* Team photo: full container width, 3:2, 20 px radius [R] */
+  .team-photo { margin: 0; overflow: hidden; border-radius: var(--radius-card); aspect-ratio: 3 / 2; }
+  .team-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .team-photo__placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    font-size: var(--text-sm);
+    color: rgb(255 255 255 / 0.5);
+    background: radial-gradient(70% 90% at 30% 20%, #2a2a2a, #161616); /* same neutral fill as project covers */
+  }
+  /* Handwritten note at the photo's top-left, above its edge; hidden below 768 px [R: d-none d-md-flex] */
+  .team-photo__note {
+    position: absolute;
+    bottom: 100%;
+    left: 4.5rem;
+    z-index: 1;
+    display: none;
+    margin-bottom: -1.75rem;
+    color: var(--color-white);
+    font-size: clamp(1.75rem, 1.2rem + 1vw, 2.25rem);
+  }
+  @media (min-width: 768px) {
+    .team-photo__note { display: block; }
+  }
+  .team-photo__note .script-note { font-size: inherit; align-items: center; }
+  .team-photo__note .script-note__arrow { color: var(--color-lavender); }
+}

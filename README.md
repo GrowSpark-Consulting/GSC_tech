@@ -61,7 +61,8 @@ The four background loops (`waves-loop`, `fish-2`, `jelly-2`, `bottom`) were sup
 | 0 Setup (done as part of 1) · 1 Foundations | approved (Gate 1) |
 | 2 Layout shell | approved (Gate 2), merged |
 | 3 Home | built; video integration approved (2026-12-11); awaiting Gate 3 |
-| 4 Projects … 10 Hardening, 11 i18n (optional) | not started |
+| About (page 1 of the agreed page order) | built on `feature/about-us`, awaiting approval |
+| Projects → Services → Calculator → Tools → Contact | not started (agreed order, one page per review; replaces the roadmap's phase order) |
 
 ### Phase 1 assumptions and deviations
 - `.badge--title` uses Syne 400 (the original requests weight 100, which Syne lacks); its white text colour is unverified.
@@ -93,6 +94,12 @@ The four background loops (`waves-loop`, `fish-2`, `jelly-2`, `bottom`) were sup
 - `home.spec` a11y check now waits for reveals to finish before running axe (it caught mid-fade cards under parallel load).
 - Fixes to earlier phases: typography rules moved into `@layer components` (a `hidden` utility couldn't override them); `<main>` clips horizontal overflow (body-level clip propagates to the viewport).
 - Project detail links (`/projects/project-N`) 404 until Phase 4.
+
+### About page assumptions and deviations
+- All copy is placeholder in `src/data/about.ts`: the intro, the photo note and the three values (the original's values and its event note aren't reproduced).
+- Team photo: a neutral 3:2 placeholder until a licensed photo is supplied (`team.photo.src`).
+- The original's `fish-1` loop behind the team photo isn't supplied, so `site.media.team` is `null` (no video there).
+- Shared components were extended without changing Home: `Marquee` gained a padding `class`; `FeatureCards` gained an optional heading, `label`, `fluid` and `class`; `ScriptNote` gained −10° rotation.
 
 ## Licences of third-party assets
 Fonts: Syne, Inter, Caveat (SIL OFL, via Fontsource). UI icons: Lucide (ISC). Social marks: Simple Icons (CC0); use them per each brand's guidelines.

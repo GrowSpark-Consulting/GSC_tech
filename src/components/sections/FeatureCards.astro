@@ -3,19 +3,34 @@ import Container from '../ui/Container.astro';
 import Highlight from '../ui/Highlight.astro';
 import NumberBadge from '../ui/NumberBadge.astro';
 import ScriptNote from '../ui/ScriptNote.astro';
-/** Pastel feature cards [R components §4.8]: H2 with highlight + rotated script note; lavender / lime / mint cards, 3 columns ≥992. */
-interface Props { titleStart: string; titleHighlight: string; note?: string; cards: { n: number; title: string; text: string }[] }
-const { titleStart, titleHighlight, note, cards } = Astro.props;
+/**
+ * Pastel feature cards [R components §4.8]: optional H2 with highlight + rotated script note;
+ * lavender / lime / mint cards, 3 columns ≥992. Without a title (about: the marquee above is the
+ * heading) pass `label` for the section's accessible name. `fluid`: full-width container [R: about].
+ */
+interface Props {
+  titleStart?: string;
+  titleHighlight?: string;
+  note?: string;
+  label?: string;
+  fluid?: boolean;
+  class?: string;
+  cards: { n: number; title: string; text: string }[];
+}
+const { titleStart, titleHighlight, note, label, fluid = false, class: className = 'pt-20 pb-20', cards } = Astro.props;
+const hasTitle = Boolean(titleStart || titleHighlight);
 const fills = ['bg-lavender', 'bg-lime', 'bg-mint'];
 ---
 
-<section class="pt-20 pb-20" data-section="features" data-reveal-section>
-  <Container>
-    <div class="relative inline-block">
-      <h2 class="max-w-[22rem]" data-reveal="title" data-placeholder>{titleStart} <Highlight>{titleHighlight}</Highlight></h2>
-      {note && <ScriptNote text={note} rotate={15} arrow="curved" arrowSide="end" class="absolute -top-10 left-full ml-4 hidden w-max sm:inline-flex" />}
-    </div>
-    <ul class="mt-12 grid gap-6 lg:grid-cols-3">
+<section class={className} data-section="features" aria-label={hasTitle ? undefined : label} data-reveal-section>
+  <Container size={fluid ? 'fluid' : 'default'}>
+    {hasTitle && (
+      <div class="relative inline-block">
+        <h2 class="max-w-[22rem]" data-reveal="title" data-placeholder>{titleStart} <Highlight>{titleHighlight}</Highlight></h2>
+        {note && <ScriptNote text={note} rotate={15} arrow="curved" arrowSide="end" class="absolute -top-10 left-full ml-4 hidden w-max sm:inline-flex" />}
+      </div>
+    )}
+    <ul class:list={['grid gap-6 lg:grid-cols-3', hasTitle && 'mt-12']}>
       {cards.map((c, i) => (
         <li class={`${fills[i % 3]} rounded-card p-8 text-black`} data-reveal="content" data-placeholder>
           <NumberBadge n={c.n} />
