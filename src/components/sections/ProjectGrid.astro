@@ -1,11 +1,39 @@
 ---
 import ProjectCard from './ProjectCard.astro';
 import type { Project } from '../../data/home';
-/** grid 1 col → 2 at ≥992 → 3 at ≥1400 [R]; cards enter with y:200 / stagger .2 (projectsReveal.ts). */
-interface Props { projects: Project[]; limit?: number }
-const { projects, limit } = Astro.props;
+/**
+ * grid 1 col → 2 at ≥992 → 3 at ≥1400 [R]; cards enter with y:200 / stagger .2 (projectsReveal.ts).
+ * `filterable`: every card is rendered (so the list works without JS), tagged with its id and made
+ * focusable for scripts; cards past `limit` get `data-overflow` and are hidden only once JS runs.
+ */
+interface Props {
+  projects: (Project & { id?: string })[];
+  limit?: number;
+  linked?: boolean;
+  cta?: string;
+  filterable?: boolean;
+  id?: string;
+}
+const { projects, limit, linked = true, cta, filterable = false, id } = Astro.props;
+const list = filterable ? projects : projects.slice(0, limit);
 ---
 
-<div class="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3" data-project-grid>
-  {projects.slice(0, limit).map((p) => <ProjectCard project={p} />)}
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3" data-project-grid id={id} data-filterable={filterable ? '' : undefined}>
+  {
+    list.map((p, i) =>
+      filterable ? (
+        <ProjectCard
+          project={p}
+          linked={linked}
+          cta={cta}
+          data-project-id={p.id}
+          data-overflow={limit !== undefined && i >= limit ? '' : undefined}
+          tabindex="-1"
+          aria-label={p.name}
+        />
+      ) : (
+        <ProjectCard project={p} linked={linked} cta={cta} />
+      ),
+    )
+  }
 </div>

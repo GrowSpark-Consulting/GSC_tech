@@ -1,0 +1,83 @@
+---
+/**
+ * Projects filter bar + grid + "Load more" [R components §4.3, interactions §5.3].
+ * Markup only; behaviour lives in src/scripts/projectsFilter.ts and data in src/data/projects.ts.
+ * Option counts are calculated from our records at build time (never copied from the reference).
+ * Without JS every card is listed and the controls (which need JS) are hidden.
+ */
+import ProjectGrid from './ProjectGrid.astro';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import { TAXONOMIES, projects, projectsPage as t } from '../../data/projects';
+import { countTaxonomy } from '../../scripts/projectFilter';
+
+const taxonomies = TAXONOMIES.map((tax) => ({ ...tax, counts: countTaxonomy(projects, tax.key, tax.values) }));
+---
+
+<section class="projects-filter pb-24 lg:pb-40" data-section="projects-list" data-projects-filter>
+  <h2 class="sr-only">Project list</h2>
+  <div class="container-fluid-site">
+    <ul class="projects-filter__bar" data-requires-js aria-label="Filter projects" data-reveal="content">
+      <li class="projects-filter__item projects-filter__item--all">
+        <button type="button" class="projects-filter__all" data-filter-all aria-pressed="true">
+          {t.allLabel} ({projects.length})
+        </button>
+      </li>
+      {
+        taxonomies.map((tax) => (
+          <li class="projects-filter__item">
+            <label for={`project-${tax.key}`} class="projects-filter__label">{tax.label}</label>
+            <div class="projects-field">
+              <select id={`project-${tax.key}`} name={`project_${tax.key}`} class={`projects-field__control projects-field__control--${tax.color}`} data-filter={tax.key}>
+                <option value="">All</option>
+                {tax.values.map((v) => (
+                  <option value={v} disabled={tax.counts[v] === 0}>{v} ({tax.counts[v]})</option>
+                ))}
+              </select>
+              <Icon name="arrow-down" size={18} class="projects-field__chevron" />
+            </div>
+          </li>
+        ))
+      }
+      <li class="projects-filter__item projects-filter__item--search">
+        <label for="project-search" class="projects-filter__label">{t.searchLabel}</label>
+        <div class="projects-field">
+          <input
+            id="project-search"
+            type="text"
+            class="projects-field__control projects-field__control--search"
+            placeholder={t.searchPlaceholder}
+            autocomplete="off"
+            spellcheck="false"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded="false"
+            aria-controls="project-suggestions"
+            data-filter-search
+          />
+          <ul id="project-suggestions" class="projects-suggestions" role="listbox" aria-label="Matching projects" hidden data-suggestions></ul>
+        </div>
+      </li>
+    </ul>
+
+    <p class="sr-only" role="status" aria-live="polite" data-status></p>
+
+    <ProjectGrid projects={projects} limit={t.pageSize} linked={false} cta={t.cardCta} filterable id="project-grid" />
+
+    <div class="projects-empty" hidden data-empty>
+      <h3 class="projects-empty__title">{t.emptyTitle}</h3>
+      <Button variant="outline" label={t.resetLabel} data-reset />
+    </div>
+
+    <div class="flex justify-center pt-10" data-requires-js>
+      <button type="button" class="btn btn--outline projects-load-more" aria-controls="project-grid" data-load-more>
+        <span class="btn__label">Load more (<span data-load-more-count>{Math.max(0, projects.length - t.pageSize)}</span>)</span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initAllProjectsFilters } from '../../scripts/projectsFilter';
+  initAllProjectsFilters();
+</script>

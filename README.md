@@ -62,7 +62,8 @@ The four background loops (`waves-loop`, `fish-2`, `jelly-2`, `bottom`) were sup
 | 2 Layout shell | approved (Gate 2), merged |
 | 3 Home | built; video integration approved (2026-12-11); awaiting Gate 3 |
 | About (page 1 of the agreed page order) | built on `feature/about-us`, awaiting approval |
-| Projects → Services → Calculator → Tools → Contact | not started (agreed order, one page per review; replaces the roadmap's phase order) |
+| Projects listing (`/projects`) | built on `feature/projects`, awaiting approval (Gate 4a). Detail pages not started (Gate 4b) |
+| Services → Calculator → Tools → Contact | not started (agreed order, one page per review; replaces the roadmap's phase order) |
 
 ### Phase 1 assumptions and deviations
 - `.badge--title` uses Syne 400 (the original requests weight 100, which Syne lacks); its white text colour is unverified.
@@ -100,6 +101,19 @@ The four background loops (`waves-loop`, `fish-2`, `jelly-2`, `bottom`) were sup
 - Team photo: a neutral 3:2 placeholder until a licensed photo is supplied (`team.photo.src`).
 - The original's `fish-1` loop behind the team photo isn't supplied, so `site.media.team` is `null` (no video there).
 - Shared components were extended without changing Home: `Marquee` gained a padding `class`; `FeatureCards` gained an optional heading, `label`, `fluid` and `class`; `ScriptNote` gained −10° rotation.
+
+### Projects listing assumptions and deviations
+- **All 14 project records are placeholders** (`src/data/projects.ts`, `PLACEHOLDER = true`): "Placeholder project Alpha" … "November", hours `00`, one shared placeholder description, neutral generated covers and search thumbnails (no image assets). Every card and suggestion carries `data-placeholder`, as does the hero intro.
+- Taxonomy labels follow the reference filter: Type (4), App (7), Industry (20). The research capture listed only 6 industry names, so the other 14 were read from the public reference page (labels only). "Cars & Vehicules" is corrected to "Cars & Vehicles".
+- **Option counts are calculated from our records at build time** (`countTaxonomy`), never copied from the reference. Placeholder tags were chosen so every value has at least one project. A value with no project would render as a disabled `(0)` option.
+- Filtering is entirely client-side over the static data: there is no backend and no simulated request. Taxonomies combine with AND [A: the original sent all three to its server]. Search matches anywhere in the project name, ignoring case and accents, within the selected filters. It has a 400 ms debounce and a "keep last" guard against stale results.
+- Search filters the grid as well as opening the autocomplete (WAI-ARIA combobox: arrows, Enter, Escape, focus-out). Choosing a suggestion narrows the grid to that project, because there are no detail pages to open yet.
+- No detail pages yet, so the cards have **no link**. Their CTA reads "Case study coming soon" in a muted style (placeholder). `ProjectCard` gained `linked` / `cta` props and attribute passthrough. Home is unchanged (its defaults still link to `/projects/<slug>`, which stays a 404 until Gate 4b).
+- "Load more (N)" shows the next 6 matches without touching the filters. Focus moves to the first new card. A filter or search change returns to page 1.
+- Without JS, all 14 cards are listed and the filter bar and Load more are hidden.
+- The reference hero has no intro paragraph. The specification asked for one, so a placeholder intro is shown.
+- Filter labels use 70% white, not the reference's 50%, which fails WCAG contrast over the lime glow.
+- The inert custom-cursor div isn't ported (page-specifications §3).
 
 ## Licences of third-party assets
 Fonts: Syne, Inter, Caveat (SIL OFL, via Fontsource). UI icons: Lucide (ISC). Social marks: Simple Icons (CC0); use them per each brand's guidelines.

@@ -141,3 +141,160 @@
   .team-photo__note .script-note { font-size: inherit; align-items: center; }
   .team-photo__note .script-note__arrow { color: var(--color-lavender); }
 }
+
+/* ================= Projects listing (/projects) [R components §4.3] ================= */
+@layer components {
+  /* Card states used by the filter: hidden cards, focus target after "Load more", text-only CTA */
+  [data-project-card][hidden],
+  [data-project-grid][hidden] { display: none; }
+  .js [data-project-card][data-overflow] { display: none; } /* past page 1, only once JS can page */
+  .project-card:focus-visible { outline: 2px solid var(--color-lime); outline-offset: 4px; }
+  /* No detail page yet: the CTA is plain text, muted so it doesn't read as a link */
+  .project-card__cta-static { cursor: default; color: rgb(255 255 255 / 0.75); }
+  .project-card__cta-static .btn__circle { background: var(--color-subtle); color: var(--color-white); }
+  .project-card:hover .project-card__cta-static { color: rgb(255 255 255 / 0.75); }
+  .project-card:hover .project-card__cta-static .btn__circle { background: var(--color-subtle); }
+
+  /* Bar: stacked full width below 992 px [R: tablet/mobile shots]; one centred row from 992 px */
+  .projects-filter__bar {
+    /* Own layer above the cards: the reveal transform makes the bar a stacking context, and
+       later (also transformed) cards would otherwise paint over the suggestion list. */
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0 auto 2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .projects-filter__item { position: relative; display: flex; flex-direction: column; gap: 0.5rem; }
+  .projects-filter__item--all { align-items: center; }
+  .projects-filter__item--search { z-index: 20; } /* keeps the suggestion list above the cards */
+  @media (min-width: 992px) {
+    .projects-filter__bar {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0.75rem;
+      max-width: 83.333%; /* col-lg-10 [R] */
+    }
+    .projects-filter__item { flex: 0 1 13.5rem; min-width: 0; }
+    .projects-filter__item--all { flex: none; }
+  }
+
+  .projects-filter__label { font-size: 1rem; color: rgb(255 255 255 / 0.7); } /* .5 in the reference fails contrast over the glow [D] */
+
+  .projects-filter__all {
+    height: 3.5rem;
+    padding: 0 1.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-white);
+    color: var(--color-surface);
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+  }
+  .projects-filter__all:hover { background: var(--color-lime); }
+
+  /* Pill controls: transparent, 2 px border coloured by taxonomy [R design-system §6] */
+  .projects-field { position: relative; }
+  .projects-field__control {
+    width: 100%;
+    height: 3.5rem;
+    padding: 0 3rem 0 1.25rem;
+    border: var(--border-width) solid var(--field-color, var(--color-white));
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-white);
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 600;
+    appearance: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+  }
+  .projects-field__control:hover { background-color: var(--color-glass); }
+  .projects-field__control--lavender { --field-color: var(--color-lavender); }
+  .projects-field__control--mint { --field-color: var(--color-mint); }
+  .projects-field__control--lime { --field-color: var(--color-lime); }
+  .projects-field__control option { background: var(--color-surface); color: var(--color-white); }
+  .projects-field__control--search {
+    --field-color: rgb(255 255 255 / 0.75);
+    padding-right: 1.25rem;
+    font-family: var(--font-body);
+    font-size: 1.25rem;
+    font-weight: 300;
+    cursor: text;
+  }
+  .projects-field__control--search::placeholder { color: rgb(255 255 255 / 0.5); }
+  .projects-field__chevron {
+    position: absolute;
+    top: 50%;
+    right: 1.25rem;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  /* Autocomplete [R: dropdown, thumbnail + name, about 5 results] */
+  .projects-suggestions {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    z-index: 30;
+    width: max(100%, 22rem);
+    max-width: calc(100vw - 1rem);
+    margin: 0;
+    padding: 0.5rem;
+    list-style: none;
+    border-radius: var(--radius-input);
+    background: var(--color-surface);
+    box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.5);
+  }
+  .projects-suggestions[hidden] { display: none; }
+  .projects-suggestion {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+  }
+  .projects-suggestion:hover,
+  .projects-suggestion[aria-selected='true'] { background: var(--color-hover-row); }
+  .projects-suggestion[aria-selected='true'] .projects-suggestion__name { color: var(--color-lime); }
+  /* Neutral placeholder thumbnail (no image assets yet) */
+  .projects-suggestion__thumb {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.25rem;
+    background: radial-gradient(70% 90% at 30% 20%, #3a3a3a, #1f1f1f);
+  }
+  .projects-suggestion__name {
+    overflow: hidden;
+    font-size: 1.125rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .projects-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    padding-block: 4rem;
+    text-align: center;
+  }
+  .projects-empty[hidden] { display: none; }
+
+  /* Load more [R: small outline pill, py-1 px-3, no arrow circle] */
+  .projects-load-more { padding: 0.25rem 1rem; }
+  .projects-load-more[hidden] { display: none; }
+}
+
+/* Unlayered so it beats utilities such as `flex`: controls that need JS are hidden without it. */
+html:not(.js) [data-requires-js] { display: none; }
