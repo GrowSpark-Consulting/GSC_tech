@@ -1,0 +1,22 @@
+---
+import ArrowIcon from '../ui/ArrowIcon.astro';
+/** Services rows [R components §4.5]: divider token rules, lime number, H3 at h2 size, lime arrow circle, hover row bg. */
+interface Props { items: { n: string; title: string; href: string }[] }
+const { items } = Astro.props;
+---
+
+<section class="track-clip" data-section="services" aria-label="Services" data-reveal-section>
+  <ul>
+    {items.map((s, i) => (
+      <li class:list={['divider-b', i === 0 && 'divider-t']} data-reveal="content">
+        <a href={s.href} class="services-row">
+          <span class="container-site flex items-center gap-6 sm:gap-12">
+            <span class="text-sm font-semibold text-lime">{s.n}</span>
+            <h3 class="flex-1 text-h2">{s.title}</h3>
+            <span class="btn btn--arrow btn--arrow-right" aria-hidden="true"><span class="btn__circle"><ArrowIcon class="btn__arrow" /></span></span>
+          </span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

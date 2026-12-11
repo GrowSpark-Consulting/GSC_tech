@@ -1,0 +1,11 @@
+---
+/** Client logos [R components §4.7]: centred row of white marks, pt48 pb112; stacked on mobile. Placeholder text marks. */
+interface Props { logos: string[] }
+const { logos } = Astro.props;
+---
+
+<section class="pt-12 pb-28" data-section="logos" aria-label="Clients">
+  <ul class="container-site flex flex-col items-center gap-10 md:flex-row md:flex-wrap md:justify-around">
+    {logos.map((l) => <li class="logo-placeholder" data-placeholder>{l}</li>)}
+  </ul>
+</section>

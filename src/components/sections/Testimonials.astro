@@ -1,0 +1,29 @@
+---
+import Container from '../ui/Container.astro';
+/** Testimonials [R components §4.6]: centred title, two opposing 60 s tracks with edge masks at ≥992; stacked list below. */
+interface Item { quote: string; name: string; role: string }
+interface Props { title: string; items: Item[] }
+const { title, items } = Astro.props;
+const half = Math.ceil(items.length / 2);
+const rows = [items.slice(0, half), items.slice(half)];
+const initials = (n: string) => n.split(' ').map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+---
+
+<section class="pt-20" data-section="testimonials" data-reveal-section aria-labelledby="testimonials-title">
+  <Container><h2 id="testimonials-title" class="pb-16 text-center" data-reveal="title">{title}</h2></Container>
+  <div class="testimonials track-clip lg:mask-fade-x" data-reveal="content">
+    {rows.map((row, r) => (
+      <ul class="testimonials__row" data-testimonial-row={r}>
+        {row.map((t) => (
+          <li class:list={['testimonial glass glass--flat', r === 0 ? 'testimonial--left' : 'testimonial--right']} data-placeholder>
+            <blockquote class="testimonial__quote">“{t.quote}”</blockquote>
+            <footer class="testimonial__footer">
+              <span><strong class="block font-semibold">{t.name}</strong><span class="text-sm">{t.role}</span></span>
+              <span class="testimonial__avatar" aria-hidden="true">{initials(t.name)}</span>
+            </footer>
+          </li>
+        ))}
+      </ul>
+    ))}
+  </div>
+</section>

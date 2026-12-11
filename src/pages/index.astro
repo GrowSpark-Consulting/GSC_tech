@@ -1,20 +1,30 @@
 ---
-/**
- * Placeholder home: shows the Phase 2 shell (header, background, social rail, footer, cookie bar)
- * on an otherwise blank page for Gate 2. The real home page is built in Phase 3.
- */
+/** Home page (Phase 3). Section order per page-specifications.md §1. Content: placeholders in src/data/home.ts. */
 import BaseLayout from '../layouts/BaseLayout.astro';
-import Container from '../components/ui/Container.astro';
-import SocialRail from '../components/layout/SocialRail.astro';
+import SectionTitle from '../components/ui/SectionTitle.astro';
+import HomeHero from '../components/sections/HomeHero.astro';
+import ProjectGrid from '../components/sections/ProjectGrid.astro';
+import Marquee from '../components/sections/Marquee.astro';
+import ServicesList from '../components/sections/ServicesList.astro';
+import Testimonials from '../components/sections/Testimonials.astro';
+import LogoStrip from '../components/sections/LogoStrip.astro';
+import FeatureCards from '../components/sections/FeatureCards.astro';
+import EstimateCTA from '../components/sections/EstimateCTA.astro';
+import FAQ from '../components/sections/FAQ.astro';
+import { estimate, faq, featureCards, latestProjects, logos, marquee, projects, services, testimonials } from '../data/home';
 ---
 
 <BaseLayout title="Home" noindex>
-  <section class="track-clip relative min-h-screen pt-hero pb-30" aria-label="Placeholder hero">
-    <SocialRail />
-    <Container>
-      <p class="text-lead-muted max-w-xl">
-        Placeholder. The home page is built in Phase 3; this page shows the shared layout shell.
-      </p>
-    </Container>
+  <HomeHero />
+  <section class="pt-10 pb-20" data-section="projects" data-reveal-section>
+    <SectionTitle class="container-site mb-12" title={latestProjects.title} action={{ href: latestProjects.allHref, label: `${latestProjects.allLabel} (${projects.length})` }} />
+    <div class="container-fluid-site"><ProjectGrid projects={projects} limit={6} /></div>
   </section>
+  <Marquee items={marquee} />
+  <ServicesList items={services} />
+  <Testimonials {...testimonials} />
+  <LogoStrip logos={logos} />
+  <FeatureCards {...featureCards} />
+  <EstimateCTA {...estimate} />
+  <FAQ {...faq} />
 </BaseLayout>

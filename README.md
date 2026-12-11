@@ -48,8 +48,9 @@ The reverse-engineering research and blueprints are the source of truth, but the
 | Phase | Status |
 |---|---|
 | 0 Setup (done as part of 1) · 1 Foundations | approved (Gate 1) |
-| 2 Layout shell | built, awaiting Gate 2 approval |
-| 3 Home … 10 Hardening, 11 i18n (optional) | not started |
+| 2 Layout shell | approved (Gate 2), merged |
+| 3 Home | built, awaiting Gate 3 approval |
+| 4 Projects … 10 Hardening, 11 i18n (optional) | not started |
 
 ### Phase 1 assumptions and deviations
 - `.badge--title` uses Syne 400 (the original requests weight 100, which Syne lacks); its white text colour is unverified.
@@ -66,6 +67,14 @@ The reverse-engineering research and blueprints are the source of truth, but the
 - Nav link spacing follows the screenshot (~48 px), not the documented `0 .5rem` padding.
 - Consent cookie `site_consent` (180 days, versioned): the original's duration is unknown. There is no "change preferences" control yet; clear the cookie to see the bar again.
 - Links to pages not yet built (about, projects, services, …, cookie policy) return 404 until their phases.
+
+### Phase 3 assumptions and deviations
+- All home content is placeholder (decision C) in `src/data/home.ts`, flagged with `data-placeholder`; no real clients, quotes or claims.
+- Content lives in typed TS data files, not Astro content collections yet (collections can come with Phase 4's project data).
+- Project covers, client logos and avatars are generated neutral placeholders (no image assets); the hero has no video.
+- FAQ allows one open item at a time [A]. Testimonials do not pause on hover (not in the original).
+- Fixes to earlier phases: typography rules moved into `@layer components` (a `hidden` utility couldn't override them); `<main>` clips horizontal overflow (body-level clip propagates to the viewport).
+- Project detail links (`/projects/project-N`) 404 until Phase 4.
 
 ## Licences of third-party assets
 Fonts: Syne, Inter, Caveat (SIL OFL, via Fontsource). UI icons: Lucide (ISC). Social marks: Simple Icons (CC0); use them per each brand's guidelines.

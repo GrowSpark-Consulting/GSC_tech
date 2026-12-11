@@ -1,0 +1,11 @@
+---
+import ProjectCard from './ProjectCard.astro';
+import type { Project } from '../../data/home';
+/** grid 1 col → 2 at ≥992 → 3 at ≥1400 [R]; cards enter with y:200 / stagger .2 (projectsReveal.ts). */
+interface Props { projects: Project[]; limit?: number }
+const { projects, limit } = Astro.props;
+---
+
+<div class="grid grid-cols-1 gap-6 lg:grid-cols-2 2xl:grid-cols-3" data-project-grid>
+  {projects.slice(0, limit).map((p) => <ProjectCard project={p} />)}
+</div>

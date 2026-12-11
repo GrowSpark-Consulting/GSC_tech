@@ -230,7 +230,7 @@ test.describe('cookie bar', () => {
   test('keyboard reachable', async ({ page }) => {
     await page.goto(URL);
     const btn = page.getByRole('button', { name: 'I agree' });
-    for (let i = 0; i < 40 && !(await btn.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+    for (let i = 0; i < 150 && !(await btn.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
     await expect(btn).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('region', { name: 'Cookie consent' })).toBeHidden();
@@ -263,6 +263,7 @@ test.describe('page-level checks', () => {
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto(URL);
     await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(2500); // let the hero title's letter reveal finish before checking contrast
     expect(await noOverflow(page)).toBe(true);
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);

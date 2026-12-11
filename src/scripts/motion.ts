@@ -5,6 +5,7 @@ import { prefersReducedMotion } from './reducedMotion';
 import { initTitleReveals } from './titleReveal';
 import { initContentReveals } from './contentReveal';
 import { initParticles } from './particles';
+import { initProjectReveals } from './projectsReveal';
 
 /**
  * Global motion bootstrap, loaded on every page.
@@ -48,6 +49,7 @@ export function initMotion(): void {
 
     initTitleReveals();
     initContentReveals();
+    initProjectReveals();
     window.addEventListener('load', () => ScrollTrigger.refresh(), { once: true });
     root.dataset.motion = 'ready';
   } catch (err) {

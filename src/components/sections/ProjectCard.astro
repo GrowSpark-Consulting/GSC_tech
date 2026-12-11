@@ -1,0 +1,29 @@
+---
+import Badge from '../ui/Badge.astro';
+import ArrowIcon from '../ui/ArrowIcon.astro';
+import Icon from '../ui/Icon.astro';
+import type { Project } from '../../data/home';
+/** Project card [R components §4.2]: 16:9 cover, mint hours, H3, badges industry → type → app, 180-char excerpt, "Discover more", stretched link. */
+interface Props { project: Project }
+const { project: p } = Astro.props;
+const href = p.externalUrl ?? `/projects/${p.slug}`;
+const excerpt = p.description.length > 180 ? `${p.description.slice(0, 180)}...` : p.description;
+---
+
+<article class="project-card glass group" data-project-card data-placeholder>
+  <div class="project-card__media" aria-hidden="true"><span>Project image</span></div>
+  <div class="flex flex-1 flex-col p-6 lg:p-8">
+    <p class="flex items-center gap-2 text-base font-normal text-mint"><Icon name="clock" size={18} /> {p.hours} hours</p>
+    <h3 class="mt-3 font-medium">{p.name}</h3>
+    <ul class="mt-4 flex flex-wrap gap-2" aria-label="Tags">
+      {p.industry.map((t) => <li><Badge variant="industry" label={t} /></li>)}
+      {p.type.map((t) => <li><Badge variant="type" label={t} /></li>)}
+      {p.app.map((t) => <li><Badge variant="app" label={t} /></li>)}
+    </ul>
+    <p class="project-card__excerpt mt-6 flex-1">{excerpt}</p>
+    <a href={href} class="btn btn--text project-card__link mt-8 self-start" {...(p.externalUrl ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
+      <span class="btn__circle"><ArrowIcon class="btn__arrow" /></span>
+      <span class="btn__label">Discover more<span class="sr-only">: {p.name}</span></span>
+    </a>
+  </div>
+</article>
