@@ -19,6 +19,23 @@ export interface VideoSource {
   startAt?: number;
 }
 
+/**
+ * Resolves a media path against an optional external base URL (`PUBLIC_MEDIA_BASE_URL`).
+ * - When `baseUrl` is unset (local dev), returns the relative path (`/media/video/...`).
+ * - When `baseUrl` is an HTTP(S) origin (e.g. `https://media.example.com`), joins it cleanly.
+ * - Already-absolute `https://` / `http://` paths are returned unchanged.
+ */
+export function resolveMediaUrl(
+  path: string,
+  baseUrl: string | undefined = import.meta.env.PUBLIC_MEDIA_BASE_URL,
+): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  const cleanBase = (baseUrl ?? '').trim().replace(/\/+$/, '');
+  if (!cleanBase || !/^https?:\/\//i.test(cleanBase)) return path;
+  const cleanPath = path.startsWith('/') ? path : `/${path}`;
+  return `${cleanBase}${cleanPath}`;
+}
+
 export const site = {
   brand: {
     /** Text logo and wordmark. Official name: "Grow Spark Consulting" (company.name). */
@@ -99,24 +116,24 @@ export const site = {
    */
   media: {
     waves: {
-      mp4: '/media/video/waves-loop.mp4',
-      poster: '/media/video/waves-loop-poster.jpg',
+      mp4: resolveMediaUrl('/media/video/waves-loop.mp4'),
+      poster: resolveMediaUrl('/media/video/waves-loop-poster.jpg'),
     } as VideoSource | null,
     services: {
-      mp4: '/media/video/fish-2.mp4',
-      poster: '/media/video/fish-2-poster.jpg',
+      mp4: resolveMediaUrl('/media/video/fish-2.mp4'),
+      poster: resolveMediaUrl('/media/video/fish-2-poster.jpg'),
       startAt: 22,
     } as VideoSource | null,
     clients: {
-      mp4: '/media/video/jelly-2.mp4',
-      poster: '/media/video/jelly-2-poster.jpg',
+      mp4: resolveMediaUrl('/media/video/jelly-2.mp4'),
+      poster: resolveMediaUrl('/media/video/jelly-2-poster.jpg'),
       startAt: 10,
     } as VideoSource | null,
     /** About team photo [R: the original's fish-1 loop]. Not supplied, so no video for now. */
     team: null as VideoSource | null,
     footer: {
-      mp4: '/media/video/bottom.mp4',
-      poster: '/media/video/bottom-poster.jpg',
+      mp4: resolveMediaUrl('/media/video/bottom.mp4'),
+      poster: resolveMediaUrl('/media/video/bottom-poster.jpg'),
       startAt: 8,
     } as VideoSource | null,
   },

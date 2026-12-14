@@ -130,3 +130,47 @@ test.describe('reduced motion', () => {
     expect(posters).toEqual([true, true, true, true]);
   });
 });
+
+test.describe('external HTTPS media URLs (mocked host)', () => {
+  const REMOTE = 'https://media.example.test';
+  const PNG_1X1 = Buffer.from(
+    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+    'base64',
+  );
+
+  test('attaches remote HTTPS URLs on desktop, skips video fetch on mobile, and falls back on 404', async ({ page }, info) => {
+    const requested: string[] = [];
+    await page.route(`${REMOTE}/**`, (route) => {
+      const url = route.request().url();
+      requested.push(url);
+      if (url.endsWith('.jpg')) {
+        return route.fulfill({ status: 200, contentType: 'image/png', body: PNG_1X1 });
+      }
+      return route.fulfill({ status: 404, body: '' });
+    });
+
+    // Rewrite the HTML attributes before script execution to simulate PUBLIC_MEDIA_BASE_URL=https://media.example.test
+    await page.route('/', async (route) => {
+      const res = await route.fetch();
+      const html = (await res.text())
+        .replaceAll('data-poster="/media/video/', `data-poster="${REMOTE}/media/video/`)
+        .replaceAll('data-src="/media/video/', `data-src="${REMOTE}/media/video/`);
+      await route.fulfill({ response: res, body: html });
+    });
+
+    await page.goto('/');
+    await page.waitForTimeout(500);
+
+    if (info.project.name === 'mobile') {
+      // Mobile fetches only the waves poster, never any .mp4
+      expect(requested.some((u) => u.endsWith('.mp4'))).toBe(false);
+      expect(requested).toContain(`${REMOTE}/media/video/waves-loop-poster.jpg`);
+      await expect(page.locator('.bg-video--waves')).toHaveJSProperty('poster', `${REMOTE}/media/video/waves-loop-poster.jpg`);
+    } else {
+      // Desktop/tablet fetches poster and attempts remote .mp4, then sets failed state on 404
+      expect(requested).toContain(`${REMOTE}/media/video/waves-loop-poster.jpg`);
+      await expect.poll(() => requested.includes(`${REMOTE}/media/video/waves-loop.mp4`)).toBe(true);
+      await expect.poll(() => state(page, '.bg-video--waves')).toBe('failed');
+    }
+  });
+});

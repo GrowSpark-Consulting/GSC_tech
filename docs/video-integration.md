@@ -253,15 +253,47 @@ Browser ──► CDN (edge cache) ──► object storage bucket (private orig
 
 | Concern | Recommendation |
 |---|---|
-| Path | Same-origin path `/media/video/*` routed by the CDN to the bucket (simplest: no CORS, no config change). Or a media subdomain via a `PUBLIC_MEDIA_BASE_URL` env var read in `site.ts` (not implemented yet) |
-| Range requests | Must return `206 Partial Content` with `Accept-Ranges: bytes`: needed for seeking, `startAt` and Safari playback. R2, S3 and Bunny all do this by default |
+| Path | Use `PUBLIC_MEDIA_BASE_URL` (implemented via `resolveMediaUrl` in `src/config/site.ts`), e.g. `https://media.growsparkconsulting.com`, which resolves `/media/video/*` to `https://media.growsparkconsulting.com/media/video/*`. Alternatively, paste direct `https://` URLs per asset in `src/config/site.ts`. When `PUBLIC_MEDIA_BASE_URL` is unset, local dev uses `/media/video/*`. |
+| Range requests | Must return `206 Partial Content` with `Accept-Ranges: bytes`: needed for seeking, `startAt` and Safari playback. R2, S3, Bunny and Vercel Blob support this by default |
 | Content type | `video/mp4`, `video/webm`, `image/jpeg`. No gzip or brotli on video |
 | Caching | Version the filenames (e.g. `fish-2.v2.mp4`) and send `Cache-Control: public, max-age=31536000, immutable`. Bump the version when a file changes |
-| Access while the licence is pending | Private bucket; the CDN is the only reader. Optionally restrict to the production and preview hostnames (referrer / hotlink rule) |
-| Deploy | A separate, manual or CI step (`rclone sync public/media/video/opt <remote>:media/video`), never part of `git push`. The site build doesn't need the files: missing media degrades quietly (tested) |
-| Previews and CI | Leave media absent. `videos.spec.ts` skips playback checks and still checks the fallbacks |
-| Formats served | WebM (VP9/AV1) first, H.264 MP4 fallback, posters as JPEG, each per §10 |
-| Budget | ≤ 2 loops decoding at once (already enforced by play-only-while-visible), each < 1.5 MB |
+| Credentials | Never expose storage keys, API tokens, or signed secrets in `PUBLIC_*` env vars or client-side code. `PUBLIC_MEDIA_BASE_URL` must be a public read-only HTTPS origin |
+| Deploy | A separate, manual or CI step, never part of `git push`. The Vercel build does not need local files in `public/media/video/`: missing media degrades quietly (tested) |
+| Previews and CI | Leave media absent from Git. `videos.spec.ts` skips local playback checks and still checks the fallbacks |
+| Formats served | WebM (VP9/AV1) first (when configured), H.264 MP4 fallback, posters as JPEG |
+| Budget | ≤ 2 loops decoding at once (already enforced by play-only-while-visible), each < 1.5 MB when optimised |
+
+### 11.1 External hosting setup (Cloudflare R2 or Vercel Blob)
+
+#### Exact files to upload (preserving `/media/video/` path)
+Upload these 8 files from your local `public/media/video/` folder to the remote `/media/video/` prefix:
+
+- `media/video/waves-loop.mp4`
+- `media/video/waves-loop-poster.jpg`
+- `media/video/fish-2.mp4`
+- `media/video/fish-2-poster.jpg`
+- `media/video/jelly-2.mp4`
+- `media/video/jelly-2-poster.jpg`
+- `media/video/bottom.mp4`
+- `media/video/bottom-poster.jpg`
+
+#### Option A: Cloudflare R2 with custom public domain (Recommended)
+1. Create a Cloudflare R2 bucket (e.g. `gsc-tech-media`).
+2. Attach a custom public domain (e.g. `media.growsparkconsulting.com`) in **R2 → Bucket → Settings → Custom Domains**.
+3. Upload the 8 files under the `media/video/` key prefix (`rclone copy public/media/video r2:gsc-tech-media/media/video`).
+4. Verify headers with `curl -I -H "Range: bytes=0-1023" https://media.growsparkconsulting.com/media/video/waves-loop.mp4`:
+   - HTTP `206 Partial Content`
+   - `Accept-Ranges: bytes`
+   - `Content-Type: video/mp4`
+5. In Vercel (**Project Settings → Environment Variables**), set:
+   - `PUBLIC_MEDIA_BASE_URL=https://media.growsparkconsulting.com`
+6. Trigger a Vercel redeploy so the static build embeds the `https://` URLs into the HTML.
+
+#### Option B: Vercel Blob
+1. Create a Vercel Blob store in your Vercel dashboard.
+2. Upload the 8 files with `addRandomSuffix: false` and pathname prefix `media/video/` so their public URLs match `https://<store-id>.public.blob.vercel-storage.com/media/video/<filename>`.
+   - If you upload with random suffixes instead, paste each asset's `https://` URL directly into `site.media` in `src/config/site.ts`.
+3. Set `PUBLIC_MEDIA_BASE_URL=https://<store-id>.public.blob.vercel-storage.com` in Vercel Environment Variables and redeploy.
 
 If the licence is confirmed **and** the owner wants the media in version control, use Git LFS in a
 **private** repository. This repository is public, so the files must not be committed here even then.
