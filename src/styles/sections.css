@@ -311,11 +311,11 @@ html:not(.js) [data-requires-js] { display: none; }
   }
   .tag-strip__values { margin: 0; padding-top: 0.5rem; }
   .tag-strip__visit { margin-top: 2rem; }
+  /* ≥ 992 px: the four groups always take 8 of 12 columns (col-lg-2 each), with or without the button */
   @media (min-width: 992px) {
-    .container-site:has(> .tag-strip__visit) { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 1.5rem; }
-    .container-site:has(> .tag-strip__visit) .tag-strip { grid-column: span 8; }
-    .tag-strip { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .tag-strip__visit { grid-column: 10 / span 3; margin-top: 0; justify-self: end; }
+    .tag-strip-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; }
+    .tag-strip { flex: 0 0 66.667%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tag-strip__visit { margin-top: 0; }
   }
 
   /* Case-study images: fluid container, small radius [R: Bootstrap `rounded`], neutral placeholder fill */

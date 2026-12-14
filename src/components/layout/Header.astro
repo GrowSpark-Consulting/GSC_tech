@@ -1,7 +1,7 @@
 ---
 import Logo from './Logo.astro';
 import Icon from '../ui/Icon.astro';
-import { isActive, isGroup, isGroupActive, mainNav } from '../../data/navigation';
+import { isActive, isCurrent, isGroup, isGroupActive, mainNav } from '../../data/navigation';
 
 /**
  * Site header [R components §1]: absolute overlay, not sticky. ≥ 992 px inline nav with a
@@ -34,7 +34,7 @@ const current = (href: string) => (isActive(href, path) ? 'page' : undefined);
                 <ul id={`nav-dropdown-${i}`} class="nav-dropdown__panel" data-dropdown-panel>
                   {item.children.map((c) => (
                     <li>
-                      <a class="nav-dropdown__item" href={c.href} aria-current={c.href.includes('#') ? undefined : current(c.href)}>
+                      <a class="nav-dropdown__item" href={c.href} aria-current={isCurrent(c, path) ? 'page' : undefined}>
                         {c.label}
                       </a>
                     </li>
@@ -85,7 +85,7 @@ const current = (href: string) => (isActive(href, path) ? 'page' : undefined);
                 <ul id={`mobile-sub-${i}`} class="mobile-menu__sub" hidden>
                   {item.children.map((c) => (
                     <li>
-                      <a class="mobile-menu__sublink" href={c.href} aria-current={c.href.includes('#') ? undefined : current(c.href)}>
+                      <a class="mobile-menu__sublink" href={c.href} aria-current={isCurrent(c, path) ? 'page' : undefined}>
                         {c.label}
                       </a>
                     </li>

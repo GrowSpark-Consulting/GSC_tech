@@ -2,8 +2,20 @@
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import StrokeText from '../ui/StrokeText.astro';
-/** Estimate CTA panel [R components §4.9]: dark 20 px panel; left H2 + outline CTA + clock duration; right paragraph. */
-interface Props { titleStart: string; titleStroke: string; button: { label: string; href: string }; duration: string; text: string }
+/**
+ * Estimate CTA panel [R components §4.9]: dark 20 px panel; left H2 + outline CTA + clock duration; right paragraph.
+ * Optional (backwards-compatible): `duration` (omit to hide the clock line), `note` (muted text beside the
+ * button), `buttonVariant` (default outline).
+ */
+interface Props {
+  titleStart: string;
+  titleStroke: string;
+  button: { label: string; href: string };
+  buttonVariant?: 'primary' | 'outline';
+  duration?: string;
+  note?: string;
+  text: string;
+}
 const p = Astro.props;
 ---
 
@@ -13,8 +25,9 @@ const p = Astro.props;
       <div>
         <h2>{p.titleStart} <StrokeText>{p.titleStroke}</StrokeText></h2>
         <div class="mt-8 flex flex-wrap items-center gap-6">
-          <Button variant="outline" href={p.button.href} label={p.button.label} />
-          <span class="flex items-center gap-2 text-base font-normal"><Icon name="clock" size={22} /> {p.duration}</span>
+          <Button variant={p.buttonVariant ?? 'outline'} href={p.button.href} label={p.button.label} />
+          {p.duration && <span class="flex items-center gap-2 text-base font-normal"><Icon name="clock" size={22} /> {p.duration}</span>}
+          {p.note && <span class="text-sm font-normal text-white/75" data-cta-note data-placeholder>{p.note}</span>}
         </div>
       </div>
       <p class="font-normal" data-placeholder>{p.text}</p>

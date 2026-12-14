@@ -165,7 +165,12 @@ export function initProjectsFilter(root: HTMLElement): void {
     window.location.assign(`/projects/${p.slug}`);
   }
 
-  input.addEventListener('input', () => debouncedSearch(input.value));
+  input.addEventListener('input', () => {
+    // The open list describes the previous text: close it so a stale option can't be chosen.
+    // It reopens with fresh suggestions when the debounced search runs.
+    close();
+    debouncedSearch(input.value);
+  });
   input.addEventListener('focus', () => suggestions.length && filters.search === input.value && open());
   input.addEventListener('blur', () => close()); // option mousedown is prevented, so this is a real focus-out
   input.addEventListener('keydown', (e) => {

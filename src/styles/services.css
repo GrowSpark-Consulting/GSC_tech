@@ -1,0 +1,79 @@
+/* Services overview page (/services) [D: the reference has no overview page; built from its parts]. */
+@layer components {
+  /* ---------- Service cards ---------- */
+  .service-grid {
+    display: grid;
+    gap: 1.5rem;
+  }
+  @media (min-width: 768px) {
+    .service-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .service-card {
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
+    transition: background-color 0.25s, transform 0.25s;
+  }
+  @media (min-width: 1200px) {
+    .service-card { padding: 2.5rem; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .service-card:hover { transform: translateY(-4px); }
+  }
+
+  .service-card__head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+  /* Outline numeral [R: stroke text]; fills lime on hover */
+  .service-card__n {
+    font-family: var(--font-heading);
+    font-size: clamp(3rem, 2.4rem + 2.4vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1;
+    color: transparent;
+    -webkit-text-stroke: 2px var(--color-white);
+    transition: color 0.25s, -webkit-text-stroke-color 0.25s;
+  }
+  .service-card:hover .service-card__n {
+    color: var(--color-lime);
+    -webkit-text-stroke-color: var(--color-lime);
+  }
+  .service-card__category {
+    padding-bottom: 0.4rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-lime);
+  }
+  .service-card__title {
+    margin-top: 2rem;
+    font-size: var(--text-h3);
+    line-height: var(--text-h3--line-height);
+  }
+  .service-card__text {
+    margin-top: 1rem;
+    font-weight: 300;
+    color: rgb(255 255 255 / 0.75);
+    transition: color 0.25s;
+  }
+  .service-card:hover .service-card__text { color: var(--color-white); }
+  .service-card__tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: auto;
+    padding-top: 2rem;
+  }
+
+  /* ---------- Process steps [R: header min-height 160 px on the reference slides] ---------- */
+  .process-step { padding: 2rem; }
+  .process-step h3 { font-size: var(--text-h3); }
+}
+
+/* Unlayered: `.glass` (effects.css) is unlayered, so a layered background would never win. */
+.service-card.glass:hover { background: var(--color-subtle); }

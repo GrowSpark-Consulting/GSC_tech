@@ -7,6 +7,8 @@ export interface NavLink {
   label: string;
   href: string;
   external?: boolean;
+  /** Current only on this exact path, not on sub-paths (an overview listed beside its own children). */
+  exact?: boolean;
 }
 export interface NavGroup {
   label: string;
@@ -24,13 +26,14 @@ export const mainNav: NavItem[] = [
   {
     label: 'services',
     children: [
+      // Overview page [D: the original has no overview; this entry lets the Services item reach /services]
+      { label: 'All services', href: '/services', exact: true },
       { label: 'Web design', href: '/services/web-design' },
       { label: 'Logo design', href: '/services/logo-design' },
       { label: 'Photography', href: '/services/web-design#photography' },
     ],
   },
-  { label: 'calculator', href: '/calculator' },
-  { label: 'tools', href: '/tools' },
+  { label: 'reviews', href: '/reviews' },
   { label: 'contact', href: '/contactus' },
 ];
 
@@ -41,6 +44,7 @@ export const footerNav = {
     { label: 'Home', href: '/' },
     { label: 'About us', href: '/about-us' },
     { label: 'Projects', href: '/projects' },
+    { label: 'Reviews', href: '/reviews' },
     { label: 'Contact us', href: '/contactus' },
   ] satisfies NavLink[],
   services: [
@@ -64,6 +68,12 @@ export function isActive(href: string, currentPath: string): boolean {
   const current = normalizePath(currentPath);
   if (target === '/') return current === '/';
   return current === target || current.startsWith(`${target}/`);
+}
+
+/** `aria-current` test for a link, honouring `exact`. */
+export function isCurrent(link: NavLink, currentPath: string): boolean {
+  if (link.href.includes('#')) return false; // in-page anchors never mark the page
+  return link.exact ? normalizePath(link.href) === normalizePath(currentPath) : isActive(link.href, currentPath);
 }
 
 export function isGroupActive(group: NavGroup, currentPath: string): boolean {

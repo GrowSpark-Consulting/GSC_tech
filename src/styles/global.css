@@ -9,6 +9,7 @@
 @import './components.css';
 @import './layout.css';
 @import './sections.css';
+@import './services.css';
 
 @theme {
   /* ---------- Colours [R design-system §2] ---------- */

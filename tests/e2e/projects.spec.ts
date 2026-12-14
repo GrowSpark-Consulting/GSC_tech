@@ -108,7 +108,7 @@ test('search is debounced (400 ms), filters the grid within the selected filters
   await expect(listbox(page).locator('.projects-suggestion__thumb')).toHaveCount(2);
 });
 
-test('autocomplete keyboard: arrows, Enter selects, Escape and focus-out close', async ({ page }) => {
+test('autocomplete keyboard: arrows, Enter opens the project, Escape and focus-out close', async ({ page }) => {
   const box = search(page);
   await box.fill('placeholder');
   await expect(listbox(page)).toBeVisible();
@@ -125,21 +125,26 @@ test('autocomplete keyboard: arrows, Enter selects, Escape and focus-out close',
   const second = listbox(page).getByRole('option').nth(1);
   await expect(second).toHaveAttribute('aria-selected', 'true');
   await expect(box).toHaveAttribute('aria-activedescendant', (await second.getAttribute('id'))!);
-  await box.press('Enter');
-  await expect(box).toHaveValue('Placeholder project Bravo');
-  await expect(listbox(page)).toBeHidden();
-  expect(await names(page)).toEqual(['Placeholder project Bravo']);
-
   // Focus-out closes
-  await box.fill('o');
-  await expect(listbox(page)).toBeVisible();
   await page.keyboard.press('Tab');
   await expect(listbox(page)).toBeHidden();
 
-  // Mouse selection works too
-  await box.fill('kilo');
+  // Enter on the active suggestion opens that project's page
+  await box.focus();
+  await box.fill('o');
+  await expect(listbox(page)).toBeVisible();
+  await box.press('ArrowDown');
+  await box.press('ArrowDown');
+  await expect(listbox(page).getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true');
+  await box.press('Enter');
+  await expect(page).toHaveURL(/\/projects\/placeholder-project-bravo$/);
+  await expect(page.locator('h1')).toHaveText('Placeholder project Bravo');
+});
+
+test('clicking a suggestion opens the project page', async ({ page }) => {
+  await search(page).fill('kilo');
   await listbox(page).getByRole('option', { name: 'Placeholder project Kilo' }).click();
-  expect(await names(page)).toEqual(['Placeholder project Kilo']);
+  await expect(page).toHaveURL(/\/projects\/placeholder-project-kilo$/);
 });
 
 test('empty state and Reset filters restore the full list', async ({ page }) => {
@@ -177,16 +182,24 @@ test('fully keyboard operable', async ({ page }) => {
   await page.keyboard.press('Tab');
   await expect(search(page)).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(loadMore(page)).toBeFocused(); // cards have no links yet, so they are not tab stops
+  await expect(page.getByRole('link', { name: /^Discover more\s?: Placeholder project Alpha$/ })).toBeFocused();
+  for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: /^Discover more\s?: Placeholder project Foxtrot$/ })).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(loadMore(page)).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(cards(page)).toHaveCount(12);
 });
 
-test('placeholders are flagged and no card links to an unbuilt detail page', async ({ page }) => {
+test('placeholders are flagged and every card links to an existing detail page', async ({ page }) => {
   expect(await page.locator('[data-project-card][data-placeholder]').count()).toBe(14);
   expect(await page.locator('main [data-placeholder]').count()).toBeGreaterThanOrEqual(15);
-  await expect(page.locator('main a[href^="/projects/"]')).toHaveCount(0);
-  await expect(cards(page).first().locator('.project-card__cta-static')).toHaveText('Case study coming soon');
+  const hrefs = await page.locator('[data-project-card] a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  expect(hrefs).toHaveLength(14);
+  for (const href of hrefs) {
+    expect(href).toMatch(/^\/projects\/placeholder-project-[a-z]+$/);
+    expect((await page.request.get(href!)).status()).toBe(200);
+  }
 });
 
 test('layout: filters in one row ≥ 992 px, stacked below; grid columns per viewport', async ({ page }, info) => {

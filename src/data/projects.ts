@@ -49,6 +49,8 @@ export interface ProjectRecord extends Project {
   number: number;
   /** The client's live site ("Visit website" button). Placeholders have none, so the button isn't rendered. */
   websiteUrl?: string;
+  /** The project's own case study; until one is supplied the shared placeholder is shown. */
+  caseStudy?: CaseStudy;
   type: ProjectType[];
   app: ProjectApp[];
   industry: ProjectIndustry[];
@@ -171,7 +173,7 @@ export const caseStudyPlaceholder: CaseStudy = {
   ],
 };
 
-/** Per-project body; every placeholder uses the shared template until real case studies exist. */
-export function caseStudyFor(_project: ProjectRecord): CaseStudy {
-  return caseStudyPlaceholder;
+/** Per-project body: the project's own case study, or the shared placeholder. */
+export function caseStudyFor(project: ProjectRecord): CaseStudy {
+  return project.caseStudy ?? caseStudyPlaceholder;
 }

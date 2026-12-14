@@ -8,9 +8,10 @@ import {
   keepLast,
   normalize,
   paginate,
+  similarProjects,
   suggest,
 } from '../../src/scripts/projectFilter';
-import { PROJECT_APPS, PROJECT_INDUSTRIES, PROJECT_TYPES, projects } from '../../src/data/projects';
+import { PROJECT_APPS, PROJECT_INDUSTRIES, PROJECT_TYPES, caseStudyPlaceholder, projects } from '../../src/data/projects';
 
 describe('placeholder project data', () => {
   it('has 14 uniquely identified placeholder records', () => {
@@ -131,5 +132,45 @@ describe('debounce', () => {
     d('x'); d.cancel();
     vi.advanceTimersByTime(1000);
     expect(fn).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('similarProjects', () => {
+  const byName = (n: string) => projects.find((p) => p.name === `Placeholder project ${n}`)!;
+
+  it('returns 3 other projects for every project, never itself', () => {
+    for (const p of projects) {
+      const r = similarProjects(projects, p);
+      expect(r).toHaveLength(3);
+      expect(r.map((x) => x.id)).not.toContain(p.id);
+      expect(new Set(r.map((x) => x.id)).size).toBe(3);
+    }
+  });
+
+  it('ranks shared industry, then same type, then shared apps; ties keep data order', () => {
+    // Juliett: Custom; Website, Portal, Jobs; Technology & Gaming, Software
+    expect(similarProjects(projects, byName('Juliett')).map((p) => p.name)).toEqual([
+      'Placeholder project Golf', 'Placeholder project November', 'Placeholder project Bravo',
+    ]);
+    // Alpha: Standard; Website, Ecommerce, Blog; Food & Restaurant (no other food project)
+    expect(similarProjects(projects, byName('Alpha')).map((p) => p.name)).toEqual([
+      'Placeholder project Kilo', 'Placeholder project Lima', 'Placeholder project Charlie',
+    ]);
+  });
+});
+
+describe('detail data', () => {
+  it('numbers projects 1–14 for the /projects/<n> redirects and has no live-site URLs yet', () => {
+    expect(projects.map((p) => p.number)).toEqual(Array.from({ length: 14 }, (_, i) => i + 1));
+    expect(projects.every((p) => p.websiteUrl === undefined)).toBe(true);
+  });
+
+  it('case-study placeholder follows the reference structure', () => {
+    const kinds = caseStudyPlaceholder.blocks.map((b) => (b.kind === 'image' ? `image:${b.layout}` : b.kind));
+    expect(kinds).toEqual([
+      'image:single', 'mission', 'image:single', 'text', 'image:triple', 'text',
+      'image:single', 'text', 'image:single', 'text', 'image:single',
+    ]);
+    expect(caseStudyPlaceholder.blocks.flatMap((b) => (b.kind === 'text' ? [b.n] : []))).toEqual(['01', '02', '03', '04']);
   });
 });
