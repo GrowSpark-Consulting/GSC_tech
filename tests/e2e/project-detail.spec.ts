@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-/** Project detail pages (page-specifications.md §4). 14 placeholder projects. */
+/** Project detail pages (page-specifications.md §4). 2 verified case studies + 12 placeholder projects. */
 const OUT = 'tests/visual/__out__';
 const URL = '/projects/placeholder-project-juliett';
 const consent = (page: Page) =>
@@ -51,11 +51,11 @@ test('similar projects: 3 linked cards, current project excluded', async ({ page
   await page.goto(URL);
   await expect(page.locator('[data-section="similar-title"] h2')).toHaveText('Similar projects');
   const cards = page.locator('[data-section="similar-projects"] [data-project-card]');
-  await expect(cards.locator('h3')).toHaveText(['Placeholder project Golf', 'Placeholder project November', 'Placeholder project Bravo']);
+  await expect(cards.locator('h3')).toHaveText(['Placeholder project Bravo', 'Placeholder project November', 'Placeholder project Delta']);
   const lefts = await cards.evaluateAll((els) => els.map((e) => Math.round((e as HTMLElement).offsetLeft)));
   expect(new Set(lefts).size).toBe(info.project.name === 'desktop' ? 3 : 1);
   await cards.first().getByRole('link').click();
-  await expect(page).toHaveURL(/\/projects\/placeholder-project-golf$/);
+  await expect(page).toHaveURL(/\/projects\/placeholder-project-bravo$/);
 });
 
 test('all 14 detail pages exist and every internal link on them resolves', async ({ page }) => {
@@ -94,6 +94,57 @@ test('placeholder content is flagged', async ({ page }) => {
   await expect(page.locator('h1')).toHaveAttribute('data-placeholder', '');
   await expect(page.locator('[data-section="project-body"]')).toHaveAttribute('data-placeholder', '');
   expect(await page.locator('main [data-placeholder]').count()).toBeGreaterThanOrEqual(7);
+});
+
+test.describe('verified case study (official source)', () => {
+  const CASE = '/projects/cloud-kitchen';
+
+  test('summarises the official case study: problem → assessment → strategy → implementation → outcome', async ({ page }) => {
+    await page.goto(CASE);
+    await expect(page.locator('h1')).toHaveText('Building a Scalable Cloud-Kitchen Business');
+    await expect(page.locator('h1')).not.toHaveAttribute('data-placeholder', '');
+    const body = page.locator('[data-section="project-body"]');
+    await expect(body).not.toHaveAttribute('data-placeholder', '');
+    expect(await body.locator('h2').allTextContents()).toEqual(['The problem', 'Assessment', 'Strategy', 'Implementation', 'Outcome']);
+    // No invented imagery: the verified record has no image placeholders
+    await expect(body.locator('.case-media__image')).toHaveCount(0);
+    // Qualifiers of the official results are kept
+    await expect(body).toContainText('assumptions tested');
+    await expect(body).toContainText('reported a footprint of three cloud-kitchen locations');
+    const source = body.getByRole('link', { name: /Official case study: Cloud Kitchen/ });
+    await expect(source).toHaveAttribute('href', 'https://www.growsparkconsulting.com/case-studies/cloud-kitchen/');
+    await expect(source).toHaveAttribute('target', '_blank');
+  });
+
+  test('tag strip: no hours are invented; the qualified timeline is shown; empty groups are omitted', async ({ page }) => {
+    await page.goto(CASE);
+    const strip = page.locator('[data-section="project-tags"]');
+    await expect(strip.locator('dt')).toHaveText(['Industry', 'Type of project', 'Timeline']);
+    await expect(strip.locator('dd').last()).toHaveText('3 locations in 8 months (reported)');
+    await expect(strip).not.toContainText('hours');
+  });
+
+  test('no overflow, console errors or serious a11y issues; screenshot', async ({ page }, info) => {
+    test.setTimeout(90_000);
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
+    await page.goto('/projects/water-manufacturer');
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); }
+    });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect
+      .poll(() => page.locator('[data-reveal], [data-project-card]').evaluateAll((els) =>
+        els.filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.99).length), { timeout: 45_000 })
+      .toBe(0);
+    const axe = await new AxeBuilder({ page }).analyze();
+    expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([]);
+    expect(errors).toEqual([]);
+    await page.screenshot({ path: `${OUT}/project-detail-verified-${info.project.name}.png`, fullPage: true });
+  });
 });
 
 test('no overflow, console errors or serious a11y issues; screenshot', async ({ page }, info) => {

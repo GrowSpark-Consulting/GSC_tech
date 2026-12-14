@@ -1,10 +1,11 @@
 /**
  * Central, editable site configuration.
  *
- * Brand, copy, offices, social profiles and media are NOT known yet (implementation-roadmap.md §6,
- * decision 6). Everything marked `placeholder: true` must be replaced before launch.
- * The original's own copy, office list and media are deliberately not reproduced.
+ * Company identity, the footer CTA, the contact column and the social profiles are the verified
+ * official ones (src/data/company.ts, source: https://www.growsparkconsulting.com/). Brand assets
+ * (logo files) are not used yet: the logo and wordmark are still generated from `brand.name`.
  */
+import { company, contactInfo } from '../data/company';
 
 export interface VideoSource {
   webm?: string;
@@ -20,10 +21,11 @@ export interface VideoSource {
 
 export const site = {
   brand: {
-    name: 'Brand Name',
+    /** Text logo and wordmark. Official name: "Grow Spark Consulting" (company.name). */
+    name: company.shortName,
     /** Second line of the text logo (the original pairs the name with a handwritten line). */
-    tagline: 'tagline',
-    placeholder: true,
+    tagline: 'consulting',
+    placeholder: false,
   },
 
   /** Feature flags. Decisions recorded 2026-12-11. */
@@ -37,41 +39,51 @@ export const site = {
     grain: true,
   },
 
-  /** Closing call to action shown in every footer [R structure; copy is placeholder]. */
+  /** Closing call to action shown in every footer. Wording from the official site's closing CTA. */
   footerCta: {
-    title: 'Ready to start your project?',
-    button: { label: 'Ask for a quote', href: '/contactus' },
-    placeholder: true,
+    title: 'Ready to Transform Your Business?',
+    button: { label: 'Request Business Assessment', href: '/contactus' },
+    placeholder: false,
   },
 
-  /** Footer "Offices" column [R structure]. `href: null` renders plain text. */
-  offices: {
-    placeholder: true,
+  /**
+   * Footer "Contact" column (replaces the original's "Offices" column): the official email, phone
+   * and location. `href: null` renders plain text; mailto:/tel: links open in place.
+   */
+  contact: {
+    title: 'Contact',
+    placeholder: false,
     items: [
-      { name: 'Office 1', href: null },
-      { name: 'Office 2', href: null },
-      { name: 'Office 3', href: null },
+      { name: contactInfo.email.value, href: contactInfo.email.href },
+      { name: contactInfo.phone.value, href: contactInfo.phone.href },
+      { name: contactInfo.location.value, href: null },
     ] as { name: string; href: string | null }[],
   },
 
-  /** Social profiles: footer "Follow us" and the home social rail [R: these four networks]. */
+  /**
+   * Social profiles: footer "Follow us" and the home social rail. Only the two profiles the
+   * official site links to (Contact page and footer); no other network is claimed.
+   */
   socials: {
-    placeholder: true, // profile URLs unknown; platform home pages for now
+    placeholder: false,
     items: [
-      { name: 'Behance', icon: 'behance', href: 'https://www.behance.net/' },
-      { name: 'Dribbble', icon: 'dribbble', href: 'https://dribbble.com/' },
-      { name: 'Instagram', icon: 'instagram', href: 'https://www.instagram.com/' },
-      { name: 'Youtube', icon: 'youtube', href: 'https://www.youtube.com/' },
+      { name: 'LinkedIn', icon: 'linkedin', href: contactInfo.socials.linkedin },
+      { name: 'Instagram', icon: 'instagram', href: contactInfo.socials.instagram },
     ] as const,
   },
 
-  /** Cookie consent. Duration of the original isn't known [A], so 180 days is a default. */
+  /**
+   * Cookie consent. Duration of the original isn't known [A], so 180 days is a default.
+   * `policyHref` is null until a cookie policy page exists on this site: the bar then shows no
+   * policy link rather than a broken one. (The official site's own /privacy/ returns 404, and its
+   * cookie policy describes that site, not this one, so neither is linked.)
+   */
   cookies: {
     cookieName: 'site_consent',
     /** Bump to ask everyone again after the policy changes. */
     version: 1,
     durationDays: 180,
-    policyHref: '/cookie-policy',
+    policyHref: null as string | null,
   },
 
   /**

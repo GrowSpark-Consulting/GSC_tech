@@ -9,7 +9,7 @@ const consent = (page: Page) =>
 test('sections render in the documented order', async ({ page }) => {
   await page.goto('/about-us');
   expect(await page.$$eval('main [data-section]', (els) => els.map((e) => e.getAttribute('data-section')))).toEqual([
-    'about-hero', 'team-title', 'team-photo', 'marquee', 'features',
+    'about-hero', 'team-title', 'leadership', 'marquee', 'features', 'technology', 'methodology',
   ]);
   await expect(page.locator('h1')).toHaveText('About us');
   await expect(page.locator('h1 .highlight, h1 [class*="highlight"]').first()).toBeVisible();
@@ -22,26 +22,42 @@ test('intro: two columns from 768 px, one below', async ({ page }, info) => {
   expect(cols).toBe(info.project.name === 'mobile' ? 'auto' : '2');
 });
 
-test('team photo: 3:2, 20 px radius, note only ≥ 768 px, no video until fish-1 is supplied', async ({ page }, info) => {
+test('leadership: the three official leaders with portraits, roles and focus areas (3 columns ≥ 992)', async ({ page }, info) => {
   await page.goto('/about-us');
-  const fig = page.locator('.team-photo');
-  // Layout size, not the bounding box: the reveal briefly rotates the figure by 1°.
-  const ratio = await fig.evaluate((e) => (e as HTMLElement).offsetWidth / (e as HTMLElement).offsetHeight);
-  expect(Math.abs(ratio - 1.5)).toBeLessThan(0.01);
-  expect(await fig.evaluate((e) => getComputedStyle(e).borderTopLeftRadius)).toBe('20px');
-  await expect(page.locator('.team-photo__note')).toBeVisible({ visible: info.project.name !== 'mobile' });
-  await expect(page.locator('[data-section="team-photo"] video')).toHaveCount(0);
+  const leaders = page.locator('[data-leader]');
+  await expect(leaders.locator('h3')).toHaveText(['Pragadeesh', 'Susshinder S.A.', 'Raja V.']);
+  await expect(leaders.locator('.leader__role')).toHaveText([
+    'Founder & Growth Strategist', 'Co-Founder & Chief Marketing Officer', 'Co-Founder, Technology & Operations',
+  ]);
+  for (const img of await leaders.locator('img').all()) {
+    await img.scrollIntoViewIfNeeded();
+    await expect(img).toHaveAttribute('alt', /Grow Spark Consulting/);
+    expect(await img.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBe(720);
+  }
+  const tops = await leaders.evaluateAll((els) => els.map((e) => (e as HTMLElement).offsetTop));
+  expect(new Set(tops).size).toBe(info.project.name === 'desktop' ? 1 : 3);
+  // No group-photo placeholder is rendered
+  await expect(page.locator('.team-photo')).toHaveCount(0);
 });
 
-test('values: marquee + three pastel cards (3 columns ≥ 992)', async ({ page }, info) => {
+test('principles: "What we believe" marquee + four pastel cards (4 columns at 1440, 2 at 820, 1 at 390)', async ({ page }, info) => {
   await page.goto('/about-us');
-  await expect(page.locator('[data-section="marquee"]')).toHaveAttribute('aria-label', /Our values/);
+  await expect(page.locator('[data-section="marquee"]')).toHaveAttribute('aria-label', /What we believe/);
   const cards = page.locator('[data-section="features"] li');
-  await expect(cards).toHaveCount(3);
-  const tops = await cards.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
-  if (info.project.name === 'desktop') expect(new Set(tops).size).toBe(1);
-  else expect(new Set(tops).size).toBe(3);
-  await expect(page.locator('[data-section="features"]')).toHaveAttribute('aria-label', 'Our values');
+  await expect(cards.locator('h3')).toHaveText([
+    'Execution Is The Strategy', 'Diagnose Before You Prescribe', 'Technology Serves The Business', 'Results Should Be Verifiable',
+  ]);
+  const tops = await cards.evaluateAll((els) => els.map((e) => (e as HTMLElement).offsetTop));
+  expect(new Set(tops).size).toBe({ desktop: 1, tablet: 2, mobile: 4 }[info.project.name]!);
+  await expect(page.locator('[data-section="features"]')).toHaveAttribute('aria-label', 'What we believe');
+});
+
+test('technology & AI and methodology', async ({ page }) => {
+  await page.goto('/about-us');
+  await expect(page.locator('[data-section="technology"] h3')).toHaveText([
+    'AI Agents & Automation', 'Cloud & Enterprise Systems', 'Modern Software Engineering', 'Legacy Modernization',
+  ]);
+  await expect(page.locator('[data-section="methodology"]')).toContainText('Grow Spark Business Transformation Framework™');
 });
 
 test('navigation: "about us" is the active link; header and footer links reach the page', async ({ page }) => {
@@ -54,9 +70,9 @@ test('navigation: "about us" is the active link; header and footer links reach t
   expect(active.map((t) => t.trim().toLowerCase())).toContain('about us');
 });
 
-test('placeholder content is flagged', async ({ page }) => {
+test('no content is left flagged as placeholder', async ({ page }) => {
   await page.goto('/about-us');
-  expect(await page.locator('main [data-placeholder]').count()).toBeGreaterThanOrEqual(5);
+  await expect(page.locator('main [data-placeholder]')).toHaveCount(0);
 });
 
 test('no overflow, console errors or serious a11y issues; screenshot', async ({ page }, info) => {

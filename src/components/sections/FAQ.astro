@@ -1,19 +1,20 @@
 ---
 import Icon from '../ui/Icon.astro';
-/** FAQ [R components §4.10, interactions §5.1]: 4/8 columns, divider rows, 26 px questions, lavender ± circle, lime hover, answer at .75. */
-interface Props { title: string; intro: string; items: { q: string; a: string }[] }
-const { title, intro, items } = Astro.props;
+/** Accordion [R components §4.10 FAQ, interactions §5.1]: 4/8 columns, divider rows, 26 px questions, lavender ± circle, lime hover, answer at .75.
+ * On Home it holds "Why Grow Spark" (`section="why"`). */
+interface Props { title: string; intro: string; items: { q: string; a: string }[]; section?: string }
+const { title, intro, items, section = 'faq' } = Astro.props;
 ---
 
-<section class="pt-20 pb-30" data-section="faq" data-reveal-section aria-labelledby="faq-title">
+<section class="pt-20 pb-30" data-section={section} data-reveal-section aria-labelledby="faq-title">
   <div class="container-site grid gap-10 lg:grid-cols-12">
     <div class="lg:col-span-4" data-reveal="content">
       <h2 id="faq-title">{title}</h2>
-      <p class="mt-6" data-placeholder>{intro}</p>
+      <p class="mt-6">{intro}</p>
     </div>
     <div class="lg:col-span-8" data-faq data-reveal="content">
       {items.map((it, i) => (
-        <div class="faq-item divider-b" data-placeholder>
+        <div class="faq-item divider-b">
           <h3 class="font-body text-faq font-normal">
             <button type="button" class="faq-item__btn" aria-expanded="false" aria-controls={`faq-a-${i}`} id={`faq-q-${i}`}>
               <span>{it.q}</span>

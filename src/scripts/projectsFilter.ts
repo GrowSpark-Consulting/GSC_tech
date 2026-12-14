@@ -125,7 +125,7 @@ export function initProjectsFilter(root: HTMLElement): void {
         li.setAttribute('role', 'option');
         li.setAttribute('aria-selected', 'false');
         li.dataset.id = p.id;
-        li.dataset.placeholder = '';
+        if (p.placeholder !== false) li.dataset.placeholder = '';
         const thumb = document.createElement('span');
         thumb.className = 'projects-suggestion__thumb';
         thumb.setAttribute('aria-hidden', 'true');

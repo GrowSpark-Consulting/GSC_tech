@@ -45,6 +45,10 @@ describe('navigation', () => {
     expect(footerNav.navigation.map((l) => l.href)).toEqual(mainNav.map((l) => ('href' in l ? l.href : '')));
   });
   it('footer services point at existing cards on /services', () => {
+    expect(footerNav.services.map((l) => l.label)).toEqual([
+      'Business Transformation Strategy', 'AI Agents & Automation', 'CRM & ERP Implementation',
+      'Custom Software Development', 'Marketing Strategy & Customer Acquisition',
+    ]);
     const ids = new Set(services.map((s) => s.id));
     expect(footerNav.services).toHaveLength(5);
     for (const l of footerNav.services) {

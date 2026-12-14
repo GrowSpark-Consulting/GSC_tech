@@ -19,13 +19,13 @@ test('sections render in order, with the hero heading and highlight', async ({ p
   await expect(page.locator('#process-title')).toHaveText('How we work');
 });
 
-test('all 10 services are visible with number, category, name, description and tags', async ({ page }) => {
+test('all 10 official services are visible with number, category, name, description and tags', async ({ page }) => {
   await page.goto('/services');
   await expect(cards(page)).toHaveCount(10);
   await expect(cards(page).locator('h3')).toHaveText([
-    'Website Design', 'Web Development', 'CRM Development', 'ERP Solutions', 'SaaS Product Development',
-    'Mobile App Development', 'Custom Software Development', 'AI Integration and Automation',
-    'SEO and Search Optimization', 'Digital Marketing',
+    'Business Transformation Strategy', 'AI Agents & Automation', 'CRM & ERP Implementation', 'Cloud & Enterprise Systems',
+    'Custom Software Development', 'Web Development', 'SaaS Product Development', 'Mobile App Development',
+    'Legacy Modernization', 'Marketing Strategy & Customer Acquisition',
   ]);
   await expect(cards(page).locator('.service-card__n')).toHaveText(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']);
   for (const card of await cards(page).all()) {
@@ -37,12 +37,17 @@ test('all 10 services are visible with number, category, name, description and t
   }
 });
 
-test('grid: 2 columns from 768 px, 1 below; process 2 × 2 from 576 px', async ({ page }, info) => {
+test('grid: 2 columns from 768 px, 1 below; framework phases in 2 columns from 576 px, the fifth spanning the row', async ({ page }, info) => {
   await page.goto('/services');
   const lefts = await cards(page).evaluateAll((els) => els.map((e) => (e as HTMLElement).offsetLeft));
   expect(new Set(lefts).size).toBe(info.project.name === 'mobile' ? 1 : 2);
   const steps = page.locator('[data-process-step]');
-  await expect(steps).toHaveCount(4);
+  await expect(steps.locator('h3')).toHaveText(['Discover', 'Diagnose', 'Design', 'Deploy', 'Drive']);
+  await expect(page.locator('section#framework')).toContainText('Grow Spark Business Transformation Framework™');
+  if (info.project.name !== 'mobile') {
+    const [first, last] = await Promise.all([steps.nth(0).boundingBox(), steps.nth(4).boundingBox()]);
+    expect(last!.width).toBeGreaterThan(first!.width * 1.8);
+  }
   const stepLefts = await steps.evaluateAll((els) => els.map((e) => (e as HTMLElement).offsetLeft));
   expect(new Set(stepLefts).size).toBe(info.project.name === 'mobile' ? 1 : 2);
   // Title column sits beside the steps only on desktop
@@ -80,7 +85,7 @@ test('one closing CTA: the footer\'s, with no duplicate page CTA above it', asyn
   await page.goto('/services');
   await expect(page.locator('main [data-section="estimate"]')).toHaveCount(0);
   await expect(page.locator('main a.btn')).toHaveCount(0);
-  await expect(page.locator('footer#bottom').getByRole('link', { name: /Ask for a quote/ })).toHaveAttribute('href', '/contactus');
+  await expect(page.locator('footer#bottom').getByRole('link', { name: /Request Business Assessment/ })).toHaveAttribute('href', '/contactus');
   // The process grid is the last section before the footer
   expect(await page.$$eval('main > section', (els) => els.at(-1)?.getAttribute('data-section'))).toBe('process');
 });
@@ -94,8 +99,8 @@ test('footer service links land on their cards', async ({ page }) => {
     await expect(page.locator(`#${id}[data-service-card]`)).toHaveCount(1);
   }
   await links.first().click();
-  await expect(page).toHaveURL(/\/services#website-design$/);
-  await expect(page.locator('#website-design')).toBeInViewport();
+  await expect(page).toHaveURL(/\/services#business-transformation-strategy$/);
+  await expect(page.locator('#business-transformation-strategy')).toBeInViewport();
 });
 
 test('cards are not tab stops; main has no interactive content', async ({ page }) => {
@@ -103,11 +108,14 @@ test('cards are not tab stops; main has no interactive content', async ({ page }
   expect(await page.locator('main a, main button, main [tabindex]:not([tabindex="-1"])').count()).toBe(0);
 });
 
-test('placeholder content is flagged', async ({ page }) => {
+test('no content is left flagged as placeholder', async ({ page }) => {
   await page.goto('/services');
-  await expect(page.locator('[data-service-card][data-placeholder]')).toHaveCount(10);
-  await expect(page.locator('[data-process-step][data-placeholder]')).toHaveCount(4);
-  expect(await page.locator('main [data-placeholder]').count()).toBeGreaterThanOrEqual(16);
+  await expect(page.locator('main [data-placeholder]')).toHaveCount(0);
+});
+
+test('the Home methodology link lands on the framework', async ({ page }) => {
+  await page.goto('/services#framework');
+  await expect(page.locator('#process-title')).toBeInViewport();
 });
 
 test('no overflow, console errors or serious a11y issues; screenshot', async ({ page }, info) => {

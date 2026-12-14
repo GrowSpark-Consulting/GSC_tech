@@ -2,20 +2,20 @@ import { describe, expect, it } from 'vitest';
 import { process, services } from '../../src/data/services';
 
 describe('services overview data', () => {
-  it('lists the 10 requested categories in order, numbered 01–10', () => {
+  it('lists the 10 official offerings in order, numbered 01–10', () => {
     expect(services.map((s) => s.title)).toEqual([
-      'Website Design',
+      'Business Transformation Strategy',
+      'AI Agents & Automation',
+      'CRM & ERP Implementation',
+      'Cloud & Enterprise Systems',
+      'Custom Software Development',
       'Web Development',
-      'CRM Development',
-      'ERP Solutions',
       'SaaS Product Development',
       'Mobile App Development',
-      'Custom Software Development',
-      'AI Integration and Automation',
-      'SEO and Search Optimization',
-      'Digital Marketing',
+      'Legacy Modernization',
+      'Marketing Strategy & Customer Acquisition',
     ]);
-    expect(services.map((s) => s.id)).toContain('ai-integration-and-automation');
+    expect(services.map((s) => s.id)).toContain('ai-agents-and-automation');
     expect(new Set(services.map((s) => s.id)).size).toBe(10);
     expect(services.map((s) => s.n)).toEqual(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']);
   });
@@ -37,10 +37,12 @@ describe('services overview data', () => {
       process.intro,
     ].join(' ');
     expect(copy).not.toMatch(/\d/);
-    expect(copy).not.toMatch(/[%$€£]|certified|award|partner|years of|clients? (include|such as)/i);
+    expect(copy).not.toMatch(/[%$€£]|certified|certification|award|partner|years of|guarantee|clients? (include|such as)/i);
   });
 
-  it('has the four proposed process steps', () => {
-    expect(process.steps.map((s) => s.title)).toEqual(['Understand', 'Plan', 'Build', 'Launch and Improve']);
+  it('"How we work" is the official five-phase framework, with its exact name', () => {
+    expect(process.steps.map((s) => s.title)).toEqual(['Discover', 'Diagnose', 'Design', 'Deploy', 'Drive']);
+    expect(process.intro).toContain('Grow Spark Business Transformation Framework™');
+    expect(process.id).toBe('framework');
   });
 });

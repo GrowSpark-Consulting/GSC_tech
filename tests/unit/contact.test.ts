@@ -99,13 +99,18 @@ describe('contact content integrity', () => {
     expect(serviceOptions.map((o) => o.label)).toEqual([...services.map((s) => s.title), 'Not sure yet']);
   });
 
-  it('lists no unverified contact details (no email, phone or address invented)', () => {
-    expect(contactDetails.items.map((i) => i.value)).toEqual([null, null, null]);
-    // Visible copy only: numeric config such as maxLength is dropped
+  it('lists exactly the official contact details (growsparkconsulting.com/contact/)', () => {
+    expect(contactDetails.items.map((i) => [i.label, i.value, i.href])).toEqual([
+      ['Email', 'info@growsparkconsulting.com', 'mailto:info@growsparkconsulting.com'],
+      ['Phone', '+91 63814 61106', 'tel:+916381461106'],
+      ['Location', 'Urapakkam, Chennai — 603211, India', undefined],
+      ['LinkedIn', 'Connect with Grow Spark', 'https://www.linkedin.com/company/growsparkconsulting'],
+      ['Instagram', '@growsparkconsulting', 'https://www.instagram.com/growsparkconsulting/'],
+    ]);
+    // No other email address or phone number appears in the visible copy
     const copy = JSON.stringify({ contactHero, contactDetails, contactClosing, contactForm }, (_k, v) =>
       typeof v === 'number' ? undefined : v);
-    expect(copy).not.toMatch(/@[a-z0-9-]+\.[a-z]/i); // no email address
-    expect(copy).not.toMatch(/\d{3}/); // no phone numbers or street numbers
+    expect(copy.match(/[a-z0-9.+-]+@[a-z0-9-]+\.[a-z.]+/gi) ?? []).toEqual(['info@growsparkconsulting.com', 'info@growsparkconsulting.com']);
     expect(copy).not.toMatch(/\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b|\b\d{1,2}(am|pm)\b|opening hours/i);
     expect(copy).not.toMatch(/[$€£]|certified|award|guarantee|within \w+ hours/i);
   });

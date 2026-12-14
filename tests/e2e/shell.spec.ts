@@ -170,12 +170,15 @@ test.describe('mobile menu', () => {
 });
 
 test.describe('social rail', () => {
-  test('visible only at ≥ 992 px with 4 links', async ({ page }, info) => {
+  test('visible only at ≥ 992 px with the 2 official profiles', async ({ page }, info) => {
     await page.goto(URL);
     const rail = page.getByRole('complementary', { name: 'Social media' });
     if (isDesktop(info.project.name)) {
       await expect(rail).toBeVisible();
-      await expect(rail.getByRole('link')).toHaveCount(4);
+      await expect(rail.getByRole('link')).toHaveCount(2);
+      expect(await rail.getByRole('link').evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual([
+        'https://www.linkedin.com/company/growsparkconsulting', 'https://www.instagram.com/growsparkconsulting/',
+      ]);
     } else {
       await expect(rail).toBeHidden();
     }
@@ -186,11 +189,16 @@ test.describe('footer', () => {
   test('CTA, four columns and links', async ({ page }, info) => {
     await page.goto(URL);
     const footer = page.locator('footer#bottom');
-    for (const t of ['Navigation', 'Services', 'Offices', 'Follow us']) {
+    for (const t of ['Navigation', 'Services', 'Contact', 'Follow us']) {
       await expect(footer.getByRole('heading', { name: t, level: 3 })).toBeVisible();
     }
-    await expect(footer.getByRole('link', { name: /Ask for a quote/ })).toHaveAttribute('href', '/contactus');
-    await expect(footer.getByRole('link', { name: 'Website Design' })).toHaveAttribute('href', '/services#website-design');
+    await expect(footer.getByRole('heading', { name: 'Ready to Transform Your Business?' })).toBeVisible();
+    await expect(footer.getByRole('link', { name: /Request Business Assessment/ })).toHaveAttribute('href', '/contactus');
+    await expect(footer.getByRole('link', { name: 'Business Transformation Strategy' })).toHaveAttribute('href', '/services#business-transformation-strategy');
+    await expect(footer.getByRole('link', { name: 'info@growsparkconsulting.com' })).toHaveAttribute('href', 'mailto:info@growsparkconsulting.com');
+    await expect(footer.getByRole('link', { name: '+91 63814 61106' })).toHaveAttribute('href', 'tel:+916381461106');
+    await expect(footer).toContainText('Urapakkam, Chennai — 603211, India');
+    await expect(footer.getByRole('link', { name: /^LinkedIn/ })).toHaveAttribute('href', 'https://www.linkedin.com/company/growsparkconsulting');
     await expect(footer.getByRole('navigation', { name: 'Footer Navigation' }).getByRole('link', { name: 'Services' })).toHaveAttribute('href', '/services');
 
     // 4 columns side by side at ≥ 992, stacked below

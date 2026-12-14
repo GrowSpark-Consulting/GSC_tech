@@ -1,16 +1,24 @@
 /**
- * Home page content: ALL PLACEHOLDER (content decision C, 2026-12-11).
- * Structure, counts and approximate text lengths follow page-specifications.md §1 so the layout
- * matches the reference; the wording is neutral and must be replaced with real, approved content.
- * No real client names, testimonials, results or company claims.
+ * Home page content.
+ *
+ * Every statement comes from the official website (src/data/company.ts, which names each source
+ * page). No statistics: the official homepage counters (which displayed 0) are not reproduced.
+ * The former placeholder testimonials and client logos were removed: no approved testimonials or
+ * client logos exist. Projects come from src/data/projects.ts (verified case studies first).
  */
-
-export const PLACEHOLDER = true;
+import { company, differentiators, framework, industries as companyIndustries, outcomes as companyOutcomes, valueModes } from './company';
+import { projects as allProjects } from './projects';
+import { services as allServices } from './services';
 
 export interface Project {
   slug: string;
   name: string;
-  hours: string;
+  /** Placeholder records only ("00"). Verified case studies publish no hours. */
+  hours?: string;
+  /** Short, qualified timeline from the official case study, shown instead of hours. */
+  timeline?: string;
+  /** Layout sample, not client work: rendered with data-placeholder. */
+  placeholder?: boolean;
   industry: string[];
   type: string[];
   app: string[];
@@ -19,81 +27,77 @@ export interface Project {
   externalUrl?: string;
 }
 
-const desc =
-  'Project description placeholder. Replace this text with a short summary of the project, the goals it set out to reach and the work that was delivered for it.';
-
 export const hero = {
-  titleStart: 'Hero heading',
-  titleHighlight: 'placeholder',
-  lead: 'Hero description placeholder. Replace with one or two sentences that introduce what the company does.',
-  cta: { label: 'Ask for a quote', href: '/contactus' },
+  /** Official homepage tagline; the squiggle sits under the last word. */
+  titleStart: 'Building companies that outperform their',
+  titleHighlight: 'competition.',
+  lead: 'Business strategy, AI, software and execution for founders and leadership teams.',
+  cta: { label: 'Request Business Assessment', href: '/contactus' },
 };
 
-export const projects: Project[] = Array.from({ length: 6 }, (_, i) => ({
-  slug: `project-${i + 1}`,
-  name: `Project title ${i + 1}`,
-  hours: '00',
-  industry: ['Industry'],
-  type: ['Type'],
-  app: ['App', 'App'],
-  description: desc,
-}));
+/** Verified case studies first, then labelled placeholders (src/data/projects.ts). */
+export const projects = allProjects;
 
 export const latestProjects = { title: 'Latest projects', allLabel: 'See all projects', allHref: '/projects' };
 
-/** Marquee words [R structure: solid word + stroke word]. */
+/** Marquee words [R structure: solid word + stroke word]. "What We Do" is the official heading. */
 export const marquee = [
   { text: 'Our services', stroke: false },
   { text: 'What we do', stroke: true },
 ];
 
-/** Services list rows [R: 5 rows; these are the site's service pages from the navigation]. */
-export const services = [
-  { n: '01', title: 'Web design', href: '/services/web-design' },
-  { n: '02', title: 'Logo design', href: '/services/logo-design' },
-  { n: '03', title: 'Photography', href: '/services/web-design#photography' },
-  { n: '04', title: 'SEO', href: '/services/web-design#seo' },
-  { n: '05', title: 'Marketing', href: '/services/web-design#marketing' },
+/** Official "What We Do" line, shown above the services rows. */
+export const servicesIntro = 'AI automation, custom software, and full-stack digital delivery.';
+
+/** Five services rows, each linking to its card on /services. */
+const homeServiceIds = [
+  'business-transformation-strategy',
+  'ai-agents-and-automation',
+  'crm-and-erp-implementation',
+  'custom-software-development',
+  'marketing-strategy-and-customer-acquisition',
 ];
+export const services = homeServiceIds.map((id, i) => {
+  const s = allServices.find((x) => x.id === id);
+  if (!s) throw new Error(`home: unknown service id "${id}"`);
+  return { n: String(i + 1).padStart(2, '0'), title: s.title, href: `/services#${s.id}` };
+});
 
-export const testimonials = {
-  title: 'Client testimonials',
-  items: Array.from({ length: 9 }, (_, i) => ({
-    quote: `Testimonial placeholder ${i + 1}. Replace with a real quote, published only with the client's written consent.${
-      i % 3 === 0 ? ' Longer quotes wrap onto more lines and the card grows to fit them.' : ''
-    }`,
-    name: `Client name ${i + 1}`,
-    role: 'Role | Company',
-  })),
+/** "The Impact: Business Outcomes We Deliver" (official categories, no figures). */
+export const outcomes = {
+  label: 'The impact',
+  title: 'Business outcomes we deliver',
+  items: companyOutcomes,
 };
 
-/** Client logos [R: 6]. Rendered as neutral text marks until approved logos exist. */
-export const logos = Array.from({ length: 6 }, (_, i) => `Client logo ${i + 1}`);
+/** "Sector depth, not generic playbooks": the eight official industries. */
+export const industries = {
+  title: 'Sector depth, not generic playbooks',
+  items: companyIndustries,
+};
 
+/** "Three ways we create value": Build / Transform / Scale. */
 export const featureCards = {
-  titleStart: 'Feature section',
-  titleHighlight: 'heading',
-  note: 'Handwritten note',
-  cards: [1, 2, 3].map((n) => ({
-    n,
-    title: `Feature title ${n}`,
-    text: 'Feature description placeholder. Replace with one or two short sentences.',
-  })),
+  titleStart: 'Three ways we',
+  titleHighlight: 'create value',
+  /** The three core disciplines [home]. */
+  note: company.disciplines.join(' · '),
+  cards: valueModes.map((v, i) => ({ n: i + 1, title: v.title, text: v.text })),
 };
 
-export const estimate = {
-  titleStart: 'Get an instant',
-  titleStroke: 'estimate',
-  button: { label: 'Get my estimate', href: '/calculator' },
-  duration: '1 minute',
-  text: 'Estimate description placeholder. Explain in two or three sentences what the calculator does and how long it takes.',
+/** Methodology panel (in the former "instant estimate" slot, whose /calculator target never existed). */
+export const methodology = {
+  titleStart: 'Our',
+  titleStroke: 'methodology',
+  button: { label: 'Explore the framework', href: '/services#framework' },
+  icon: 'layers' as const,
+  duration: 'Five phases',
+  text: `The ${framework.name}: ${framework.phases.map((p) => p.title).join(', ').replace(/, ([^,]*)$/, ' and $1')}. ${framework.summary.replace(/^A five-phase discipline\. /, '')}`,
 };
 
-export const faq = {
-  title: 'FAQ',
-  intro: 'FAQ introduction placeholder. Replace with one or two sentences that invite questions.',
-  items: Array.from({ length: 6 }, (_, i) => ({
-    q: `Question placeholder ${i + 1}?`,
-    a: `Answer placeholder ${i + 1}. Replace with the real answer to this question.`,
-  })),
+/** "Why Grow Spark", in the accordion slot the placeholder FAQ used. */
+export const why = {
+  title: 'Why Grow Spark',
+  intro: 'Why leadership teams choose to work with us.',
+  items: differentiators.map((d) => ({ q: d.title, a: d.text })),
 };

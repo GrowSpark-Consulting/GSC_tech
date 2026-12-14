@@ -87,7 +87,7 @@ test.describe('768 px and up', () => {
     expect(Math.abs(services.w - page.viewportSize()!.width)).toBeLessThan(1);
     expect(Math.abs(services.h - services.w * 9 / 16)).toBeLessThan(1);
     expect(services.op).toBe('0.5');
-    expect((await box('[data-section="logos"] .bg-video')).op).toBe('0.25');
+    expect((await box('[data-section="industries"] .bg-video')).op).toBe('0.25');
     const footer = await box('.bg-video--footer');
     expect(Math.abs(footer.w - page.viewportSize()!.width * 0.7)).toBeLessThan(1);
     expect(footer.op).toBe('0.5');

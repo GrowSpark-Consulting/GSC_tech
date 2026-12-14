@@ -1,12 +1,14 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-/** Reviews (/reviews). No genuine testimonials exist yet: every card must read as a sample. */
+/**
+ * Reviews (/reviews). No genuine testimonials exist, so the page shows how work is documented
+ * (official case-study format) and the verified engagements. No quotes, names, ratings or badges.
+ */
 const OUT = 'tests/visual/__out__';
 const URL = '/reviews';
 const consent = (page: Page) =>
   page.context().addCookies([{ name: 'site_consent', value: `essential.1.${Date.now()}`, url: 'http://localhost:4329' }]);
-const cards = (page: Page) => page.locator('[data-review]');
 /** Reveals finished: fully opaque and untransformed (GSAP leaves an identity matrix). */
 const settled = async (page: Page) => {
   // Reveals trigger on scroll: pass through the page once so every section starts
@@ -26,77 +28,55 @@ const settled = async (page: Page) => {
 test('sections render in order with the highlighted hero heading', async ({ page }) => {
   await page.goto(URL);
   expect(await page.$$eval('main > section', (els) => els.map((e) => e.getAttribute('data-section')))).toEqual([
-    'reviews-hero', 'reviews-list', 'reviews-closing',
+    'reviews-hero', 'reviews-method', 'reviews-standard', 'reviews-cases', 'reviews-closing',
   ]);
   await expect(page).toHaveTitle(/^Reviews \|/);
-  await expect(page.locator('h1')).toHaveText('What our clients say');
-  await expect(page.locator('h1 .highlight')).toHaveText('clients');
+  await expect(page.locator('h1')).toHaveText('How we document our work');
+  await expect(page.locator('h1 .highlight')).toHaveText('document');
   await expect(page.locator('h1 .highlight svg')).toBeVisible();
-  await expect(page.getByRole('heading', { level: 2, name: 'Client testimonials' })).toBeAttached();
+  await expect(page.locator('[data-section="reviews-hero"] p')).toContainText("We'd rather show you the method than promise you the outcome.");
 });
 
-test('one featured card above a list of six', async ({ page }) => {
+test('no testimonials, names, ratings, badges or verified claims are published', async ({ page }) => {
   await page.goto(URL);
-  await expect(cards(page)).toHaveCount(7);
-  await expect(page.locator('.review-card--featured')).toHaveCount(1);
-  await expect(page.locator('[data-review-grid] > li[data-review]')).toHaveCount(6);
-  await settled(page);
-  const f = (await page.locator('.review-card--featured').boundingBox())!;
-  const g = (await page.locator('[data-review-grid]').boundingBox())!;
-  expect(g.y).toBeGreaterThan(f.y + f.height - 1);
-});
-
-test('each card: quote, name, role + company, related work; no ratings or verified claims', async ({ page }) => {
-  await page.goto(URL);
-  for (const card of await cards(page).all()) {
-    await expect(card.locator('blockquote')).toContainText('Placeholder testimonial');
-    await expect(card.locator('.review-card__name')).toHaveText('Client name');
-    await expect(card.locator('.review-card__role')).toHaveText('Role, Company name');
-    await expect(card.locator('figcaption')).toBeVisible();
-  }
+  await expect(page.locator('[data-review], blockquote, [data-review-grid]')).toHaveCount(0);
   const text = await page.locator('main').innerText();
-  expect(text).not.toMatch(/★|☆|\bstars?\b|rating|out of 5|verified|trustpilot|google/i);
-  await expect(page.locator('main [class*="star"], main [class*="rating"], main [aria-label*="star" i]')).toHaveCount(0);
+  expect(text).not.toMatch(/★|☆|\bstars?\b|rating|out of 5|verified|trustpilot|google|Client name|Placeholder testimonial/i);
+  // Word-level class match: Tailwind's "self-start" is not a star
+  await expect(page.locator('main [class~="star"], main [class*="stars"], main [class*="star-"], main [class*="rating"], main [aria-label*="star" i]')).toHaveCount(0);
+  // Only the case-study cards' image blocks stay flagged: no project imagery exists
+  await expect(page.locator('main [data-placeholder]:not(.project-card__media)')).toHaveCount(0);
 });
 
-test('placeholders are flagged in markup AND visibly labelled, with a screen-reader explanation', async ({ page }) => {
+test('documentation structure: five steps, the fifth spanning the row from 576 px', async ({ page }, info) => {
   await page.goto(URL);
-  await expect(page.locator('[data-review][data-placeholder]')).toHaveCount(7);
-  await expect(page.locator('.review-card__sample')).toHaveCount(7);
-  for (const s of await page.locator('.review-card__sample').all()) {
-    await expect(s).toBeVisible();
-    await expect(s).toContainText('not real client feedback');
-  }
-  await expect(page.locator('[data-section="reviews-hero"] p[data-placeholder]')).toHaveCount(1);
-  await expect(page.locator('[data-section="reviews-closing"] [data-placeholder]')).toHaveCount(1);
-  // Initials avatars stand in for photos; no image is loaded for a placeholder
-  await expect(page.locator('main img')).toHaveCount(0);
-});
-
-test('related-work links resolve to existing pages and anchors', async ({ page }) => {
-  await page.goto(URL);
-  const hrefs = await page.locator('.review-card__related-link').evaluateAll((els) => els.map((e) => e.getAttribute('href')!));
-  expect(hrefs.length).toBeGreaterThanOrEqual(5);
-  for (const href of hrefs) {
-    const [path, hash] = href.split('#');
-    const res = await page.request.get(path);
-    expect(res.status(), href).toBe(200);
-    if (hash) expect(await res.text(), href).toContain(`id="${hash}"`);
-  }
-});
-
-test('columns: 3 on desktop, 2 on tablet, 1 on mobile', async ({ page }, info) => {
-  await page.goto(URL);
+  const steps = page.locator('[data-section="reviews-method"] [data-process-step]');
+  await expect(steps.locator('h3')).toHaveText(['Problem', 'Assessment', 'Strategy', 'Implementation', 'Outcome']);
+  await expect(page.locator('[data-section="reviews-standard"] [data-outcome]')).toHaveCount(4);
   await settled(page);
-  const lefts = await page.locator('[data-review-grid] > li').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
-  expect(new Set(lefts).size).toBe({ desktop: 3, tablet: 2, mobile: 1 }[info.project.name]);
+  if (info.project.name !== 'mobile') {
+    const [first, last] = await Promise.all([steps.nth(0).boundingBox(), steps.nth(4).boundingBox()]);
+    expect(last!.width).toBeGreaterThan(first!.width * 1.8);
+  }
+});
+
+test('documented engagements: the two verified case studies, linked, plus the official source', async ({ page }) => {
+  await page.goto(URL);
+  const section = page.locator('[data-section="reviews-cases"]');
+  await expect(section.locator('[data-project-card] h3')).toHaveText([
+    'Building a Scalable Cloud-Kitchen Business', "Rebuilding a Water Manufacturer's Route to Market",
+  ]);
+  for (const href of await section.locator('[data-project-card] a').evaluateAll((els) => els.map((e) => e.getAttribute('href')!))) {
+    expect((await page.request.get(href)).status(), href).toBe(200);
+  }
+  await expect(section.getByRole('link', { name: /Official case studies/ })).toHaveAttribute('href', 'https://www.growsparkconsulting.com/case-studies/');
 });
 
 test('closing prompt links to /contactus and differs from the footer CTA', async ({ page }) => {
   await page.goto(URL);
   const closing = page.locator('[data-section="reviews-closing"]');
   await expect(closing.getByRole('link')).toHaveCount(1);
-  await expect(closing.getByRole('link', { name: 'Discuss your project' })).toHaveAttribute('href', '/contactus');
+  await expect(closing.getByRole('link', { name: 'Discuss your business' })).toHaveAttribute('href', '/contactus');
   const footerTitle = await page.locator('footer#bottom h2').first().innerText();
   expect(await closing.locator('h2').innerText()).not.toBe(footerTitle);
 });
@@ -110,16 +90,6 @@ test('navigation: reviews is a direct link, marked current in header and mobile 
     await expect(link).toHaveAttribute('aria-current', 'page');
   }
   await expect(page.locator('header [aria-current="page"]')).toHaveCount(2);
-});
-
-test('keyboard: only the related links and the CTA are tab stops in main, in reading order', async ({ page }) => {
-  await page.goto(URL);
-  const stops = await page.locator('main a, main button, main [tabindex]:not([tabindex="-1"])').count();
-  expect(stops).toBe((await page.locator('.review-card__related-link').count()) + 1);
-  await page.locator('.review-card--featured .review-card__related-link').focus();
-  await expect(page.locator('.review-card--featured .review-card__related-link')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.locator('[data-review-grid] .review-card__related-link').first()).toBeFocused();
 });
 
 test('no overflow, console errors or serious a11y issues; screenshot', async ({ page }, info) => {

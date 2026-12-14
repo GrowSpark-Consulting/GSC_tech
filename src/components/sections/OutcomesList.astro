@@ -1,0 +1,33 @@
+---
+/**
+ * Numbered outcome list [D, built from the services rows' vocabulary: lime number, divider token
+ * rules, heading type]. Home: the nine official "Business Outcomes We Deliver" categories.
+ * Static and fully visible (no marquee), so every item is readable with reduced motion too.
+ * 1 column, 2 from 576 px, 3 from 992 px.
+ */
+interface Props {
+  label?: string;
+  title: string;
+  items: string[];
+  /** Section hook and heading id prefix (default "outcomes"). */
+  section?: string;
+  /** Columns from 992 px (default 3; 2 suits a list of four). */
+  columns?: 2 | 3;
+}
+const { label, title, items, section = 'outcomes', columns = 3 } = Astro.props;
+---
+
+<section class="pt-20 pb-20 lg:pb-28" data-section={section} aria-labelledby={`${section}-title`} data-reveal-section>
+  <div class="container-site">
+    {label && <p class="text-sm font-semibold tracking-wide text-lime uppercase" data-reveal="content">{label}</p>}
+    <h2 id={`${section}-title`} class="mt-4 max-w-[36rem]" data-reveal="title">{title}</h2>
+    <ol class:list={['outcomes mt-12 grid gap-x-6 sm:grid-cols-2', columns === 3 && 'lg:grid-cols-3']}>
+      {items.map((item, i) => (
+        <li class="outcomes__item divider-b" data-reveal="content" data-outcome>
+          <span class="text-sm font-semibold text-lime" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+          <span class="outcomes__title">{item}</span>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

@@ -3,8 +3,8 @@
  * Contact (/contactus): the route the header, mobile menu, footer and footer CTA already link to.
  * Layout is our proposal [D] built from the site's parts: centred title hero with the lime
  * squiggle, a glass form panel beside the direct-contact details (stacked below 992 px), and a
- * short closing prompt that points elsewhere, since the footer CTA ("Ask for a quote") leads back
- * here. Content: placeholders in src/data/contact.ts. Form delivery: pending (src/config/site.ts).
+ * short closing prompt that points elsewhere, since the footer CTA ("Request Business Assessment") leads back
+ * here. Content: src/data/contact.ts (official contact details). Form delivery: pending (src/config/site.ts).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
@@ -24,7 +24,7 @@ import { contactClosing, contactHero } from '../data/contact';
       <h1 class="mx-auto max-w-[15ch]" data-reveal="title">
         {contactHero.titleStart} <Highlight>{contactHero.titleHighlight}</Highlight> {contactHero.titleRest}
       </h1>
-      <p class="text-lead-muted mx-auto mt-10 max-w-[40rem]" data-reveal="content" data-placeholder>{contactHero.intro}</p>
+      <p class="text-lead-muted mx-auto mt-10 max-w-[40rem]" data-reveal="content">{contactHero.intro}</p>
     </Container>
   </section>
 
@@ -46,7 +46,7 @@ import { contactClosing, contactHero } from '../data/contact';
       <div class="contact-closing" data-reveal="content">
         <div>
           <h2 class="text-h3">{contactClosing.title}</h2>
-          <p class="contact-closing__text" data-placeholder>{contactClosing.text}</p>
+          <p class="contact-closing__text">{contactClosing.text}</p>
         </div>
         <div class="contact-closing__actions">
           {contactClosing.actions.map((a) => <Button variant="outline" href={a.href} label={a.label} />)}

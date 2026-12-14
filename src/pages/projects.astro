@@ -1,5 +1,5 @@
 ---
-/** Projects listing (page-specifications.md §3). Placeholder records: src/data/projects.ts. Detail pages: not built yet. */
+/** Projects listing (page-specifications.md §3). Records: src/data/projects.ts (two verified case studies, the rest labelled placeholders). */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
 import Highlight from '../components/ui/Highlight.astro';
@@ -14,7 +14,7 @@ import { projectsPage } from '../data/projects';
     <GlowBlob color="lime" size="16rem" class="top-[22%] right-[18%]" />
     <Container>
       <h1 data-reveal="title">{projectsPage.title} <Highlight>{projectsPage.titleHighlight}</Highlight></h1>
-      <p class="text-lead-muted mt-8 max-w-[34rem]" data-reveal="content" data-placeholder>{projectsPage.intro}</p>
+      <p class="text-lead-muted mt-8 max-w-[34rem]" data-reveal="content">{projectsPage.intro}</p>
     </Container>
   </section>
 

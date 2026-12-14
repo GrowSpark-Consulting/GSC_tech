@@ -1,14 +1,15 @@
 /**
  * Services overview page content (/services).
  *
- * The reference site has no services overview page (page-specifications.md lists only the
- * web-design and logo-design detail pages), so this page's layout is our own proposal [D].
+ * The reference site has no services overview page, so this page's layout is our own proposal [D].
  *
- * The ten categories are the requested service structure, not verified company capabilities.
- * Every description, tag and process step below is placeholder copy and is rendered with
- * `data-placeholder` until the real content is supplied. No clients, results, statistics,
- * certifications, pricing or partnerships are stated or implied.
+ * CONTENT: the ten categories and their descriptions follow the official website
+ * (https://www.growsparkconsulting.com/about/ "Technology & AI", /solutions/, /leadership/ and the
+ * leadership "Leads" tags). Descriptions explain the business problem each service addresses.
+ * No clients, results, statistics, certifications, pricing, vendor or technology partnerships
+ * are stated or implied. "How we work" is the official Grow Spark Business Transformation Framework™.
  */
+import { framework, SOURCES } from './company';
 
 export interface Service {
   /** Two-digit display number, "01"–"10". */
@@ -26,9 +27,11 @@ export interface Service {
 export const servicesHero = {
   titleHighlight: 'Services',
   titleRest: 'built around your business',
+  /** First sentence: official /solutions/ subheading. */
   intro:
-    'From the first website to the systems that run day-to-day operations, we design, build and improve digital products for growing businesses. ' +
-    'Explore the services below to see where we can help.',
+    'The right solution starts with your situation, not our service list. ' +
+    'We diagnose the business constraint first, then connect strategy with the technology and implementation to solve it.',
+  source: SOURCES.solutions,
 };
 
 export const servicesOverview = {
@@ -38,74 +41,74 @@ export const servicesOverview = {
 
 const list: Omit<Service, 'n' | 'id'>[] = [
   {
-    title: 'Website Design',
-    category: 'Design',
+    title: 'Business Transformation Strategy',
+    category: 'Strategy',
     description:
-      'Structure, page layouts and a visual identity that carries across every screen, prepared in detail so development can start without guesswork.',
-    tags: ['UX & UI', 'Responsive layouts', 'Design systems'],
+      'For businesses where growth has stalled or profit lags revenue: we find the real constraint first, then design the strategy and operating model to fix it.',
+    tags: ['Diagnosis', 'Growth strategy', 'Operating model'],
   },
   {
-    title: 'Web Development',
-    category: 'Build',
+    title: 'AI Agents & Automation',
+    category: 'AI & automation',
     description:
-      'Front-end and back-end development that turns approved designs into fast, accessible websites and web applications your team can update.',
-    tags: ['Front end', 'Back end', 'Content management'],
+      'Custom agents and workflow automation connected to your real systems, not generic templates, to take repetitive work out of daily operations.',
+    tags: ['AI agents', 'Workflow automation', 'AI strategy'],
   },
   {
-    title: 'CRM Development',
-    category: 'Business systems',
+    title: 'CRM & ERP Implementation',
+    category: 'Enterprise systems',
     description:
-      'Customer relationship tools shaped around how your team sells and supports: contacts, pipelines, follow-ups and reporting in one place.',
-    tags: ['Pipelines', 'Integrations', 'Reporting'],
+      'For teams whose customer, sales and operational data sits in disconnected tools: CRM and ERP set up so the business runs from one system.',
+    tags: ['CRM', 'ERP', 'Implementation'],
   },
   {
-    title: 'ERP Solutions',
-    category: 'Business systems',
+    title: 'Cloud & Enterprise Systems',
+    category: 'Enterprise systems',
     description:
-      'Setup and extension of business systems that connect sales, inventory, purchasing and accounting, so operational data has a single source.',
-    tags: ['Implementation', 'Custom modules', 'Data migration'],
-  },
-  {
-    title: 'SaaS Product Development',
-    category: 'Product',
-    description:
-      'Web products taken from a first version to a growing platform, with user accounts, subscriptions and an architecture planned for change.',
-    tags: ['MVP', 'Multi-tenant', 'Subscriptions'],
-  },
-  {
-    title: 'Mobile App Development',
-    category: 'Product',
-    description:
-      'Apps for iOS and Android that feel consistent with your web presence, from the first prototype through to store release and updates.',
-    tags: ['iOS', 'Android', 'Cross-platform'],
+      'Cloud architecture and migration for systems that need to stay reliable as the business grows, planned around how operations actually work.',
+    tags: ['Cloud architecture', 'Migration', 'Reliability'],
   },
   {
     title: 'Custom Software Development',
-    category: 'Build',
+    category: 'Product engineering',
     description:
-      'Software for the processes that off-the-shelf tools do not cover: internal tools, customer portals, integrations and automated paperwork.',
-    tags: ['Internal tools', 'APIs', 'Integrations'],
+      'Software for the processes that off-the-shelf tools do not cover, engineered to be handed over to your team and maintained.',
+    tags: ['Internal tools', 'Integrations', 'Handover'],
   },
   {
-    title: 'AI Integration and Automation',
-    category: 'Intelligence',
+    title: 'Web Development',
+    category: 'Product engineering',
     description:
-      'Practical use of AI inside existing workflows: assistants, document processing and automations that remove repetitive steps, with people kept in control.',
-    tags: ['AI assistants', 'Workflow automation', 'Document processing'],
+      'Websites and web applications that carry your positioning and connect to the systems behind them, built to be maintained after launch.',
+    tags: ['Websites', 'Web applications', 'Positioning'],
   },
   {
-    title: 'SEO and Search Optimization',
+    title: 'SaaS Product Development',
+    category: 'Product engineering',
+    description:
+      'SaaS products taken from a first version to a platform that can grow, engineered to be handed over and maintained.',
+    tags: ['First version', 'Product architecture'],
+  },
+  {
+    title: 'Mobile App Development',
+    category: 'Product engineering',
+    description:
+      'Mobile apps for customers, field teams and delivery staff, connected to the same systems as the rest of the business.',
+    tags: ['Customer apps', 'Field and delivery apps'],
+  },
+  {
+    title: 'Legacy Modernization',
+    category: 'Modernisation',
+    description:
+      'Turning manual, paper-based processes into connected digital workflows, so information is no longer re-entered, chased or lost between teams.',
+    tags: ['Process digitisation', 'Workflow design'],
+  },
+  {
+    title: 'Marketing Strategy & Customer Acquisition',
     category: 'Growth',
     description:
-      'Technical and on-page improvements that help search engines understand your site: structure, performance, metadata and content guidance.',
-    tags: ['Technical SEO', 'On-page', 'Content'],
-  },
-  {
-    title: 'Digital Marketing',
-    category: 'Growth',
-    description:
-      'Campaign planning and delivery across search, social and email, with measurement set up so decisions follow what the data shows.',
-    tags: ['Campaigns', 'Social media', 'Analytics'],
+      'Marketing strategy, brand and customer acquisition grounded in market research, so the business reaches the customers it is built for.',
+    tags: ['Marketing strategy', 'Brand', 'Customer acquisition'],
   },
 ];
 
@@ -113,32 +116,15 @@ const slugify = (t: string) => t.toLowerCase().replace(/&/g, 'and').replace(/[^a
 
 export const services: Service[] = list.map((s, i) => ({ n: String(i + 1).padStart(2, '0'), id: slugify(s.title), ...s }));
 
-/** "How we work": proposed website copy, not a formally established company process. */
+/**
+ * "How we work": the official Grow Spark Business Transformation Framework™ (five phases).
+ * The section carries the anchor `#framework`, which the Home methodology panel links to.
+ */
 export const process = {
+  id: 'framework',
   titleStart: 'How we',
   titleStroke: 'work',
-  intro:
-    'A straightforward way of working, from the first conversation to launch and the improvements that follow.',
-  steps: [
-    {
-      n: 1,
-      title: 'Understand',
-      text: 'We learn about your business, your users and the problem to solve, and agree on what a good outcome looks like.',
-    },
-    {
-      n: 2,
-      title: 'Plan',
-      text: 'Scope, priorities, timeline and technical approach are set out in a plan you can review before anything is built.',
-    },
-    {
-      n: 3,
-      title: 'Build',
-      text: 'Design and development happen in short iterations, with regular check-ins so you can see progress and give feedback.',
-    },
-    {
-      n: 4,
-      title: 'Launch and Improve',
-      text: 'After launch we monitor, fix and refine, then plan the next improvements based on how the product is used.',
-    },
-  ],
+  intro: `The ${framework.name}. ${framework.summary}`,
+  steps: framework.phases.map((p, i) => ({ n: i + 1, title: p.title, text: p.text })),
+  source: framework.source,
 };

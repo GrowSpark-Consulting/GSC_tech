@@ -1,23 +1,25 @@
 /**
  * Contact page content (/contactus).
  *
- * Every line of copy here is placeholder text, rendered with `data-placeholder` until real
- * content is supplied. No verified company email, phone number, address or business hours have
- * been supplied, so the contact details below are deliberately empty (`value: null`) and render
- * as "To be confirmed". Do not fill them with invented values.
+ * Contact details are the verified official ones (src/data/company.ts `contactInfo`, source:
+ * https://www.growsparkconsulting.com/contact/): email, phone, location, LinkedIn and Instagram.
+ * No business hours are published on the official site, so none are stated.
  *
  * The form's delivery is configured in `src/config/site.ts` (`contactForm`). Until an endpoint is
- * set the form validates but never claims that a message was sent.
+ * set the form validates but never claims that a message was sent. The consent label has no
+ * privacy-policy link: this site has no policy page, and the official /privacy/ returns 404.
  */
+import { contactInfo } from './company';
 import { services } from './services';
 
 export const contactHero = {
   titleStart: "Let's",
   titleHighlight: 'talk',
   titleRest: 'about your next project',
+  /** First sentence: official Contact subheading. */
   intro:
-    'Tell us what you are planning, what you need help with and where you are today. ' +
-    'Share as much or as little detail as you like, and we will use it to prepare for our first conversation.',
+    "Let's talk about what's next. Tell us about your business, the challenge you are trying to solve and where you are today, " +
+    'and we will use it to prepare for our first conversation.',
 };
 
 export interface SelectOption {
@@ -68,25 +70,31 @@ export const contactForm = {
 
 export interface ContactDetail {
   label: string;
-  icon: 'mail' | 'phone' | 'map-pin';
-  /** null until a verified value is supplied. */
+  icon: 'mail' | 'phone' | 'map-pin' | 'linkedin' | 'instagram';
+  /** null until a verified value is supplied (renders "To be confirmed"). */
   value: string | null;
   /** Link for a verified value, e.g. "mailto:…" or "tel:…". */
   href?: string;
+  /** External profile: opens in a new tab. */
+  external?: boolean;
 }
 
 export const contactDetails = {
+  /** Official heading: "Other ways to reach us directly". */
   title: 'Other ways to reach us',
-  intro: 'Prefer email or a call? Our direct contact details will be listed here.',
+  intro: 'Prefer email or a call? You can reach us directly.',
   pendingLabel: 'To be confirmed',
   items: [
-    { label: 'Email', icon: 'mail', value: null },
-    { label: 'Phone', icon: 'phone', value: null },
-    { label: 'Office', icon: 'map-pin', value: null },
+    { label: 'Email', icon: 'mail', value: contactInfo.email.value, href: contactInfo.email.href },
+    { label: 'Phone', icon: 'phone', value: contactInfo.phone.value, href: contactInfo.phone.href },
+    { label: 'Location', icon: 'map-pin', value: contactInfo.location.value },
+    { label: 'LinkedIn', icon: 'linkedin', value: 'Connect with Grow Spark', href: contactInfo.socials.linkedin, external: true },
+    { label: 'Instagram', icon: 'instagram', value: '@growsparkconsulting', href: contactInfo.socials.instagram, external: true },
   ] as ContactDetail[],
+  source: contactInfo.source,
 };
 
-/** Closing CTA: a different next step from the footer's "Ask for a quote", which points back here. */
+/** Closing CTA: a different next step from the footer's "Request Business Assessment", which points back here. */
 export const contactClosing = {
   title: 'Not ready to talk yet?',
   text: 'Take a look at our work and the services we offer first.',

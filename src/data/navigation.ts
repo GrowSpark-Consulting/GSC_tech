@@ -30,11 +30,11 @@ export const mainNav: NavItem[] = [
 
 /** Services shown in the footer column: anchors to their cards on the /services overview. */
 const footerServiceIds = [
-  'website-design',
-  'web-development',
-  'mobile-app-development',
-  'ai-integration-and-automation',
-  'seo-and-search-optimization',
+  'business-transformation-strategy',
+  'ai-agents-and-automation',
+  'crm-and-erp-implementation',
+  'custom-software-development',
+  'marketing-strategy-and-customer-acquisition',
 ];
 
 /** Footer columns [R structure]. */

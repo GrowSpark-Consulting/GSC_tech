@@ -46,13 +46,13 @@ test('every field has a visible label; required and optional are marked', async 
   await expect(page.getByLabel('Phone number')).toHaveAttribute('type', 'tel');
 });
 
-test('service options are the ten categories plus "Not sure yet"', async ({ page }) => {
+test('service options are the ten official offerings plus "Not sure yet"', async ({ page }) => {
   await page.goto(URL);
   const labels = await page.locator('select[name="service"] option:not([disabled])').allTextContents();
   expect(labels).toEqual([
-    'Website Design', 'Web Development', 'CRM Development', 'ERP Solutions', 'SaaS Product Development',
-    'Mobile App Development', 'Custom Software Development', 'AI Integration and Automation',
-    'SEO and Search Optimization', 'Digital Marketing', 'Not sure yet',
+    'Business Transformation Strategy', 'AI Agents & Automation', 'CRM & ERP Implementation', 'Cloud & Enterprise Systems',
+    'Custom Software Development', 'Web Development', 'SaaS Product Development', 'Mobile App Development',
+    'Legacy Modernization', 'Marketing Strategy & Customer Acquisition', 'Not sure yet',
   ]);
 });
 
@@ -149,15 +149,22 @@ test('the form is fully keyboard operable', async ({ page }) => {
   await expect(status(page)).toContainText('has not been sent');
 });
 
-test('contact details: no invented values, each flagged as a placeholder', async ({ page }) => {
+test('contact details: the verified official values and links, no placeholders left', async ({ page }) => {
   await page.goto(URL);
   const items = page.locator('[data-contact-detail]');
-  await expect(items).toHaveCount(3);
-  await expect(items.locator('dt')).toHaveText(['Email', 'Phone', 'Office']);
-  await expect(items.locator('dd')).toHaveText(['To be confirmed', 'To be confirmed', 'To be confirmed']);
-  await expect(page.locator('[data-contact-detail][data-placeholder]')).toHaveCount(3);
-  await expect(page.locator('main a[href^="mailto:"], main a[href^="tel:"]')).toHaveCount(0);
-  expect(await page.locator('main').innerText()).not.toMatch(/opening hours|\b(mon|tues|wednes|thurs|fri)day\b/i);
+  await expect(items).toHaveCount(5);
+  await expect(items.locator('dt')).toHaveText(['Email', 'Phone', 'Location', 'LinkedIn', 'Instagram']);
+  await expect(items.locator('dd')).toHaveText([
+    'info@growsparkconsulting.com', '+91 63814 61106', 'Urapakkam, Chennai — 603211, India',
+    /Connect with Grow Spark/, /@growsparkconsulting/,
+  ]);
+  await expect(page.locator('[data-contact-detail][data-placeholder]')).toHaveCount(0);
+  await expect(page.locator('main a[href="mailto:info@growsparkconsulting.com"]')).toHaveCount(1);
+  await expect(page.locator('main a[href="tel:+916381461106"]')).toHaveCount(1);
+  for (const href of ['https://www.linkedin.com/company/growsparkconsulting', 'https://www.instagram.com/growsparkconsulting/']) {
+    await expect(page.locator(`main a[href="${href}"]`)).toHaveAttribute('target', '_blank');
+  }
+  expect(await page.locator('main').innerText()).not.toMatch(/To be confirmed|opening hours|\b(mon|tues|wednes|thurs|fri)day\b/i);
 });
 
 test('layout: details beside the form from 992 px, below it on tablet and mobile', async ({ page }, info) => {
@@ -187,10 +194,9 @@ test('closing prompt points elsewhere; navigation marks contact as current', asy
   await expect(page.locator('header [aria-current="page"]')).toHaveCount(2);
 });
 
-test('placeholder content is flagged', async ({ page }) => {
+test('no content is left flagged as placeholder', async ({ page }) => {
   await page.goto(URL);
-  expect(await page.locator('main [data-placeholder]').count()).toBeGreaterThanOrEqual(6);
-  await expect(page.locator('[data-section="contact-hero"] p[data-placeholder]')).toHaveCount(1);
+  await expect(page.locator('main [data-placeholder]')).toHaveCount(0);
 });
 
 test('no overflow, console errors or serious a11y issues (also with errors shown); screenshots', async ({ page }, info) => {

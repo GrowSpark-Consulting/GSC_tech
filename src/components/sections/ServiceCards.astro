@@ -22,7 +22,7 @@ const { titleStart, titleStroke, items } = Astro.props;
     <SectionTitle id="services-overview-title" title={`${titleStart} `} class="mb-12"><StrokeText>{titleStroke}</StrokeText></SectionTitle>
     <ol class="service-grid" data-service-grid>
       {items.map((s) => (
-        <li id={s.id} class="service-card glass" data-reveal="content" data-service-card data-placeholder>
+        <li id={s.id} class="service-card glass" data-reveal="content" data-service-card>
           <div class="service-card__head">
             <span class="service-card__n" aria-hidden="true">{s.n}</span>
             <span class="service-card__category">{s.category}</span>

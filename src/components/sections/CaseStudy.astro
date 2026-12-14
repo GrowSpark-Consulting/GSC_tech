@@ -10,11 +10,12 @@ import type { CaseStudy } from '../../data/projects';
 interface Props {
   study: CaseStudy;
   imageAlt: string;
+  sourceLabel?: string;
 }
-const { study, imageAlt } = Astro.props;
+const { study, imageAlt, sourceLabel = 'Source' } = Astro.props;
 ---
 
-<div class="case-study" data-section="project-body" data-placeholder>
+<div class="case-study" data-section="project-body" data-placeholder={study.placeholder ? '' : undefined}>
   {
     study.blocks.map((b, i) =>
       b.kind === 'mission' ? (
@@ -32,13 +33,13 @@ const { study, imageAlt } = Astro.props;
             {b.layout === 'triple' ? (
               <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 {[1, 2, 3].map((n) => (
-                  <div class="case-media__image case-media__image--portrait" role="img" aria-label={`${imageAlt} ${n} of 3`} data-reveal="content">
+                  <div class="case-media__image case-media__image--portrait" role="img" aria-label={`${imageAlt} ${n} of 3`} data-reveal="content" data-placeholder>
                     <span aria-hidden="true">{imageAlt}</span>
                   </div>
                 ))}
               </div>
             ) : (
-              <div class="case-media__image" role="img" aria-label={imageAlt} data-reveal="content">
+              <div class="case-media__image" role="img" aria-label={imageAlt} data-reveal="content" data-placeholder>
                 <span aria-hidden="true">{imageAlt}</span>
               </div>
             )}
@@ -55,6 +56,18 @@ const { study, imageAlt } = Astro.props;
           </div>
         </section>
       ),
+    )
+  }
+  {
+    study.source && (
+      <section class="case-source" data-reveal-section>
+        <p class="container-site case-source__text" data-reveal="content">
+          {sourceLabel}:{' '}
+          <a href={study.source.href} class="case-source__link" target="_blank" rel="noopener noreferrer">
+            {study.source.label}<span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </p>
+      </section>
     )
   }
 </div>

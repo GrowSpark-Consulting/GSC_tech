@@ -74,6 +74,12 @@
   /* ---------- Process steps [R: header min-height 160 px on the reference slides] ---------- */
   .process-step { padding: 2rem; }
   .process-step h3 { font-size: var(--text-h3); }
+  /* Odd count (the five framework phases): the last card spans the row instead of leaving a hole. */
+  @media (min-width: 576px) {
+    .process-steps > .process-step:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  }
+  /* In-page anchor (#framework from Home) lands with air above the heading. */
+  .process-section { scroll-margin-top: 6rem; }
 }
 
 /* Unlayered: `.glass` (effects.css) is unlayered, so a layered background would never win. */

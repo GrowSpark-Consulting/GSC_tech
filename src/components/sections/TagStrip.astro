@@ -10,11 +10,14 @@ import { projectDetail as d, type ProjectRecord } from '../../data/projects';
 
 interface Props { project: ProjectRecord }
 const { project: p } = Astro.props;
+// A group with no values (e.g. a strategy engagement with no app) is left out rather than shown empty.
 const groups = [
   { key: 'app', label: d.labels.app, values: p.app },
   { key: 'industry', label: d.labels.industry, values: p.industry },
   { key: 'type', label: d.labels.type, values: p.type },
-] as const;
+].filter((g) => g.values.length > 0) as { key: 'app' | 'industry' | 'type'; label: string; values: string[] }[];
+// Placeholders show their "00 hours"; verified case studies publish no hours, only a qualified timeline.
+const time = p.hours ? { label: d.labels.hours, value: `${p.hours} ${d.hoursUnit}` } : p.timeline ? { label: d.labels.timeline, value: p.timeline } : undefined;
 ---
 
 <section class="relative z-[5] pb-10" data-section="project-tags" data-reveal-section>
@@ -32,10 +35,12 @@ const groups = [
           </div>
         ))
       }
-      <div class="tag-strip__group" data-reveal="content">
-        <dt class="tag-strip__label">{d.labels.hours}</dt>
-        <dd class="tag-strip__values text-white/75" data-placeholder>{p.hours} {d.hoursUnit}</dd>
-      </div>
+      {time && (
+        <div class="tag-strip__group" data-reveal="content">
+          <dt class="tag-strip__label">{time.label}</dt>
+          <dd class="tag-strip__values text-white/75" data-placeholder={p.placeholder ? '' : undefined}>{time.value}</dd>
+        </div>
+      )}
     </dl>
     {p.websiteUrl && (
       <div class="tag-strip__visit" data-reveal="content">

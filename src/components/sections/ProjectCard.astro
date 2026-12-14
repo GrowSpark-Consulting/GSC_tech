@@ -16,10 +16,10 @@ const href = p.externalUrl ?? `/projects/${p.slug}`;
 const excerpt = p.description.length > 180 ? `${p.description.slice(0, 180)}...` : p.description;
 ---
 
-<article class="project-card glass group" data-project-card data-placeholder {...rest}>
-  <div class="project-card__media" aria-hidden="true"><span>Project image</span></div>
+<article class="project-card glass group" data-project-card data-placeholder={p.placeholder === false ? undefined : ''} data-verified={p.placeholder === false ? '' : undefined} {...rest}>
+  <div class="project-card__media" aria-hidden="true" data-placeholder><span>Project image</span></div>
   <div class="flex flex-1 flex-col p-6 lg:p-8">
-    <p class="flex items-center gap-2 text-base font-normal text-mint"><Icon name="clock" size={18} /> {p.hours} hours</p>
+    {(p.hours || p.timeline) && <p class="flex items-center gap-2 text-base font-normal text-mint"><Icon name="clock" size={18} /> {p.hours ? `${p.hours} hours` : p.timeline}</p>}
     <h3 class="mt-3 font-medium">{p.name}</h3>
     <ul class="mt-4 flex flex-wrap gap-2" aria-label="Tags">
       {p.industry.map((t) => <li><Badge variant="industry" label={t} /></li>)}

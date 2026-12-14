@@ -1,17 +1,21 @@
 /**
  * Reviews page content (/reviews).
  *
- * NO GENUINE TESTIMONIALS HAVE BEEN SUPPLIED. Every record below is a placeholder for layout
- * testing: `placeholder: true`, rendered with `data-placeholder` and a visible "Sample" label,
- * and worded so it cannot be mistaken for real feedback. There are no ratings, star scores,
- * review counts, review-platform badges, "verified" claims or business results anywhere on the
- * page, and the data model has no field for them on purpose.
+ * NO GENUINE TESTIMONIALS HAVE BEEN SUPPLIED, and the official website publishes none (it publishes
+ * case studies, which are not testimonials). So `testimonials` is EMPTY and the page instead
+ * explains how Grow Spark documents its work, using the official case-study format
+ * (https://www.growsparkconsulting.com/case-studies/): Problem → Assessment → Strategy →
+ * Implementation → Outcome, "The Standard" for publishing, and the two verified engagements.
  *
- * To publish a real testimonial, replace a record with the customer's approved wording and set
+ * There are no ratings, star scores, review counts, review-platform badges, "verified" claims,
+ * customer names or quotations anywhere on the page, and the data model has no field for ratings.
+ *
+ * To publish a real testimonial, add a record with the customer's approved wording and set
  * `placeholder: false` and `publicationApproved: true` (written consent to publish their name,
  * role, company, quote and any avatar or logo). A unit test refuses non-placeholder records
- * without that approval.
+ * without that approval. The grid renders only when at least one record exists.
  */
+import { documentation } from './company';
 import { services } from './services';
 import { projects } from './projects';
 
@@ -45,12 +49,37 @@ export interface Testimonial {
 }
 
 export const reviewsHero = {
-  titleStart: 'What our',
-  titleHighlight: 'clients',
-  titleRest: 'say',
+  titleStart: 'How we',
+  titleHighlight: 'document',
+  titleRest: 'our work',
+  /** First sentence: official /case-studies/ hero. */
   intro:
-    'Feedback from the people we have worked with, in their own words, ' +
-    'alongside the project or service each comment relates to.',
+    `${documentation.tagline} ` +
+    "Client testimonials will appear here only with each client's written approval. Until then, this is how every engagement we publish is documented.",
+};
+
+/** The official documentation structure, in the pastel step-card layout. */
+export const reviewsMethod = {
+  section: 'reviews-method',
+  ariaId: 'reviews-method-title',
+  titleStart: 'From problem',
+  titleStroke: 'to outcome',
+  intro: 'Every published engagement follows the same structure: Problem → Assessment → Strategy → Implementation → Outcome.',
+  steps: documentation.structure.map((s, i) => ({ n: i + 1, title: s.title, text: s.text })),
+};
+
+/** "The Standard": what a case study needs before it is published. */
+export const reviewsStandard = {
+  section: 'reviews-standard',
+  label: 'The standard',
+  title: 'Nothing is published without',
+  items: documentation.standard,
+};
+
+/** The verified engagements (src/data/projects.ts) and the official case-study page. */
+export const reviewsCases = {
+  title: 'Documented engagements',
+  official: { label: 'Official case studies', href: documentation.source },
 };
 
 export const reviewsGrid = {
@@ -60,35 +89,15 @@ export const reviewsGrid = {
   sampleDescription: 'Sample testimonial for layout testing, not real client feedback.',
 };
 
-/** Closing CTA. Worded differently from the footer's "Ready to start your project?" panel. */
+/** Closing CTA. Worded differently from the footer's "Ready to Transform Your Business?" panel. */
 export const reviewsClosing = {
-  title: 'Could your project be next?',
-  text: 'Tell us what you are planning and we will talk it through with you.',
-  action: { label: 'Discuss your project', href: '/contactus' },
+  title: 'Could your business be next?',
+  text: 'Tell us about the challenge you are facing and we will talk it through with you.',
+  action: { label: 'Discuss your business', href: '/contactus' },
 };
 
-const sample = (n: number, extra = '') =>
-  `Placeholder testimonial ${n}. Replace with the client's own words once they have approved them for publication.${extra}`;
-const longer = ' A longer quote wraps onto more lines, so the cards in the grid have different heights.';
-
-export const testimonials: Testimonial[] = [
-  {
-    id: 'sample-featured',
-    name: 'Client name',
-    role: 'Role',
-    company: 'Company name',
-    quote: sample(1, ' The featured testimonial has room for a fuller quote about the project and how the work went.'),
-    related: { kind: 'project', slug: projects[0].slug },
-    featured: true,
-    placeholder: true,
-  },
-  { id: 'sample-2', name: 'Client name', role: 'Role', company: 'Company name', quote: sample(2), related: { kind: 'service', id: 'website-design' }, placeholder: true },
-  { id: 'sample-3', name: 'Client name', role: 'Role', company: 'Company name', quote: sample(3, longer), related: { kind: 'service', id: 'web-development' }, placeholder: true },
-  { id: 'sample-4', name: 'Client name', role: 'Role', company: 'Company name', quote: sample(4), related: { kind: 'service', id: 'mobile-app-development' }, placeholder: true },
-  { id: 'sample-5', name: 'Client name', role: 'Role', company: 'Company name', quote: sample(5, longer), related: { kind: 'project', slug: projects[1].slug }, placeholder: true },
-  { id: 'sample-6', name: 'Client name', role: 'Role', company: 'Company name', quote: sample(6), placeholder: true },
-  { id: 'sample-7', name: 'Client name', role: 'Role', company: 'Company name', quote: sample(7), related: { kind: 'service', id: 'seo-and-search-optimization' }, placeholder: true },
-];
+/** Approved testimonials only. Empty: none have been supplied (see the header). */
+export const testimonials: Testimonial[] = [];
 
 /** Label and link for a testimonial's related work, or undefined if it has none or it no longer exists. */
 export function relatedLink(t: Testimonial): { label: string; href: string; kind: string } | undefined {

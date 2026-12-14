@@ -1,37 +1,56 @@
 /**
- * About page content (placeholders, decision C). Structure follows page-specifications.md §2;
- * the original's copy, team photo, event note and values are deliberately not reproduced.
- * Everything here is rendered with `data-placeholder` until real content is supplied.
+ * About page content (/about-us). Structure follows page-specifications.md §2; every statement comes
+ * from the official website via src/data/company.ts (sources named there: /about/, /leadership/).
+ *
+ * Team: the three leaders and their official portraits. No group team photo has been supplied, so
+ * the former 3:2 group-photo placeholder is no longer rendered; `team.photo` is kept for when one is.
  */
+import { company, framework, leadership, principles, technology as companyTechnology } from './company';
+
 export const aboutHero = {
   titleHighlight: 'About',
   titleRest: 'us',
-  intro:
-    'About introduction placeholder. Replace this paragraph with the real story of the company: when and why it was founded, what it does and for whom, and who is on the team. ' +
-    'Describe the backgrounds and skills the team brings, and how a project is run from the first conversation to launch, including who the client works with day to day. ' +
-    'Mention the kind of clients and industries the team usually works with, and the tools or platforms it specialises in. ' +
-    'Close with what makes the way the team works different. Keep it to roughly the length of this placeholder so the two columns stay balanced.',
+  /** Official About subheading, intro and mission, in that order. */
+  intro: `${company.name}: ${company.description.charAt(0).toLowerCase()}${company.description.slice(1)} ${company.intro} ${company.mission}`,
 };
 
 export const team = {
   titleStart: 'Meet',
   titleStroke: 'our team',
-  /** Handwritten note above the photo [R: shown ≥ 768 px only]. */
-  note: 'Team note',
+  /** Official leadership summary [home + about]. */
+  intro: company.why,
+  leaders: leadership,
+  /** Group team photo: none supplied (asset-replacement-plan §2). Not rendered while null. */
   photo: {
-    /** No licensed photo yet: a neutral 3:2 placeholder is rendered instead (asset-replacement-plan §2). */
     src: null as string | null,
     alt: 'Team photo placeholder',
   },
 };
 
+/** "What We Believe" [about]. */
 export const valuesMarquee = [
-  { text: 'Our values', stroke: false },
-  { text: 'Our values', stroke: true },
+  { text: 'What we believe', stroke: false },
+  { text: 'What we believe', stroke: true },
 ];
 
-export const values = [1, 2, 3].map((n) => ({
-  n,
-  title: `Value ${n}`,
-  text: 'Value description placeholder. Replace with two or three sentences on what this value means for clients and how it shows in the work.',
-}));
+export const values = principles.map((p, i) => ({ n: i + 1, title: p.title, text: p.text }));
+
+/** "Technology & AI" [about], in the pastel step-card layout. */
+export const technology = {
+  section: 'technology',
+  ariaId: 'technology-title',
+  titleStart: 'Technology',
+  titleStroke: '&\u00A0AI', // non-breaking: "& AI" wraps as one unit
+  intro: `${companyTechnology.title}.`,
+  steps: companyTechnology.items.map((t, i) => ({ n: i + 1, title: t.title, text: t.text })),
+};
+
+/** Methodology panel, linking to the framework on /services. */
+export const methodology = {
+  titleStart: 'Our',
+  titleStroke: 'methodology',
+  button: { label: 'Explore the framework', href: '/services#framework' },
+  icon: 'layers' as const,
+  duration: 'Five phases',
+  text: `The ${framework.name}: ${framework.phases.map((p) => p.title).join(', ').replace(/, ([^,]*)$/, ' and $1')}. Every phase has defined objectives, deliverables, tools and success metrics.`,
+};

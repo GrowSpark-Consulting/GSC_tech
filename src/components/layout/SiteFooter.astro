@@ -11,7 +11,7 @@ import { footerNav } from '../../data/navigation';
  * bottom-right of the whole footer and behind the panel, as in the original [R videos.scss].
  * The language bar is omitted until i18n exists (Phase 11).
  */
-const { footerCta, offices, socials, media } = site;
+const { footerCta, contact, socials, media } = site;
 const columns = [
   { title: 'Navigation', links: footerNav.navigation },
   { title: 'Services', links: footerNav.services },
@@ -41,13 +41,13 @@ const columns = [
         ))
       }
       <div>
-        <h3 class="mb-8">Offices</h3>
+        <h3 class="mb-8">{contact.title}</h3>
         <ul class="space-y-4">
           {
-            offices.items.map((o) => (
+            contact.items.map((o) => (
               <li>
                 {o.href ? (
-                  <a class="footer-link" href={o.href} target="_blank" rel="noopener noreferrer">{o.name}</a>
+                  <a class="footer-link break-words" href={o.href}>{o.name}</a>
                 ) : (
                   <span class="font-normal">{o.name}</span>
                 )}

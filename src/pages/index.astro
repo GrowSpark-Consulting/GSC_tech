@@ -1,17 +1,23 @@
 ---
-/** Home page (Phase 3). Section order per page-specifications.md §1. Content: placeholders in src/data/home.ts. */
+/**
+ * Home page. Section order follows page-specifications.md §1, with the content slots now holding
+ * the official company content (src/data/home.ts → src/data/company.ts, sources named there):
+ * projects (verified case studies first) → "What we do" → outcomes → industries → Build / Transform /
+ * Scale → methodology → Why Grow Spark. The placeholder testimonials and client logos were removed:
+ * none have been approved.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionTitle from '../components/ui/SectionTitle.astro';
 import HomeHero from '../components/sections/HomeHero.astro';
 import ProjectGrid from '../components/sections/ProjectGrid.astro';
 import Marquee from '../components/sections/Marquee.astro';
 import ServicesList from '../components/sections/ServicesList.astro';
-import Testimonials from '../components/sections/Testimonials.astro';
+import OutcomesList from '../components/sections/OutcomesList.astro';
 import LogoStrip from '../components/sections/LogoStrip.astro';
 import FeatureCards from '../components/sections/FeatureCards.astro';
 import EstimateCTA from '../components/sections/EstimateCTA.astro';
 import FAQ from '../components/sections/FAQ.astro';
-import { estimate, faq, featureCards, latestProjects, logos, marquee, projects, services, testimonials } from '../data/home';
+import { featureCards, industries, latestProjects, marquee, methodology, outcomes, projects, services, servicesIntro, why } from '../data/home';
 ---
 
 <BaseLayout title="Home" noindex>
@@ -21,10 +27,10 @@ import { estimate, faq, featureCards, latestProjects, logos, marquee, projects, 
     <div class="container-fluid-site"><ProjectGrid projects={projects} limit={6} /></div>
   </section>
   <Marquee items={marquee} />
-  <ServicesList items={services} />
-  <Testimonials {...testimonials} />
-  <LogoStrip logos={logos} />
+  <ServicesList items={services} intro={servicesIntro} />
+  <OutcomesList {...outcomes} />
+  <LogoStrip logos={industries.items} title={industries.title} section="industries" />
   <FeatureCards {...featureCards} />
-  <EstimateCTA {...estimate} />
-  <FAQ {...faq} />
+  <EstimateCTA {...methodology} section="methodology" />
+  <FAQ {...why} section="why" />
 </BaseLayout>

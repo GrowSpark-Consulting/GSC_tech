@@ -1,23 +1,25 @@
 ---
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
+import type { IconName } from '../ui/icons';
 import StrokeText from '../ui/StrokeText.astro';
-/** Estimate CTA panel [R components §4.9]: dark 20 px panel; left H2 + outline CTA + clock duration; right paragraph. */
-interface Props { titleStart: string; titleStroke: string; button: { label: string; href: string }; duration: string; text: string }
+/** CTA panel [R components §4.9: estimate panel]: dark 20 px panel; left H2 + outline CTA + icon note; right paragraph.
+ * On Home it presents the methodology (`section="methodology"`, icon `layers`). */
+interface Props { titleStart: string; titleStroke: string; button: { label: string; href: string }; duration: string; text: string; icon?: IconName; section?: string }
 const p = Astro.props;
 ---
 
-<section class="pb-20" data-section="estimate" data-reveal-section>
+<section class="pb-20" data-section={p.section ?? 'estimate'} data-reveal-section>
   <div class="container-site">
     <div class="grid gap-10 rounded-card bg-surface p-8 sm:p-12 lg:grid-cols-2 lg:items-center lg:p-16" data-reveal="content">
       <div>
         <h2>{p.titleStart} <StrokeText>{p.titleStroke}</StrokeText></h2>
         <div class="mt-8 flex flex-wrap items-center gap-6">
           <Button variant="outline" href={p.button.href} label={p.button.label} />
-          <span class="flex items-center gap-2 text-base font-normal"><Icon name="clock" size={22} /> {p.duration}</span>
+          <span class="flex items-center gap-2 text-base font-normal"><Icon name={p.icon ?? 'clock'} size={22} /> {p.duration}</span>
         </div>
       </div>
-      <p class="font-normal" data-placeholder>{p.text}</p>
+      <p class="font-normal">{p.text}</p>
     </div>
   </div>
 </section>

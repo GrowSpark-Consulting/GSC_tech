@@ -3,9 +3,9 @@ import Icon from '../ui/Icon.astro';
 import { contactDetails as d } from '../../data/contact';
 
 /**
- * Direct contact details. No verified email, phone or address has been supplied, so each item
- * shows "To be confirmed" (flagged `data-placeholder`) instead of an invented value. Business
- * hours are intentionally absent. Supply `value` (and `href`) in src/data/contact.ts to publish.
+ * Direct contact details: the verified official email, phone, location and social profiles
+ * (src/data/contact.ts). An item without a verified value would show "To be confirmed" (flagged
+ * `data-placeholder`) instead of an invented one. Business hours are intentionally absent.
  */
 interface Props {
   class?: string;
@@ -15,7 +15,7 @@ const { class: className } = Astro.props;
 
 <aside class:list={['contact-details', className]} aria-labelledby="contact-details-title" data-section="contact-details">
   <h2 id="contact-details-title" class="text-h3">{d.title}</h2>
-  <p class="contact-details__intro" data-placeholder>{d.intro}</p>
+  <p class="contact-details__intro">{d.intro}</p>
   <dl class="contact-details__list">
     {
       d.items.map((item) => (
@@ -26,7 +26,17 @@ const { class: className } = Astro.props;
           </dt>
           <dd class="contact-details__value">
             {item.value ? (
-              item.href ? <a href={item.href} class="contact-details__link">{item.value}</a> : item.value
+              item.href ? (
+                item.external ? (
+                  <a href={item.href} class="contact-details__link" target="_blank" rel="noopener noreferrer">
+                    {item.value}<span class="sr-only"> (opens in a new tab)</span>
+                  </a>
+                ) : (
+                  <a href={item.href} class="contact-details__link">{item.value}</a>
+                )
+              ) : (
+                item.value
+              )
             ) : (
               <span class="contact-details__pending">{d.pendingLabel}</span>
             )}

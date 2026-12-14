@@ -1,15 +1,24 @@
 ---
 import BackgroundVideo from '../ui/BackgroundVideo.astro';
 import { site } from '../../config/site';
-/** Client logos [R components §4.7]: centred row of white marks, pt48 pb112; stacked on mobile. Placeholder text marks.
+/** Strip of white text marks [R components §4.7: client logos], pt48 pb112. On Home it lists the eight
+ * official industries under a centred heading: there are no approved client logos.
+ * `placeholder` flags the marks with data-placeholder (for neutral "Client logo N" stand-ins).
  * Background: the `clients` loop at 25 % centred on the strip, spilling above and below it [R: the original's jelly video]. */
-interface Props { logos: string[] }
-const { logos } = Astro.props;
+interface Props {
+  logos: string[];
+  title?: string;
+  label?: string;
+  section?: string;
+  placeholder?: boolean;
+}
+const { logos, title, label = 'Clients', section = 'logos', placeholder = false } = Astro.props;
 ---
 
-<section class="track-clip relative pt-12 pb-28" data-section="logos" aria-label="Clients">
-  <ul class="container-site flex flex-col items-center gap-10 md:flex-row md:flex-wrap md:justify-around">
-    {logos.map((l) => <li class="logo-placeholder" data-placeholder>{l}</li>)}
+<section class="track-clip relative pt-12 pb-28" data-section={section} aria-label={title ? undefined : label} aria-labelledby={title ? `${section}-title` : undefined} data-reveal-section>
+  {title && <h2 id={`${section}-title`} class="container-site pb-16 text-center" data-reveal="title">{title}</h2>}
+  <ul class="container-site grid grid-cols-1 justify-items-center gap-10 text-center sm:grid-cols-2 md:grid-cols-4">
+    {logos.map((l) => <li class="logo-placeholder" data-reveal="content" data-placeholder={placeholder ? '' : undefined}>{l}</li>)}
   </ul>
   {site.media.clients && <BackgroundVideo source={site.media.clients} variant="section" class="bg-video--faint" />}
 </section>

@@ -1,18 +1,28 @@
 ---
 /**
- * Reviews (/reviews): client testimonials. Layout is our proposal [D] from the site's parts:
- * centred title hero with the lime squiggle, one featured testimonial (only when a record is
- * marked `featured`), an editorial masonry grid of cards (1 / 2 / 3 columns) and a short
- * closing prompt to /contactus, worded unlike the footer CTA.
- * Content: src/data/reviews.ts. NO genuine testimonials yet: every record is a labelled sample.
+ * Reviews (/reviews). Layout is our proposal [D] from the site's parts.
+ * No genuine testimonials exist (src/data/reviews.ts), so instead of sample quotes the page shows
+ * how Grow Spark documents its work, following the official case-study format:
+ * hero → Problem → Assessment → Strategy → Implementation → Outcome (pastel step cards) →
+ * "The standard" → documented engagements (the verified projects) → closing prompt to /contactus.
+ * The testimonial grid (featured card + masonry) renders only once an approved record exists.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
 import Highlight from '../components/ui/Highlight.astro';
 import GlowBlob from '../components/ui/GlowBlob.astro';
 import Button from '../components/ui/Button.astro';
+import SectionTitle from '../components/ui/SectionTitle.astro';
 import ReviewCard from '../components/sections/ReviewCard.astro';
-import { featuredTestimonial, gridTestimonials, reviewsClosing, reviewsGrid, reviewsHero } from '../data/reviews';
+import ProcessSteps from '../components/sections/ProcessSteps.astro';
+import OutcomesList from '../components/sections/OutcomesList.astro';
+import ProjectGrid from '../components/sections/ProjectGrid.astro';
+import {
+  featuredTestimonial, gridTestimonials, reviewsCases, reviewsClosing, reviewsGrid, reviewsHero, reviewsMethod, reviewsStandard, testimonials,
+} from '../data/reviews';
+import { projects } from '../data/projects';
+
+const documented = projects.filter((p) => p.placeholder === false);
 ---
 
 <BaseLayout title="Reviews" noindex>
@@ -23,28 +33,44 @@ import { featuredTestimonial, gridTestimonials, reviewsClosing, reviewsGrid, rev
       <h1 class="mx-auto max-w-[14ch] text-balance" data-reveal="title">
         {reviewsHero.titleStart} <Highlight>{reviewsHero.titleHighlight}</Highlight> {reviewsHero.titleRest}
       </h1>
-      <p class="text-lead-muted mx-auto mt-10 max-w-[38rem]" data-reveal="content" data-placeholder>{reviewsHero.intro}</p>
+      <p class="text-lead-muted mx-auto mt-10 max-w-[40rem]" data-reveal="content">{reviewsHero.intro}</p>
     </Container>
   </section>
 
-  <!-- 2–3. Featured testimonial (if any) + grid -->
-  <section class="relative pb-20 lg:pb-28" data-section="reviews-list" data-reveal-section aria-labelledby="reviews-list-title">
-    <Container>
-      <h2 id="reviews-list-title" class="sr-only">{reviewsGrid.title}</h2>
-      {featuredTestimonial && <ReviewCard t={featuredTestimonial} featured as="div" />}
-      <ul class="review-grid" data-review-grid>
-        {gridTestimonials.map((t) => <ReviewCard t={t} />)}
-      </ul>
-    </Container>
+  <!-- 2. Approved testimonials: rendered only when at least one exists -->
+  {
+    testimonials.length > 0 && (
+      <section class="relative pb-20 lg:pb-28" data-section="reviews-list" data-reveal-section aria-labelledby="reviews-list-title">
+        <Container>
+          <h2 id="reviews-list-title" class="sr-only">{reviewsGrid.title}</h2>
+          {featuredTestimonial && <ReviewCard t={featuredTestimonial} featured as="div" />}
+          <ul class="review-grid" data-review-grid>
+            {gridTestimonials.map((t) => <ReviewCard t={t} />)}
+          </ul>
+        </Container>
+      </section>
+    )
+  }
+
+  <!-- 3. The documentation structure: five pastel step cards -->
+  <ProcessSteps section={reviewsMethod.section} ariaId={reviewsMethod.ariaId} titleStart={reviewsMethod.titleStart} titleStroke={reviewsMethod.titleStroke} intro={reviewsMethod.intro} steps={reviewsMethod.steps} />
+
+  <!-- 4. The standard for publishing -->
+  <OutcomesList section={reviewsStandard.section} label={reviewsStandard.label} title={reviewsStandard.title} items={reviewsStandard.items} columns={2} />
+
+  <!-- 5. Documented engagements: the verified case studies -->
+  <section class="pt-10 pb-20 lg:pb-28" data-section="reviews-cases" data-reveal-section>
+    <SectionTitle class="container-site mb-12" title={reviewsCases.title} action={{ href: reviewsCases.official.href, label: reviewsCases.official.label, external: true }} />
+    <div class="container-fluid-site"><ProjectGrid projects={documented} /></div>
   </section>
 
-  <!-- 4. Closing prompt [D]: one action, different wording from the footer CTA below it -->
+  <!-- 6. Closing prompt [D]: one action, different wording from the footer CTA below it -->
   <section class="pb-20 lg:pb-28" data-section="reviews-closing" data-reveal-section>
     <Container>
       <div class="reviews-closing" data-reveal="content">
         <div>
           <h2 class="text-h3">{reviewsClosing.title}</h2>
-          <p class="reviews-closing__text" data-placeholder>{reviewsClosing.text}</p>
+          <p class="reviews-closing__text">{reviewsClosing.text}</p>
         </div>
         <Button variant="outline" href={reviewsClosing.action.href} label={reviewsClosing.action.label} />
       </div>

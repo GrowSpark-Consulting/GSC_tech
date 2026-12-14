@@ -28,12 +28,12 @@ test('hero, sections and navigation', async ({ page }) => {
   expect(active.map((t) => t.trim().toLowerCase())).toContain('projects');
 });
 
-test('filter controls use the reference taxonomy with counts calculated from our 14 records', async ({ page }) => {
+test('filter controls use the projects taxonomy with counts calculated from our 14 records', async ({ page }) => {
   await expect(page.getByRole('button', { name: 'All projects (14)' })).toHaveAttribute('aria-pressed', 'true');
   const opts = (id: string) => page.locator(`#project-${id} option`).allTextContents();
-  expect(await opts('type')).toEqual(['All', 'Standard (6)', 'Custom (5)', 'Logo (2)', 'Photography (1)']);
+  expect(await opts('type')).toEqual(['All', 'Strategy & Transformation (2)', 'Standard (5)', 'Custom (4)', 'Logo (2)', 'Photography (1)']);
   expect(await opts('app')).toEqual([
-    'All', 'Website (14)', 'Ecommerce (4)', 'Blog (5)', 'Events (3)', 'Portal (3)', 'Jobs (2)', 'Appointments (2)',
+    'All', 'Website (12)', 'Ecommerce (2)', 'Blog (4)', 'Events (3)', 'Portal (3)', 'Jobs (2)', 'Appointments (2)', 'Ordering Platform (1)',
   ]);
   const industries = await opts('industry');
   expect(industries).toHaveLength(21);
@@ -59,7 +59,7 @@ test('6 cards, then Load more shows 6 more, then the last 2', async ({ page }) =
 
 test('filters combine (AND) and Load more keeps them', async ({ page }) => {
   await page.getByLabel('App used').selectOption('Blog');
-  await expect(cards(page)).toHaveCount(5);
+  await expect(cards(page)).toHaveCount(4);
   await expect(loadMore(page)).toBeHidden();
   await expect(page.getByRole('button', { name: 'All projects (14)' })).toHaveAttribute('aria-pressed', 'false');
   await page.getByLabel('Type of project').selectOption('Custom');
@@ -67,7 +67,7 @@ test('filters combine (AND) and Load more keeps them', async ({ page }) => {
   await page.getByLabel('Industries').selectOption('Science');
   expect(await names(page)).toEqual(['Placeholder project November']);
 
-  // Website matches all 14: paging works under a filter and does not reset it
+  // Website matches all 12 placeholders: paging works under a filter and does not reset it
   await page.getByRole('button', { name: 'All projects (14)' }).click();
   await page.getByLabel('App used').selectOption('Website');
   await expect(cards(page)).toHaveCount(6);
@@ -76,7 +76,7 @@ test('filters combine (AND) and Load more keeps them', async ({ page }) => {
   await expect(page.getByLabel('App used')).toHaveValue('Website');
   // A filter change starts again at page 1
   await page.getByLabel('Type of project').selectOption('Standard');
-  await expect(cards(page)).toHaveCount(6);
+  await expect(cards(page)).toHaveCount(5);
   await expect(loadMore(page)).toBeHidden();
 });
 
@@ -86,7 +86,7 @@ test('search is debounced (400 ms), filters the grid within the selected filters
   await page.reload();
   await expect(page.locator('[data-projects-filter][data-ready]')).toHaveCount(1);
   await page.getByLabel('Type of project').selectOption('Standard');
-  await expect(cards(page)).toHaveCount(6);
+  await expect(cards(page)).toHaveCount(5);
   const box = search(page);
   await box.click();
   await page.clock.pauseAt(new Date(Date.now() + 5_000)); // time now moves only via runFor
@@ -97,7 +97,7 @@ test('search is debounced (400 ms), filters the grid within the selected filters
   }
   await box.press('Backspace');
   await page.clock.runFor(399);
-  await expect(cards(page)).toHaveCount(6); // debounce still pending
+  await expect(cards(page)).toHaveCount(5); // debounce still pending
   await expect(listbox(page)).toBeHidden();
   await page.clock.runFor(1);
   await expect.poll(() => names(page)).toEqual(['Placeholder project Charlie', 'Placeholder project Lima']);
@@ -137,8 +137,8 @@ test('autocomplete keyboard: arrows, Enter opens the project, Escape and focus-o
   await box.press('ArrowDown');
   await expect(listbox(page).getByRole('option').nth(1)).toHaveAttribute('aria-selected', 'true');
   await box.press('Enter');
-  await expect(page).toHaveURL(/\/projects\/placeholder-project-bravo$/);
-  await expect(page.locator('h1')).toHaveText('Placeholder project Bravo');
+  await expect(page).toHaveURL(/\/projects\/water-manufacturer$/);
+  await expect(page.locator('h1')).toHaveText("Rebuilding a Water Manufacturer's Route to Market");
 });
 
 test('clicking a suggestion opens the project page', async ({ page }) => {
@@ -182,22 +182,23 @@ test('fully keyboard operable', async ({ page }) => {
   await page.keyboard.press('Tab');
   await expect(search(page)).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: /^Discover more\s?: Placeholder project Alpha$/ })).toBeFocused();
+  await expect(page.getByRole('link', { name: /^Discover more\s?: Building a Scalable Cloud-Kitchen Business$/ })).toBeFocused();
   for (let i = 0; i < 5; i++) await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: /^Discover more\s?: Placeholder project Foxtrot$/ })).toBeFocused();
+  await expect(page.getByRole('link', { name: /^Discover more\s?: Placeholder project Echo$/ })).toBeFocused();
   await page.keyboard.press('Tab');
   await expect(loadMore(page)).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(cards(page)).toHaveCount(12);
 });
 
-test('placeholders are flagged and every card links to an existing detail page', async ({ page }) => {
-  expect(await page.locator('[data-project-card][data-placeholder]').count()).toBe(14);
-  expect(await page.locator('main [data-placeholder]').count()).toBeGreaterThanOrEqual(15);
+test('the 12 placeholders are flagged, the 2 case studies are not; every card links to an existing detail page', async ({ page }) => {
+  expect(await page.locator('[data-project-card][data-placeholder]').count()).toBe(12);
+  await expect(page.locator('[data-project-card][data-verified]:not([data-placeholder])')).toHaveCount(2);
+  await expect(page.locator('[data-section="projects-hero"] [data-placeholder]')).toHaveCount(0);
   const hrefs = await page.locator('[data-project-card] a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
   expect(hrefs).toHaveLength(14);
   for (const href of hrefs) {
-    expect(href).toMatch(/^\/projects\/placeholder-project-[a-z]+$/);
+    expect(href).toMatch(/^\/projects\/(cloud-kitchen|water-manufacturer|placeholder-project-[a-z]+)$/);
     expect((await page.request.get(href!)).status()).toBe(200);
   }
 });
@@ -237,6 +238,8 @@ test('no overflow, console errors or serious a11y issues; screenshots', async ({
   await search(page).fill('placeholder');
   await expect(listbox(page)).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
+  // The search filters the grid (the two case studies drop out), so wait for the new cards' entrance
+  await expect.poll(settled, { timeout: 45_000 }).toBe(0);
   const axe2 = await new AxeBuilder({ page }).include('[data-projects-filter]').analyze();
   expect(axe2.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id)).toEqual([]);
   await page.locator('.projects-filter__bar').scrollIntoViewIfNeeded();

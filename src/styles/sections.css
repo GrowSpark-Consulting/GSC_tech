@@ -33,6 +33,10 @@
   .services-row { display: block; padding-block: 3rem; transition: background-color 0.25s; }
   .services-row:hover, .services-row:focus-visible { background: var(--color-hover-row); }
 
+  /* ---------- Outcomes (Home) ---------- */
+  .outcomes__item { display: flex; align-items: baseline; gap: 1.25rem; padding-block: 1.75rem; }
+  .outcomes__title { font-family: var(--font-heading); font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.625rem); line-height: 1.25; }
+
   /* ---------- Testimonials ---------- */
   .testimonials__row {
     display: grid;
@@ -70,8 +74,8 @@
     font-family: var(--font-heading);
     font-weight: 600;
     font-size: 1.25rem;
-    color: var(--color-white);
-    opacity: 0.85;
+    /* Text colour, not opacity: same look, and the reveal (which animates opacity to 1) can't change it */
+    color: rgb(255 255 255 / 0.85);
   }
 
   /* ---------- FAQ ---------- */
@@ -113,6 +117,24 @@
     .text-two-col { column-count: 2; column-gap: 1.5rem; }
   }
   /* Team photo: full container width, 3:2, 20 px radius [R] */
+  /* ---------- Leadership cards (About) ---------- */
+  .leaders { display: grid; gap: 1.5rem; }
+  /* Photo row sized by the image; the body takes the rest, so names align and tags sit at the bottom */
+  .leader { display: grid; grid-template-rows: auto 1fr; gap: 1.5rem; padding: 1.25rem; border-radius: var(--radius-card); }
+  .leader__photo { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: calc(var(--radius-card) - 0.5rem); background: #eeede9; }
+  .leader__body { display: flex; flex-direction: column; padding: 0 0.5rem 0.75rem; }
+  .leader__name { font-size: var(--text-h3); }
+  .leader__role { margin-top: 0.35rem; color: var(--color-lime); font-weight: 500; }
+  .leader__summary { margin-top: 1rem; color: rgb(255 255 255 / 0.8); font-weight: 300; }
+  .leader__tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; padding-top: 1.5rem; }
+  @media (min-width: 768px) and (max-width: 991.98px) {
+    .leader { grid-template-columns: 15rem 1fr; grid-template-rows: auto; align-items: stretch; }
+    .leader__body { padding: 0.5rem 0.5rem 0.5rem 0; }
+  }
+  @media (min-width: 992px) {
+    .leaders { grid-template-columns: repeat(3, 1fr); }
+  }
+
   .team-photo { margin: 0; overflow: hidden; border-radius: var(--radius-card); aspect-ratio: 3 / 2; }
   .team-photo img { width: 100%; height: 100%; object-fit: cover; }
   .team-photo__placeholder {
@@ -340,6 +362,11 @@ html:not(.js) [data-requires-js] { display: none; }
   .case-text__number { font-size: 1.25rem; color: var(--color-lime); }
   .case-text__title { font-size: var(--text-h3); }
   .case-text__body { margin-top: 1.5rem; color: rgb(255 255 255 / 0.8); }
+  /* Verified case studies have no imagery: sections are separated by space, not images. */
+  .case-source { padding-block: 1rem 2.5rem; }
+  .case-source__text { font-size: 0.95rem; color: rgb(255 255 255 / 0.7); }
+  .case-source__link { color: var(--color-white); text-decoration: underline; text-underline-offset: 0.2em; }
+  .case-source__link:hover, .case-source__link:focus-visible { color: var(--color-lime); }
   @media (min-width: 992px) {
     .case-text__body { margin-top: 0; padding-top: 3.5rem; }
   }

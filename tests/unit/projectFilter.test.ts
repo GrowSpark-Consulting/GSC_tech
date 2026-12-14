@@ -13,17 +13,40 @@ import {
 } from '../../src/scripts/projectFilter';
 import { PROJECT_APPS, PROJECT_INDUSTRIES, PROJECT_TYPES, caseStudyPlaceholder, projects } from '../../src/data/projects';
 
-describe('placeholder project data', () => {
-  it('has 14 uniquely identified placeholder records', () => {
+describe('project data', () => {
+  it('has 14 uniquely identified records', () => {
     expect(projects).toHaveLength(14);
     expect(new Set(projects.map((p) => p.id)).size).toBe(14);
     expect(new Set(projects.map((p) => p.slug)).size).toBe(14);
-    expect(projects.every((p) => p.name.startsWith('Placeholder project '))).toBe(true);
   });
 
-  it('uses the reference taxonomy: 4 types, 7 apps, 20 industries', () => {
-    expect(PROJECT_TYPES).toHaveLength(4);
-    expect(PROJECT_APPS).toHaveLength(7);
+  it('lists the two official case studies first; every other record is a labelled placeholder', () => {
+    const verified = projects.filter((p) => !p.placeholder);
+    expect(verified.map((p) => p.slug)).toEqual(['cloud-kitchen', 'water-manufacturer']);
+    expect(projects.slice(0, 2)).toEqual(verified);
+    for (const p of verified) {
+      expect(p.caseStudy?.source?.href).toBe(`https://www.growsparkconsulting.com/case-studies/${p.slug}/`);
+      expect(p.caseStudy?.placeholder).toBeUndefined();
+      expect(p.hours).toBeUndefined(); // the official case studies publish no hours
+    }
+    for (const p of projects.filter((x) => x.placeholder)) expect(p.name).toMatch(/^Placeholder project /);
+    // The illustrative "Founder Dependency" case is not presented as a client engagement
+    expect(projects.some((p) => /founder/i.test(p.slug + p.name))).toBe(false);
+  });
+
+  it('keeps the qualifiers of the official results', () => {
+    const [kitchen, water] = projects;
+    const text = (p: typeof kitchen) => JSON.stringify(p.caseStudy) + p.description + (p.timeline ?? '');
+    expect(text(kitchen)).toMatch(/assumptions tested/);
+    expect(text(kitchen)).toMatch(/reported/);
+    expect(text(kitchen)).toMatch(/not published/);
+    expect(text(water)).toMatch(/approximate/i);
+    expect(text(water)).not.toMatch(/guarantee/i);
+  });
+
+  it('uses its own filter taxonomy: 5 types, 8 apps, 20 industries', () => {
+    expect(PROJECT_TYPES).toHaveLength(5);
+    expect(PROJECT_APPS).toHaveLength(8);
     expect(PROJECT_INDUSTRIES).toHaveLength(20);
     expect(new Set(PROJECT_INDUSTRIES).size).toBe(20);
   });
@@ -38,9 +61,11 @@ describe('placeholder project data', () => {
   });
 
   it('calculates counts from the records (not the reference)', () => {
-    expect(countTaxonomy(projects, 'type', PROJECT_TYPES)).toEqual({ Standard: 6, Custom: 5, Logo: 2, Photography: 1 });
+    expect(countTaxonomy(projects, 'type', PROJECT_TYPES)).toEqual({
+      'Strategy & Transformation': 2, Standard: 5, Custom: 4, Logo: 2, Photography: 1,
+    });
     expect(countTaxonomy(projects, 'app', PROJECT_APPS)).toEqual({
-      Website: 14, Ecommerce: 4, Blog: 5, Events: 3, Portal: 3, Jobs: 2, Appointments: 2,
+      Website: 12, Ecommerce: 2, Blog: 4, Events: 3, Portal: 3, Jobs: 2, Appointments: 2, 'Ordering Platform': 1,
     });
     const industry = countTaxonomy(projects, 'industry', PROJECT_INDUSTRIES);
     expect(Object.values(industry).reduce((a, b) => a + b, 0)).toBe(20);
@@ -54,7 +79,7 @@ describe('filterProjects', () => {
 
   it('combines taxonomies with AND', () => {
     const r = filterProjects(projects, { ...EMPTY_FILTERS, type: 'Custom', app: 'Portal' });
-    expect(r.map((p) => p.name)).toEqual(['Placeholder project Golf', 'Placeholder project Juliett', 'Placeholder project November']);
+    expect(r.map((p) => p.name)).toEqual(['Placeholder project Bravo', 'Placeholder project Juliett', 'Placeholder project November']);
     const r2 = filterProjects(projects, { ...EMPTY_FILTERS, type: 'Custom', app: 'Portal', industry: 'Science' });
     expect(r2.map((p) => p.name)).toEqual(['Placeholder project November']);
   });
@@ -150,12 +175,12 @@ describe('similarProjects', () => {
   it('ranks shared industry, then same type, then shared apps; ties keep data order', () => {
     // Juliett: Custom; Website, Portal, Jobs; Technology & Gaming, Software
     expect(similarProjects(projects, byName('Juliett')).map((p) => p.name)).toEqual([
-      'Placeholder project Golf', 'Placeholder project November', 'Placeholder project Bravo',
+      'Placeholder project Bravo', 'Placeholder project November', 'Placeholder project Delta',
     ]);
-    // Alpha: Standard; Website, Ecommerce, Blog; Food & Restaurant (no other food project)
-    expect(similarProjects(projects, byName('Alpha')).map((p) => p.name)).toEqual([
-      'Placeholder project Kilo', 'Placeholder project Lima', 'Placeholder project Charlie',
-    ]);
+    // The two case studies share their type, so each is the other's first similar project
+    const bySlug = (s: string) => projects.find((p) => p.slug === s)!;
+    expect(similarProjects(projects, bySlug('cloud-kitchen'))[0].slug).toBe('water-manufacturer');
+    expect(similarProjects(projects, bySlug('water-manufacturer'))[0].slug).toBe('cloud-kitchen');
   });
 });
 
