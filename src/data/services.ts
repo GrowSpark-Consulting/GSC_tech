@@ -13,6 +13,8 @@
 export interface Service {
   /** Two-digit display number, "01"–"10". */
   n: string;
+  /** Anchor id of the card on /services, derived from the title (e.g. "website-design"). */
+  id: string;
   title: string;
   /** Short grouping label shown above the title. */
   category: string;
@@ -34,7 +36,7 @@ export const servicesOverview = {
   titleStroke: 'do',
 };
 
-const list: Omit<Service, 'n'>[] = [
+const list: Omit<Service, 'n' | 'id'>[] = [
   {
     title: 'Website Design',
     category: 'Design',
@@ -107,7 +109,9 @@ const list: Omit<Service, 'n'>[] = [
   },
 ];
 
-export const services: Service[] = list.map((s, i) => ({ n: String(i + 1).padStart(2, '0'), ...s }));
+const slugify = (t: string) => t.toLowerCase().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+export const services: Service[] = list.map((s, i) => ({ n: String(i + 1).padStart(2, '0'), id: slugify(s.title), ...s }));
 
 /** "How we work": proposed website copy, not a formally established company process. */
 export const process = {
@@ -137,17 +141,4 @@ export const process = {
       text: 'After launch we monitor, fix and refine, then plan the next improvements based on how the product is used.',
     },
   ],
-};
-
-/**
- * Closing CTA. The contact page (/contactus) is not built yet, so the page links to it only when
- * that route exists (see src/pages/services.astro) and otherwise falls back to /projects.
- */
-export const servicesCta = {
-  titleStart: 'Have a project',
-  titleStroke: 'in mind?',
-  text: 'Tell us what you are working on and where you need help. We will get back to you to talk through the options and the next steps.',
-  contact: { label: 'Discuss your project', href: '/contactus' },
-  fallback: { label: 'See our projects', href: '/projects' },
-  fallbackNote: 'Contact page coming soon',
 };

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { isActive, isCurrent, isGroupActive, mainNav, isGroup, normalizePath } from '../../src/data/navigation';
+import { footerNav, isActive, isGroupActive, mainNav, isGroup, normalizePath, type NavGroup } from '../../src/data/navigation';
+import { services } from '../../src/data/services';
 
 describe('navigation', () => {
   it('normalises paths', () => {
@@ -16,10 +17,15 @@ describe('navigation', () => {
     expect(isActive('/projects', '/projects/lago-32')).toBe(true);
     expect(isActive('/projects', '/projects-old')).toBe(false);
   });
-  it('marks services active on a service page', () => {
-    const services = mainNav.find(isGroup)!;
-    expect(isGroupActive(services, '/services/logo-design')).toBe(true);
-    expect(isGroupActive(services, '/reviews')).toBe(false);
+  it('marks services active on the overview and below it', () => {
+    expect(isActive('/services', '/services')).toBe(true);
+    expect(isActive('/services', '/services/web-design')).toBe(true);
+    expect(isActive('/services', '/reviews')).toBe(false);
+  });
+  it('dormant group support still works (no group is in use)', () => {
+    const group: NavGroup = { label: 'g', children: [{ label: 'a', href: '/a' }] };
+    expect(isGroupActive(group, '/a/b')).toBe(true);
+    expect(isGroupActive(group, '/b')).toBe(false);
   });
   it('has the 6 header items in the updated IA order', () => {
     expect(mainNav.map((i) => i.label)).toEqual(['home', 'about us', 'projects', 'services', 'reviews', 'contact']);
@@ -27,17 +33,24 @@ describe('navigation', () => {
     expect(isGroup(reviews)).toBe(false);
     expect('href' in reviews && reviews.href).toBe('/reviews');
   });
-  it('services keeps its dropdown and reaches the /services overview first', () => {
-    const services = mainNav.find(isGroup)!;
-    expect(services.children[0]).toMatchObject({ label: 'All services', href: '/services' });
-    expect(isGroupActive(services, '/services')).toBe(true);
+  it('every header item is a direct link; services goes to /services', () => {
+    expect(mainNav.some(isGroup)).toBe(false);
+    expect(mainNav.find((i) => i.label === 'services')).toEqual({ label: 'services', href: '/services' });
   });
-  it('marks the overview current only on /services itself; anchors never', () => {
-    const [overview, webDesign, , photography] = mainNav.find(isGroup)!.children;
-    expect(isCurrent(overview, '/services')).toBe(true);
-    expect(isCurrent(overview, '/services/')).toBe(true);
-    expect(isCurrent(overview, '/services/web-design')).toBe(false);
-    expect(isCurrent(webDesign, '/services/web-design')).toBe(true);
-    expect(isCurrent(photography, '/services/web-design')).toBe(false);
+  it('has no calculator or tools link anywhere in the shell', () => {
+    const all = [...mainNav, ...footerNav.navigation, ...footerNav.services].map((l) => ('href' in l ? l.href : ''));
+    expect(all.filter((h) => /calculator|tools/.test(h))).toEqual([]);
+  });
+  it('footer navigation mirrors the header order', () => {
+    expect(footerNav.navigation.map((l) => l.href)).toEqual(mainNav.map((l) => ('href' in l ? l.href : '')));
+  });
+  it('footer services point at existing cards on /services', () => {
+    const ids = new Set(services.map((s) => s.id));
+    expect(footerNav.services).toHaveLength(5);
+    for (const l of footerNav.services) {
+      const [path, hash] = l.href.split('#');
+      expect(path).toBe('/services');
+      expect(ids.has(hash)).toBe(true);
+    }
   });
 });

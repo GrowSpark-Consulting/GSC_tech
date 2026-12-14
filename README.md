@@ -64,14 +64,18 @@ The four background loops (`waves-loop`, `fish-2`, `jelly-2`, `bottom`) were sup
 | About (page 1 of the agreed page order) | built on `feature/about-us`, awaiting approval |
 | Projects listing (`/projects`) | approved (Gate 4a), committed on `feature/projects` |
 | Project detail pages (`/projects/<slug>`) | built on `feature/projects`, awaiting approval (Gate 4b) |
-| Services (`/services`) | built on `feature/services`, awaiting approval (Gate 5) |
-| Reviews (`/reviews`) → Contact (`/contactus`) | not started (updated IA order, one page per review; Calculator and Tools removed from navigation) |
+| Services (`/services`) | approved (Gate 5), committed on `feature/services`; navigation corrections awaiting approval |
+| Contact (`/contactus`) | approved; uncommitted on `feature/services`; form delivery pending |
+| Reviews (`/reviews`) | built on `feature/services` (uncommitted), awaiting approval; no genuine testimonials yet |
 
 ### Navigation & IA update (2026-12-14)
-- **Header & mobile menu order:** `home` (`/`) → `about us` (`/about-us`) → `projects` (`/projects`) → `services` (dropdown: Web design, Logo design, Photography) → `reviews` (`/reviews`, direct link, no dropdown) → `contact` (`/contactus`).
-- **Footer navigation column:** `Home`, `About us`, `Projects`, `Reviews`, `Contact us`.
+- **Header & mobile menu order:** `home` (`/`) → `about us` (`/about-us`) → `projects` (`/projects`) → `services` (`/services`) → `reviews` (`/reviews`) → `contact` (`/contactus`). **Every item is a direct link; there is no dropdown or submenu** on desktop or mobile.
+- **Footer navigation column:** `Home`, `About us`, `Projects`, `Services`, `Reviews`, `Contact us` (same order as the header).
+- **Footer services column:** Website Design, Web Development, Mobile App Development, AI Integration and Automation, SEO and Search Optimization. Each links to its card on the overview (`/services#<id>`). They replace the original's Web design / Logo design / Photography / SEO / Marketing links, which pointed at unbuilt `/services/web-design` pages. Edit `footerServiceIds` in `src/data/navigation.ts` to change the selection.
+- **Dormant dropdown support:** `NavGroup`, the header's group markup and the click-to-open logic in `src/scripts/header.ts` are kept but unused (no item is a group). They are covered by a unit test only. They can be deleted in a later cleanup.
+- **Link check:** `shell.spec` resolves every header and footer link. Every destination now exists (`/contactus` and `/reviews` are built), so no link may be missing; anchors must exist on their target page.
 - **Removed from navigation:** `Calculator` and `Tools` removed from desktop navigation, mobile navigation, and related menus.
-- **Dependency check:** `src/pages/calculator.astro` and `src/pages/tools.astro` do not exist in the repository. `src/data/home.ts` (`estimate.button.href: '/calculator'`) is retained to preserve existing Home page functionality until a decision is made on retiring or repointing that CTA.
+- **Dependency check:** `src/pages/calculator.astro` and `src/pages/tools.astro` do not exist in the repository. `src/data/home.ts` (`estimate.button.href: '/calculator'`) is retained to preserve existing Home page functionality until a decision is made on retiring or repointing that CTA. **Known issue (separate cleanup):** that Home button leads to a 404.
 
 ### Phase 1 assumptions and deviations
 - `.badge--title` uses Syne 400 (the original requests weight 100, which Syne lacks); its white text colour is unverified.
@@ -84,7 +88,7 @@ The four background loops (`waves-loop`, `fish-2`, `jelly-2`, `bottom`) were sup
 - Logo and outline wordmarks are generated from `site.brand.name` until brand assets exist.
 - Footer CTA copy, offices (3 placeholders) and social profile URLs are placeholders in `src/config/site.ts`.
 - ~~No licensed video yet~~ Superseded in Phase 3: the supplied loops are integrated (see Phase 3 below). The CSS waves light remains the fallback when the media is absent.
-- Language bar omitted until i18n (Phase 11). SEO / Marketing footer links target `#seo` / `#marketing` anchors on the web-design page (built in Phase 5).
+- Language bar omitted until i18n (Phase 11). ~~SEO / Marketing footer links target `#seo` / `#marketing` anchors on the web-design page~~ Superseded 2026-12-14: footer services link to cards on `/services` (see Navigation & IA update).
 - Nav link spacing follows the screenshot (~48 px), not the documented `0 .5rem` padding.
 - Consent cookie `site_consent` (180 days, versioned): the original's duration is unknown. There is no "change preferences" control yet; clear the cookie to see the bar again.
 - Links to pages not yet built (about, projects, services, …, cookie policy) return 404 until their phases.
@@ -142,16 +146,32 @@ The four background loops (`waves-loop`, `fish-2`, `jelly-2`, `bottom`) were sup
   - centred title hero with the squiggle;
   - outline + solid headings;
   - glass cards;
-  - the pastel "Our process" cards;
-  - the estimate-style CTA panel.
-- Sections: hero, "What we do" (10 cards, 1 column, 2 from 768 px), "How we work" (title column + 2 × 2 steps ≥ 992 px; title above a 2 × 2 grid from 576 px; 1 column below), closing CTA.
+  - the pastel "Our process" cards.
+- Sections: hero, "What we do" (10 cards, 1 column, 2 from 768 px), "How we work" (title column + 2 × 2 steps ≥ 992 px; title above a 2 × 2 grid from 576 px; 1 column below). The page has no CTA section of its own: the site-wide footer CTA closes it (see below).
 - **All copy is placeholder** (`src/data/services.ts`), flagged with `data-placeholder`. The 10 categories are the requested structure, not verified capabilities. No clients, results, statistics, certifications, pricing or partnerships are stated. A unit test rejects digits, prices and claim words in the copy. "How we work" is proposed website copy, not an established company process.
 - Service cards are **not links**, because there are no detail pages. Hover is visual only: the outline numeral fills lime, the glass brightens, and the card lifts 4 px (no lift under reduced motion). Cards are not tab stops.
 - "How we work" is a static grid, not the reference's slider: four steps fit without one.
-- **Contact CTA:** `/contactus` isn't built. While it is missing, the CTA links to `/projects` ("See our projects") with a muted "Contact page coming soon" note. The page checks at build time whether `src/pages/contactus.astro` exists, so it switches to "Discuss your project" → `/contactus` automatically once Contact is built.
-- Navigation: Services stays a dropdown. An **"All services" → `/services`** entry was added at the top, so the Services item reaches the overview (no service items added). It is `exact`, so it isn't marked current on future `/services/<page>` routes. The footer Services column is unchanged.
-- Shared components (backwards-compatible): `EstimateCTA` gained optional `duration`, `note` and `buttonVariant`. Home's usage is unchanged. Page styles live in `src/styles/services.css`.
-- The page ends with this CTA directly above the footer's own "Ready to start your project?" CTA, so two calls to action sit back to back (as the brief requested; review at Gate 5).
+- **One closing CTA (2026-12-14):** the page's own "Have a project in mind?" panel was removed, because it sat directly above the footer's "Ready to start your project?" → "Ask for a quote" (`/contactus`), which is the site-wide conversion CTA. "How we work" now leads straight into the footer. `EstimateCTA` is back to its original form (the optional props added for that panel are gone).
+- Navigation: Services is a direct link to `/services` (see Navigation & IA update). Each service card has an `id` (slug of its title, e.g. `#website-design`) so footer links can target it, with a 2rem `scroll-margin-top`.
+- Page styles live in `src/styles/services.css`.
+
+### Contact page (`/contactus`)
+- Sections: centred hero ("Let's talk about your next project", squiggle under "talk"), the form in a glass panel with "Other ways to reach us" beside it (≥ 992 px; below it on tablet and mobile), and a short closing prompt ("Not ready to talk yet?" → `/projects`, `/services`). That prompt deliberately offers a different next step: the footer CTA ("Ask for a quote") links back to `/contactus` itself.
+- Fields: full name*, work email*, phone, company, service of interest* (the ten `/services` categories + "Not sure yet", built from `src/data/services.ts`), approximate budget, project description* (20–5000 characters), privacy consent*. Budget is free text on purpose: no currency or price bands have been agreed.
+- Validation (`src/scripts/contactValidation.ts`, pure and unit-tested): required fields, email format (the domain needs a dot), phone format when given (7–15 digits), length limits, consent. Errors are visible text with an icon, linked through `aria-describedby`, flagged with `aria-invalid`; on submit, focus moves to the first invalid field and a polite live status line summarises. A field is checked when the visitor leaves it after typing, and re-checked live while it shows an error. Validation on leaving a field waits for the pointer to be released, so an error appearing cannot shift the layout under a click.
+- **Form delivery: PENDING.** `site.contactForm.endpoint` (`src/config/site.ts`) is empty, so a visible notice in the form says sending is not connected, and a valid submit says "Your message has not been sent" and keeps what was typed. No request is made and no success message is ever shown. Delivery lives only in `src/scripts/contactSubmit.ts`: set a Formspree endpoint (`https://formspree.io/f/<id>`) to enable it, or replace that module with another API. It reports success only on a 2xx reply. It already provides a loading state (disabled button, "Sending", aria-busy), failure and timeout handling (15 s).
+- Before launch, also needed: a privacy policy page to link from the consent label (none exists; the label has no link rather than a broken one), spam protection appropriate to the chosen service, and a decision on where enquiries are delivered and stored.
+- **Contact details: none verified.** Email, phone and office show "To be confirmed" (`data-placeholder`); no address or business hours are stated. Fill `value`/`href` in `src/data/contact.ts` once confirmed. All page copy is placeholder in the same file.
+- The lavender glow behind the form is shown only from 992 px: below that it sat behind the field labels and failed contrast.
+- New icons in the registry (Lucide): `alert`, `info`, `mail`, `phone`, `map-pin`. Page styles: `src/styles/contact.css`.
+
+### Reviews page (`/reviews`)
+- Sections: centred hero ("What our clients say", squiggle under "clients"), one featured testimonial (rendered only when a record has `featured: true`), a masonry grid (1 column, 2 from 768 px, 3 from 992 px; CSS columns so quotes of different lengths pack), and a closing prompt ("Could your project be next?" → "Discuss your project", `/contactus`), worded unlike the footer CTA.
+- **No genuine testimonials have been supplied. All 7 records are placeholders** (`src/data/reviews.ts`): "Client name", "Role", "Company name", quotes starting "Placeholder testimonial N". Each card carries `data-placeholder` and a visible "Sample" label, with "Sample testimonial for layout testing, not real client feedback" for screen readers. The label disappears only when a record has `placeholder: false`.
+- Record fields (`Testimonial`): `id`, `name`, `role`, `company`, `quote`; optional `avatar` / `logo` (`{ src, alt }`, initials shown when there is no avatar), `related` (`{ kind: 'service', id }` → `/services#id`, or `{ kind: 'project', slug }` → `/projects/slug`), `featured`; `placeholder`; `publicationApproved`. A related item that no longer exists is simply not shown.
+- **There is deliberately no field or markup for ratings, stars, review counts, platform badges (Google, Trustpilot…), "verified" status or business results.** Unit tests reject them in the data and e2e tests in the page.
+- **To publish a real testimonial:** use the customer's approved wording, set `placeholder: false` and `publicationApproved: true` (written consent to publish name, role, company, quote and any photo/logo). A unit test fails for any non-placeholder record without that approval, and another currently asserts that every record is a placeholder: update it when the first real testimonial is added.
+- The Home `Testimonials` component was left unchanged: its `.testimonial` class carries the marquee animation and fixed width at ≥ 992 px, so the new `ReviewCard` reuses the flat glass card and the initials avatar (`testimonial__avatar`) instead. Page styles: `src/styles/reviews.css`.
 
 ## Licences of third-party assets
 Fonts: Syne, Inter, Caveat (SIL OFL, via Fontsource). UI icons: Lucide (ISC). Social marks: Simple Icons (CC0); use them per each brand's guidelines.

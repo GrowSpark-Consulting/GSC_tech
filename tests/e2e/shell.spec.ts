@@ -62,44 +62,39 @@ test.describe('header', () => {
     }
   });
 
-  test('services dropdown: click opens, hover alone does not, Esc and outside click close', async ({ page }, info) => {
-    test.skip(!isDesktop(info.project.name));
+  test('services is a direct link to /services (no dropdown) on desktop and mobile', async ({ page }, info) => {
     await page.goto(URL);
-    const btn = page.getByRole('button', { name: 'services' });
-    // Scoped to the panel: role queries skip visibility:hidden nodes and would match the footer link.
-    const item = page.locator('[data-dropdown-panel] a', { hasText: 'Web design' });
-    await btn.hover();
-    await page.waitForTimeout(300);
-    await expect(btn).toHaveAttribute('aria-expanded', 'false');
-    await expect(item).toBeHidden();
-    await btn.click();
-    await expect(btn).toHaveAttribute('aria-expanded', 'true');
-    await expect(item).toBeVisible();
-    await page.screenshot({ path: `${OUT}/shell-dropdown-desktop.png`, clip: { x: 0, y: 0, width: 1440, height: 320 } });
-    await page.keyboard.press('Escape');
-    await expect(btn).toHaveAttribute('aria-expanded', 'false');
-    await expect(btn).toBeFocused();
-    await btn.click();
-    await page.mouse.click(700, 600);
-    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('[data-dropdown], [data-dropdown-toggle], [data-submenu-toggle]')).toHaveCount(0);
+    const scope = isDesktop(info.project.name)
+      ? page.getByRole('navigation', { name: 'Main', exact: true })
+      : page.locator('[data-mobile-menu]');
+    if (!isDesktop(info.project.name)) await page.locator('[data-menu-toggle]').click();
+    const link = scope.getByRole('link', { name: 'services', exact: true });
+    await expect(link).toHaveAttribute('href', '/services');
+    await expect(scope.getByRole('button', { name: 'services' })).toHaveCount(0);
+    await link.click();
+    await expect(page).toHaveURL(/\/services$/);
+    await expect(page.locator('h1')).toHaveText('Services built around your business');
   });
 
-  test('dropdown is keyboard operable', async ({ page }, info) => {
-    test.skip(!isDesktop(info.project.name));
+  test('header and footer destinations resolve (only planned pages may be missing)', async ({ page }, info) => {
+    test.skip(!isDesktop(info.project.name), 'same links at every width; checked once');
+    /** Linked from the shell but built later, in the agreed page order. */
+    const PLANNED: string[] = []; // every page in the navigation is built
     await page.goto(URL);
-    const btn = page.getByRole('button', { name: 'services' });
-    await btn.focus();
-    await page.keyboard.press('Enter');
-    await expect(btn).toHaveAttribute('aria-expanded', 'true');
-    await page.keyboard.press('ArrowDown');
-    await expect(page.getByRole('link', { name: 'All services' }).first()).toBeFocused();
-    await page.keyboard.press('ArrowDown');
-    await expect(page.getByRole('link', { name: 'Web design' }).first()).toBeFocused();
-    // Tabbing out of the dropdown closes it
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+    const hrefs = await page.locator('header a[href^="/"], footer a[href^="/"]').evaluateAll((els) =>
+      els.map((e) => e.getAttribute('href')!),
+    );
+    expect(hrefs.some((h) => /calculator|tools/.test(h))).toBe(false);
+    const missing: string[] = [];
+    for (const href of new Set(hrefs)) {
+      const [path, hash] = href.split('#');
+      const res = await page.request.get(path);
+      if (res.status() !== 200) { missing.push(path); continue; }
+      if (hash) expect(await res.text(), `${href}: anchor target`).toContain(`id="${hash}"`);
+    }
+    // A planned page may already exist; anything else that is missing is a broken link
+    expect([...new Set(missing)].filter((m) => !PLANNED.includes(m))).toEqual([]);
   });
 
   test('skip link is the first tab stop and targets main', async ({ page }) => {
@@ -164,19 +159,6 @@ test.describe('mobile menu', () => {
     expect(await page.locator('main').evaluate((el) => (el as HTMLElement).inert)).toBe(false);
   });
 
-  test('services submenu toggles', async ({ page }, info) => {
-    test.skip(isDesktop(info.project.name));
-    await page.goto(URL);
-    await page.locator('[data-menu-toggle]').click();
-    const sub = page.locator('[data-mobile-menu]').getByRole('button', { name: 'services' });
-    await sub.click();
-    await expect(sub).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('[data-mobile-menu]').getByRole('link', { name: 'Logo design' })).toBeVisible();
-    await page.screenshot({ path: `${OUT}/shell-menu-services-${info.project.name}.png` });
-    await sub.click();
-    await expect(page.locator('[data-mobile-menu]').getByRole('link', { name: 'Logo design' })).toBeHidden();
-  });
-
   test('closes when resized to desktop', async ({ page }, info) => {
     test.skip(isDesktop(info.project.name));
     await page.goto(URL);
@@ -208,7 +190,8 @@ test.describe('footer', () => {
       await expect(footer.getByRole('heading', { name: t, level: 3 })).toBeVisible();
     }
     await expect(footer.getByRole('link', { name: /Ask for a quote/ })).toHaveAttribute('href', '/contactus');
-    await expect(footer.getByRole('link', { name: 'Photography' })).toHaveAttribute('href', '/services/web-design#photography');
+    await expect(footer.getByRole('link', { name: 'Website Design' })).toHaveAttribute('href', '/services#website-design');
+    await expect(footer.getByRole('navigation', { name: 'Footer Navigation' }).getByRole('link', { name: 'Services' })).toHaveAttribute('href', '/services');
 
     // 4 columns side by side at ≥ 992, stacked below
     const tops = await footer.locator('h3').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));

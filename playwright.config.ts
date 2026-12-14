@@ -12,6 +12,12 @@ export const VIEWPORTS = {
 export default defineConfig({
   testDir: 'tests/e2e',
   fullyParallel: true,
+  /*
+   * 2 workers (measured 2026-12-14 on an 8-thread machine): the default (half the cores, 4)
+   * ran the suite in 15 min with random 30 s timeouts, because each page decodes background
+   * video and renders backdrop blur. 2 workers: 6.4 min, no timeouts. Override with --workers.
+   */
+  workers: 2,
   reporter: [['list']],
   use: { baseURL: `http://localhost:${PORT}` },
   webServer: {

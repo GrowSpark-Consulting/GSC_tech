@@ -1,0 +1,53 @@
+---
+/**
+ * Reviews (/reviews): client testimonials. Layout is our proposal [D] from the site's parts:
+ * centred title hero with the lime squiggle, one featured testimonial (only when a record is
+ * marked `featured`), an editorial masonry grid of cards (1 / 2 / 3 columns) and a short
+ * closing prompt to /contactus, worded unlike the footer CTA.
+ * Content: src/data/reviews.ts. NO genuine testimonials yet: every record is a labelled sample.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from '../components/ui/Container.astro';
+import Highlight from '../components/ui/Highlight.astro';
+import GlowBlob from '../components/ui/GlowBlob.astro';
+import Button from '../components/ui/Button.astro';
+import ReviewCard from '../components/sections/ReviewCard.astro';
+import { featuredTestimonial, gridTestimonials, reviewsClosing, reviewsGrid, reviewsHero } from '../data/reviews';
+---
+
+<BaseLayout title="Reviews" noindex>
+  <!-- 1. Centred title hero [R: services/about pages] -->
+  <section class="relative pt-hero pb-16 lg:pb-20" data-section="reviews-hero" data-reveal-section>
+    <GlowBlob color="lime" size="14rem" class="top-[30%] left-[10%]" />
+    <Container class="text-center">
+      <h1 class="mx-auto max-w-[14ch] text-balance" data-reveal="title">
+        {reviewsHero.titleStart} <Highlight>{reviewsHero.titleHighlight}</Highlight> {reviewsHero.titleRest}
+      </h1>
+      <p class="text-lead-muted mx-auto mt-10 max-w-[38rem]" data-reveal="content" data-placeholder>{reviewsHero.intro}</p>
+    </Container>
+  </section>
+
+  <!-- 2–3. Featured testimonial (if any) + grid -->
+  <section class="relative pb-20 lg:pb-28" data-section="reviews-list" data-reveal-section aria-labelledby="reviews-list-title">
+    <Container>
+      <h2 id="reviews-list-title" class="sr-only">{reviewsGrid.title}</h2>
+      {featuredTestimonial && <ReviewCard t={featuredTestimonial} featured as="div" />}
+      <ul class="review-grid" data-review-grid>
+        {gridTestimonials.map((t) => <ReviewCard t={t} />)}
+      </ul>
+    </Container>
+  </section>
+
+  <!-- 4. Closing prompt [D]: one action, different wording from the footer CTA below it -->
+  <section class="pb-20 lg:pb-28" data-section="reviews-closing" data-reveal-section>
+    <Container>
+      <div class="reviews-closing" data-reveal="content">
+        <div>
+          <h2 class="text-h3">{reviewsClosing.title}</h2>
+          <p class="reviews-closing__text" data-placeholder>{reviewsClosing.text}</p>
+        </div>
+        <Button variant="outline" href={reviewsClosing.action.href} label={reviewsClosing.action.label} />
+      </div>
+    </Container>
+  </section>
+</BaseLayout>

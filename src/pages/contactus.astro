@@ -1,0 +1,57 @@
+---
+/**
+ * Contact (/contactus): the route the header, mobile menu, footer and footer CTA already link to.
+ * Layout is our proposal [D] built from the site's parts: centred title hero with the lime
+ * squiggle, a glass form panel beside the direct-contact details (stacked below 992 px), and a
+ * short closing prompt that points elsewhere, since the footer CTA ("Ask for a quote") leads back
+ * here. Content: placeholders in src/data/contact.ts. Form delivery: pending (src/config/site.ts).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from '../components/ui/Container.astro';
+import Highlight from '../components/ui/Highlight.astro';
+import GlowBlob from '../components/ui/GlowBlob.astro';
+import Button from '../components/ui/Button.astro';
+import ContactForm from '../components/sections/ContactForm.astro';
+import ContactDetails from '../components/sections/ContactDetails.astro';
+import { contactClosing, contactHero } from '../data/contact';
+---
+
+<BaseLayout title="Contact us" noindex>
+  <!-- 1. Centred title hero [R: services/about pages]: squiggle under "talk", subtle lime glow -->
+  <section class="relative pt-hero pb-16 lg:pb-20" data-section="contact-hero" data-reveal-section>
+    <GlowBlob color="lime" size="14rem" class="top-[30%] right-[10%]" />
+    <Container class="text-center">
+      <h1 class="mx-auto max-w-[15ch]" data-reveal="title">
+        {contactHero.titleStart} <Highlight>{contactHero.titleHighlight}</Highlight> {contactHero.titleRest}
+      </h1>
+      <p class="text-lead-muted mx-auto mt-10 max-w-[40rem]" data-reveal="content" data-placeholder>{contactHero.intro}</p>
+    </Container>
+  </section>
+
+  <!-- 2–3. Form panel + direct contact details [D] -->
+  <section class="relative pb-20 lg:pb-28" data-section="contact-form" data-reveal-section>
+    <!-- Desktop only: below 992 px it would sit behind the field labels and lower their contrast -->
+    <GlowBlob color="lavender" size="16rem" class="top-[20%] -left-24 hidden lg:block" />
+    <Container class="contact-layout">
+      <div class="contact-layout__form glass" data-reveal="content" id="contact-form">
+        <ContactForm />
+      </div>
+      <ContactDetails class="contact-layout__details" />
+    </Container>
+  </section>
+
+  <!-- 4. Closing prompt [D]: a different next step from the footer CTA, which links back here -->
+  <section class="pb-20 lg:pb-28" data-section="contact-closing" data-reveal-section>
+    <Container>
+      <div class="contact-closing" data-reveal="content">
+        <div>
+          <h2 class="text-h3">{contactClosing.title}</h2>
+          <p class="contact-closing__text" data-placeholder>{contactClosing.text}</p>
+        </div>
+        <div class="contact-closing__actions">
+          {contactClosing.actions.map((a) => <Button variant="outline" href={a.href} label={a.label} />)}
+        </div>
+      </div>
+    </Container>
+  </section>
+</BaseLayout>

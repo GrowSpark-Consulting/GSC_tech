@@ -1,0 +1,61 @@
+---
+import { relatedLink, reviewsGrid, type Testimonial } from '../../data/reviews';
+
+/**
+ * One testimonial on /reviews. Built from the Home testimonial card [R components §4.6]: flat
+ * glass card, light quote, name/role footer with a round avatar (initials when no photo), but
+ * static: Home's `.testimonial` class carries the marquee animation, so it is not reused here.
+ * Placeholder records get `data-placeholder` and a visible "Sample" label with a screen-reader
+ * explanation. There is deliberately no rating, star or "verified" output.
+ */
+interface Props {
+  t: Testimonial;
+  featured?: boolean;
+  as?: 'li' | 'div';
+}
+const { t, featured = false, as: Tag = 'li' } = Astro.props;
+const related = relatedLink(t);
+const initials = t.name.split(/\s+/).map((w) => w[0]).join('').slice(0, 2).toUpperCase();
+---
+
+<Tag
+  class:list={['review-card glass glass--flat', featured && 'review-card--featured']}
+  data-review={t.id}
+  data-reveal="content"
+  data-placeholder={t.placeholder ? '' : undefined}
+>
+  <figure class="review-card__figure">
+    {
+      t.placeholder && (
+        <p class="review-card__sample">
+          <span aria-hidden="true">{reviewsGrid.sampleLabel}</span>
+          <span class="sr-only">{reviewsGrid.sampleDescription}</span>
+        </p>
+      )
+    }
+    {t.logo && <img class="review-card__logo" src={t.logo.src} alt={t.logo.alt} loading="lazy" decoding="async" />}
+    <span class="review-card__mark" aria-hidden="true">“</span>
+    <blockquote class="review-card__quote"><p>{t.quote}</p></blockquote>
+    <figcaption class="review-card__by">
+      {
+        t.avatar ? (
+          <img class="review-card__avatar" src={t.avatar.src} alt={t.avatar.alt} width="56" height="56" loading="lazy" decoding="async" />
+        ) : (
+          <span class="testimonial__avatar review-card__avatar" aria-hidden="true">{initials}</span>
+        )
+      }
+      <span class="min-w-0">
+        <strong class="review-card__name">{t.name}</strong>
+        <span class="review-card__role">{t.role}, {t.company}</span>
+      </span>
+    </figcaption>
+    {
+      related && (
+        <p class="review-card__related">
+          <span class="review-card__related-kind">{related.kind}</span>
+          <a href={related.href} class="review-card__related-link">{related.label}</a>
+        </p>
+      )
+    }
+  </figure>
+</Tag>

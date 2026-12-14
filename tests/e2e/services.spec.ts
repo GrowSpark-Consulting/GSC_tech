@@ -10,7 +10,7 @@ const cards = (page: Page) => page.locator('[data-service-card]');
 test('sections render in order, with the hero heading and highlight', async ({ page }) => {
   await page.goto('/services');
   expect(await page.$$eval('main [data-section]', (els) => els.map((e) => e.getAttribute('data-section')))).toEqual([
-    'services-hero', 'services-overview', 'process', 'estimate',
+    'services-hero', 'services-overview', 'process',
   ]);
   await expect(page).toHaveTitle(/^Services \|/);
   await expect(page.locator('h1')).toHaveText('Services built around your business');
@@ -65,58 +65,49 @@ test('card hover fills the numeral and brightens the card', async ({ page }, inf
   await expect(card).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.1)');
 });
 
-test('navigation: services stays a dropdown, reaches /services and is active there', async ({ page }, info) => {
-  await page.goto('/');
-  expect((await page.request.get('/services')).status()).toBe(200);
-  if (info.project.name === 'desktop') {
-    await page.getByRole('button', { name: 'services' }).click();
-    await page.locator('[data-dropdown-panel] a', { hasText: 'All services' }).click();
-  } else {
-    await page.locator('[data-menu-toggle]').click();
-    await page.locator('[data-mobile-menu]').getByRole('button', { name: 'services' }).click();
-    await page.locator('[data-mobile-menu] a', { hasText: 'All services' }).click();
+test('navigation: services is a direct link, active on /services (header and mobile menu)', async ({ page }) => {
+  await page.goto('/services');
+  for (const sel of ['.nav-link', '.mobile-menu__link']) {
+    const link = page.locator(sel, { hasText: /^services$/ });
+    await expect(link).toHaveCount(1);
+    await expect(link).toHaveAttribute('href', '/services');
+    await expect(link).toHaveAttribute('aria-current', 'page');
   }
-  await expect(page).toHaveURL(/\/services$/);
-  const toggle = info.project.name === 'desktop' ? page.locator('[data-dropdown-toggle]') : page.locator('[data-submenu-toggle]');
-  await expect(toggle).toHaveClass(/is-active/);
-  await expect(page.locator('header a[aria-current="page"]')).toHaveText(['All services', 'All services']);
+  await expect(page.locator('header [aria-current="page"]')).toHaveCount(2);
 });
 
-test('CTA links to an existing page, and no link in main is broken', async ({ page }) => {
+test('one closing CTA: the footer\'s, with no duplicate page CTA above it', async ({ page }) => {
   await page.goto('/services');
-  const cta = page.locator('[data-section="estimate"] a.btn');
-  await expect(cta).toHaveCount(1);
-  const contact = await page.request.get('/contactus');
-  if (contact.ok()) await expect(cta).toHaveAttribute('href', '/contactus');
-  else {
-    await expect(cta).toHaveAttribute('href', '/projects');
-    await expect(page.locator('[data-cta-note]')).toHaveText('Contact page coming soon');
-  }
-  const hrefs = await page.locator('main a[href]').evaluateAll((els) => els.map((e) => e.getAttribute('href')!));
-  for (const href of new Set(hrefs)) expect((await page.request.get(href)).status(), href).toBe(200);
+  await expect(page.locator('main [data-section="estimate"]')).toHaveCount(0);
+  await expect(page.locator('main a.btn')).toHaveCount(0);
+  await expect(page.locator('footer#bottom').getByRole('link', { name: /Ask for a quote/ })).toHaveAttribute('href', '/contactus');
+  // The process grid is the last section before the footer
+  expect(await page.$$eval('main > section', (els) => els.at(-1)?.getAttribute('data-section'))).toBe('process');
 });
 
-test('keyboard: Tab order reaches the CTA from the page content', async ({ page }) => {
+test('footer service links land on their cards', async ({ page }) => {
   await page.goto('/services');
-  // Cards are not links (no detail pages), so the CTA is the only tab stop inside main
-  const focusables = await page.locator('main a, main button, main [tabindex]:not([tabindex="-1"])').count();
-  expect(focusables).toBe(1);
-  // From the skip link, the next Tab stops inside main are header items, then the CTA
-  const cta = page.locator('[data-section="estimate"] a.btn');
-  await page.locator('main').focus();
-  await page.keyboard.press('Tab');
-  await expect(cta).toBeFocused();
-  // Focus ring is the design system's box-shadow (global.css :focus-visible)
-  expect(await cta.evaluate((e) => e.matches(':focus-visible') && getComputedStyle(e).boxShadow !== 'none')).toBe(true);
-  await page.keyboard.press('Enter');
-  await expect(page).toHaveURL(/\/(projects|contactus)$/);
+  const links = page.locator('footer#bottom nav[aria-label="Footer Services"] a');
+  await expect(links).toHaveCount(5);
+  for (const href of await links.evaluateAll((els) => els.map((e) => e.getAttribute('href')!))) {
+    const id = href.split('#')[1];
+    await expect(page.locator(`#${id}[data-service-card]`)).toHaveCount(1);
+  }
+  await links.first().click();
+  await expect(page).toHaveURL(/\/services#website-design$/);
+  await expect(page.locator('#website-design')).toBeInViewport();
+});
+
+test('cards are not tab stops; main has no interactive content', async ({ page }) => {
+  await page.goto('/services');
+  expect(await page.locator('main a, main button, main [tabindex]:not([tabindex="-1"])').count()).toBe(0);
 });
 
 test('placeholder content is flagged', async ({ page }) => {
   await page.goto('/services');
   await expect(page.locator('[data-service-card][data-placeholder]')).toHaveCount(10);
   await expect(page.locator('[data-process-step][data-placeholder]')).toHaveCount(4);
-  expect(await page.locator('main [data-placeholder]').count()).toBeGreaterThanOrEqual(17);
+  expect(await page.locator('main [data-placeholder]').count()).toBeGreaterThanOrEqual(16);
 });
 
 test('no overflow, console errors or serious a11y issues; screenshot', async ({ page }, info) => {

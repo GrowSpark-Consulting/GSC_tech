@@ -3,7 +3,7 @@
  * Services overview (/services). The reference has no such page (page-specifications.md covers
  * only /services/web-design and /services/logo-design), so the layout is our proposal [D], built
  * from verified reference parts: centred title hero, outline + solid headings, glass cards,
- * pastel process cards, CTA panel. Content: placeholders in src/data/services.ts.
+ * pastel process cards. The footer's CTA is the page's conversion CTA. Content: placeholders in src/data/services.ts.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
@@ -11,12 +11,7 @@ import Highlight from '../components/ui/Highlight.astro';
 import GlowBlob from '../components/ui/GlowBlob.astro';
 import ServiceCards from '../components/sections/ServiceCards.astro';
 import ProcessSteps from '../components/sections/ProcessSteps.astro';
-import EstimateCTA from '../components/sections/EstimateCTA.astro';
-import { process, services, servicesCta, servicesHero, servicesOverview } from '../data/services';
-
-// Link the CTA to the contact page only once that route exists; until then use /projects.
-const contactBuilt = Object.keys(import.meta.glob('./contactus{.astro,/index.astro}')).length > 0;
-const ctaButton = contactBuilt ? servicesCta.contact : servicesCta.fallback;
+import { process, services, servicesHero, servicesOverview } from '../data/services';
 ---
 
 <BaseLayout title="Services" noindex>
@@ -34,14 +29,5 @@ const ctaButton = contactBuilt ? servicesCta.contact : servicesCta.fallback;
 
   <!-- 3. How we work [R composition of "Our process"; static grid D] -->
   <ProcessSteps {...process} />
-
-  <!-- 4. Closing CTA [R: estimate panel] -->
-  <EstimateCTA
-    titleStart={servicesCta.titleStart}
-    titleStroke={servicesCta.titleStroke}
-    text={servicesCta.text}
-    button={ctaButton}
-    buttonVariant="primary"
-    note={contactBuilt ? undefined : servicesCta.fallbackNote}
-  />
+  <!-- The site-wide footer CTA ("Ready to start your project?") closes the page; no second CTA here. -->
 </BaseLayout>

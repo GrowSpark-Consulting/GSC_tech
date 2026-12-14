@@ -2,58 +2,56 @@
  * Single source for the header, mobile menu and footer, so all three stay in sync
  * (implementation-plan §3.2). Structure and labels from routes.md §1 [R].
  */
+import { services } from './services';
 
 export interface NavLink {
   label: string;
   href: string;
   external?: boolean;
-  /** Current only on this exact path, not on sub-paths (an overview listed beside its own children). */
-  exact?: boolean;
 }
 export interface NavGroup {
   label: string;
   children: NavLink[];
 }
+/** Groups render as a click-to-open dropdown (Phase 2). No group is in use since 2026-12-14; the support is kept. */
 export type NavItem = NavLink | NavGroup;
 
 export const isGroup = (item: NavItem): item is NavGroup => 'children' in item;
 
-/** Header + mobile menu: lowercase labels as on the original [R]. */
+/** Header + mobile menu: lowercase labels as on the original [R]. Every item is a direct link [D 2026-12-14]. */
 export const mainNav: NavItem[] = [
   { label: 'home', href: '/' },
   { label: 'about us', href: '/about-us' },
   { label: 'projects', href: '/projects' },
-  {
-    label: 'services',
-    children: [
-      // Overview page [D: the original has no overview; this entry lets the Services item reach /services]
-      { label: 'All services', href: '/services', exact: true },
-      { label: 'Web design', href: '/services/web-design' },
-      { label: 'Logo design', href: '/services/logo-design' },
-      { label: 'Photography', href: '/services/web-design#photography' },
-    ],
-  },
+  { label: 'services', href: '/services' },
   { label: 'reviews', href: '/reviews' },
   { label: 'contact', href: '/contactus' },
 ];
 
-/** Footer columns [R]. SEO and Marketing linked out to the original owner's services; here they
- * point to the matching sections of the web-design page [D: anchor ids are ours]. */
+/** Services shown in the footer column: anchors to their cards on the /services overview. */
+const footerServiceIds = [
+  'website-design',
+  'web-development',
+  'mobile-app-development',
+  'ai-integration-and-automation',
+  'seo-and-search-optimization',
+];
+
+/** Footer columns [R structure]. */
 export const footerNav = {
   navigation: [
     { label: 'Home', href: '/' },
     { label: 'About us', href: '/about-us' },
     { label: 'Projects', href: '/projects' },
+    { label: 'Services', href: '/services' },
     { label: 'Reviews', href: '/reviews' },
     { label: 'Contact us', href: '/contactus' },
   ] satisfies NavLink[],
-  services: [
-    { label: 'Web design', href: '/services/web-design' },
-    { label: 'Logo design', href: '/services/logo-design' },
-    { label: 'Photography', href: '/services/web-design#photography' },
-    { label: 'SEO', href: '/services/web-design#seo' },
-    { label: 'Marketing', href: '/services/web-design#marketing' },
-  ] satisfies NavLink[],
+  services: footerServiceIds.map((id) => {
+    const s = services.find((x) => x.id === id);
+    if (!s) throw new Error(`footerNav: unknown service id "${id}"`);
+    return { label: s.title, href: `/services#${s.id}` };
+  }) satisfies NavLink[],
 };
 
 /** Normalise "/about-us/" and "/about-us.html" to "/about-us". */
@@ -68,12 +66,6 @@ export function isActive(href: string, currentPath: string): boolean {
   const current = normalizePath(currentPath);
   if (target === '/') return current === '/';
   return current === target || current.startsWith(`${target}/`);
-}
-
-/** `aria-current` test for a link, honouring `exact`. */
-export function isCurrent(link: NavLink, currentPath: string): boolean {
-  if (link.href.includes('#')) return false; // in-page anchors never mark the page
-  return link.exact ? normalizePath(link.href) === normalizePath(currentPath) : isActive(link.href, currentPath);
 }
 
 export function isGroupActive(group: NavGroup, currentPath: string): boolean {

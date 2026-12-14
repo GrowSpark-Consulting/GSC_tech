@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { process, services, servicesCta } from '../../src/data/services';
+import { process, services } from '../../src/data/services';
 
 describe('services overview data', () => {
   it('lists the 10 requested categories in order, numbered 01–10', () => {
@@ -15,6 +15,8 @@ describe('services overview data', () => {
       'SEO and Search Optimization',
       'Digital Marketing',
     ]);
+    expect(services.map((s) => s.id)).toContain('ai-integration-and-automation');
+    expect(new Set(services.map((s) => s.id)).size).toBe(10);
     expect(services.map((s) => s.n)).toEqual(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']);
   });
 
@@ -33,7 +35,6 @@ describe('services overview data', () => {
       ...services.flatMap((s) => [s.description, ...s.tags]),
       ...process.steps.map((s) => s.text),
       process.intro,
-      servicesCta.text,
     ].join(' ');
     expect(copy).not.toMatch(/\d/);
     expect(copy).not.toMatch(/[%$€£]|certified|award|partner|years of|clients? (include|such as)/i);

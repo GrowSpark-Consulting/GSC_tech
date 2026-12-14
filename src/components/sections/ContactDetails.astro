@@ -1,0 +1,38 @@
+---
+import Icon from '../ui/Icon.astro';
+import { contactDetails as d } from '../../data/contact';
+
+/**
+ * Direct contact details. No verified email, phone or address has been supplied, so each item
+ * shows "To be confirmed" (flagged `data-placeholder`) instead of an invented value. Business
+ * hours are intentionally absent. Supply `value` (and `href`) in src/data/contact.ts to publish.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+---
+
+<aside class:list={['contact-details', className]} aria-labelledby="contact-details-title" data-section="contact-details">
+  <h2 id="contact-details-title" class="text-h3">{d.title}</h2>
+  <p class="contact-details__intro" data-placeholder>{d.intro}</p>
+  <dl class="contact-details__list">
+    {
+      d.items.map((item) => (
+        <div class="contact-details__item" data-contact-detail={item.icon} data-placeholder={item.value ? undefined : ''}>
+          <dt class="contact-details__label">
+            <span class="contact-details__icon"><Icon name={item.icon} size={20} /></span>
+            {item.label}
+          </dt>
+          <dd class="contact-details__value">
+            {item.value ? (
+              item.href ? <a href={item.href} class="contact-details__link">{item.value}</a> : item.value
+            ) : (
+              <span class="contact-details__pending">{d.pendingLabel}</span>
+            )}
+          </dd>
+        </div>
+      ))
+    }
+  </dl>
+</aside>
