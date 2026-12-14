@@ -20,7 +20,7 @@ import FAQ from '../components/sections/FAQ.astro';
 import { featureCards, industries, latestProjects, marquee, methodology, outcomes, projects, services, servicesIntro, why } from '../data/home';
 ---
 
-<BaseLayout title="Home" noindex>
+<BaseLayout title="Home">
   <HomeHero />
   <section class="pt-10 pb-20" data-section="projects" data-reveal-section>
     <SectionTitle class="container-site mb-12" title={latestProjects.title} action={{ href: latestProjects.allHref, label: `${latestProjects.allLabel} (${projects.length})` }} />

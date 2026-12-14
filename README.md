@@ -102,6 +102,13 @@ The four background loops (`waves-loop`, `fish-2`, `jelly-2`, `bottom`) were sup
 - `src/config/site.ts`: brand name, footer CTA, footer contact column and social profiles (all from `company.ts`), feature flags (`lenis: false`, `particles`, `grain`), Formspree contact form (disabled until `endpoint` is set), and `media`: the four background loops (`waves`, `services`, `clients`, `footer`), each with `mp4`/`webm`, `poster` and `startAt`. Set an entry to `null` to remove that loop.
 - `src/styles/global.css`: design tokens. Dividers use `--divider-width` (2px; set to `0` to remove every divider).
 
+## Vercel deployment
+- Configured via [`vercel.json`](vercel.json) (`framework: "astro"`, `buildCommand: "npm run build"`, `outputDirectory: "dist"`, `cleanUrls: true`, `trailingSlash: false`, security headers, and cache headers for `/_astro/*` and `/media/*`).
+- Custom 404 page at `src/pages/404.astro` (`dist/404.html`), favicon at `public/favicon.svg`, `src/pages/robots.txt.ts`, and `src/pages/sitemap.xml.ts`.
+- Environment variables (see [`.env.example`](.env.example)):
+  - `SITE_URL` (optional; falls back to `VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL` on Vercel).
+  - `PUBLIC_FORMSPREE_ENDPOINT` (optional; enables live Formspree submission on `/contactus`).
+
 ## Decisions (2026-12-11)
 - Heading font: **Syne** (OFL), a free substitute for the commercial Obviously.
 - 2px dividers kept through a configurable token.

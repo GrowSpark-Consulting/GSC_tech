@@ -123,14 +123,18 @@ export const site = {
 
   /**
    * Contact form backend (Phase 8). Formspree stays disabled until an endpoint such as
-   * `https://formspree.io/f/xxxxxxx` is supplied.
+   * `https://formspree.io/f/xxxxxxx` is supplied via `PUBLIC_FORMSPREE_ENDPOINT`.
    */
   contactForm: {
     provider: 'formspree' as const,
-    endpoint: '',
+    endpoint: (import.meta.env.PUBLIC_FORMSPREE_ENDPOINT ?? '').trim(),
     get enabled(): boolean {
-      return this.endpoint.trim().length > 0;
+      return this.endpoint.length > 0;
     },
+  },
+
+  seo: {
+    defaultDescription: `${company.name} — ${company.positioning}.`,
   },
 } as const;
 

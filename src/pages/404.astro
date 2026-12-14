@@ -1,0 +1,24 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from '../components/ui/Container.astro';
+import Highlight from '../components/ui/Highlight.astro';
+import Button from '../components/ui/Button.astro';
+---
+
+<BaseLayout title="Page not found" description="The page you requested could not be found." noindex>
+  <section class="pt-hero pb-24 lg:pb-32" data-section="not-found" data-reveal-section>
+    <Container class="text-center">
+      <p class="mb-4 text-sm font-semibold tracking-widest uppercase text-lime" data-reveal="content">404</p>
+      <h1 class="mx-auto max-w-[14ch]" data-reveal="title">
+        Page <Highlight>not found</Highlight>
+      </h1>
+      <p class="text-lead-muted mx-auto mt-8 max-w-[36rem]" data-reveal="content">
+        The link you followed may be outdated or the page may have moved.
+      </p>
+      <div class="mt-12 flex flex-wrap justify-center gap-4" data-reveal="content">
+        <Button variant="primary" href="/" label="Back to home" />
+        <Button variant="outline" href="/contactus" label="Contact us" />
+      </div>
+    </Container>
+  </section>
+</BaseLayout>

@@ -29,7 +29,7 @@ const p = props.project!;
 const similar = similarProjects(projects, p, d.similarCount);
 ---
 
-<BaseLayout title={p.name} description={p.description} noindex>
+<BaseLayout title={p.name} description={p.description} noindex={p.placeholder}>
   <!-- 1. Hero [R]: 256 px top, pb64; back link, then H1 + summary (fs-4 at 75 %) 40 px below -->
   <section class="relative pt-hero pb-16" data-section="project-hero" data-reveal-section>
     <GlowBlob color="lime" size="16rem" class="top-[30%] right-[8%]" />
