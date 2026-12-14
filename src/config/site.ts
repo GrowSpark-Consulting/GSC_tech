@@ -21,8 +21,9 @@ export interface VideoSource {
 
 /**
  * Resolves a media path against an optional external base URL (`PUBLIC_MEDIA_BASE_URL`).
- * - When `baseUrl` is unset (local dev), returns the relative path (`/media/video/...`).
- * - When `baseUrl` is an HTTP(S) origin (e.g. `https://media.example.com`), joins it cleanly.
+ * - When `baseUrl` is unset (local dev), returns the relative `/media/video/<file>` path.
+ * - When `baseUrl` is an HTTP(S) origin (e.g. `https://fentcmxozwwggszp.public.blob.vercel-storage.com`
+ *   or `https://media.example.com/media/video`), joins `cleanBase` with the filename.
  * - Already-absolute `https://` / `http://` paths are returned unchanged.
  */
 export function resolveMediaUrl(
@@ -32,8 +33,8 @@ export function resolveMediaUrl(
   if (/^https?:\/\//i.test(path)) return path;
   const cleanBase = (baseUrl ?? '').trim().replace(/\/+$/, '');
   if (!cleanBase || !/^https?:\/\//i.test(cleanBase)) return path;
-  const cleanPath = path.startsWith('/') ? path : `/${path}`;
-  return `${cleanBase}${cleanPath}`;
+  const fileName = path.replace(/^\/?media\/video\//, '').replace(/^\/+/, '');
+  return `${cleanBase}/${fileName}`;
 }
 
 export const site = {

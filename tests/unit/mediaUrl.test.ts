@@ -8,15 +8,18 @@ describe('resolveMediaUrl', () => {
     expect(resolveMediaUrl('/media/video/waves-loop.mp4', '   ')).toBe('/media/video/waves-loop.mp4');
   });
 
-  it('joins an external HTTPS base URL without double slashes', () => {
-    expect(resolveMediaUrl('/media/video/waves-loop.mp4', 'https://media.example.com')).toBe(
+  it('joins a root external HTTPS base URL (e.g. Vercel Blob) with the media filename', () => {
+    expect(
+      resolveMediaUrl('/media/video/waves-loop.mp4', 'https://fentcmxozwwggszp.public.blob.vercel-storage.com'),
+    ).toBe('https://fentcmxozwwggszp.public.blob.vercel-storage.com/waves-loop.mp4');
+    expect(
+      resolveMediaUrl('/media/video/waves-loop-poster.jpg', 'https://fentcmxozwwggszp.public.blob.vercel-storage.com/'),
+    ).toBe('https://fentcmxozwwggszp.public.blob.vercel-storage.com/waves-loop-poster.jpg');
+  });
+
+  it('supports a base URL that includes a path prefix (e.g. R2 /media/video)', () => {
+    expect(resolveMediaUrl('/media/video/waves-loop.mp4', 'https://media.example.com/media/video')).toBe(
       'https://media.example.com/media/video/waves-loop.mp4',
-    );
-    expect(resolveMediaUrl('/media/video/waves-loop.mp4', 'https://media.example.com/')).toBe(
-      'https://media.example.com/media/video/waves-loop.mp4',
-    );
-    expect(resolveMediaUrl('media/video/waves-loop-poster.jpg', 'https://media.example.com///')).toBe(
-      'https://media.example.com/media/video/waves-loop-poster.jpg',
     );
   });
 
