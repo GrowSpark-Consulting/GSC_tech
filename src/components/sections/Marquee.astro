@@ -1,0 +1,29 @@
+---
+/** Dual marquee [R components §4.4]: display text, solid/stroke alternate, two original separator shapes, rows in opposite directions. */
+interface Props {
+  items: { text: string; stroke: boolean }[];
+  repeat?: number;
+  /** Vertical padding override (default: home's py-16 / lg:py-20). */
+  class?: string;
+}
+const { items, repeat = 8, class: className = 'py-16 lg:py-20' } = Astro.props;
+const seq = Array.from({ length: repeat }, () => items).flat();
+const label = items.map((i) => i.text).join(', ');
+---
+
+<section class:list={['track-clip', className]} data-section="marquee" aria-label={label}>
+  {[0, 1].map((row) => (
+    <div class:list={['flex w-max items-center', row === 0 ? 'animate-marquee' : 'animate-marquee-reverse']} aria-hidden="true" data-marquee-row>
+      {seq.map((it, i) => (
+        <span class="flex items-center">
+          <span class:list={['text-display-style whitespace-nowrap', it.stroke && 'text-stroke']}>{it.text}</span>
+          <svg class="mx-16 shrink-0" width="40" height="40" viewBox="0 0 40 40" fill="none">
+            {i % 2 === 0
+              ? <path d="M6 26c6-14 14-14 14-4s-10 8-6 0 14-10 20 2" stroke="#D5BFF0" stroke-width="3" stroke-linecap="round" />
+              : <circle cx="20" cy="20" r="11" stroke="#E7FE56" stroke-width="3" />}
+          </svg>
+        </span>
+      ))}
+    </div>
+  ))}
+</section>

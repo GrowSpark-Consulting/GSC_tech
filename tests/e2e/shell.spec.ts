@@ -42,44 +42,59 @@ test.describe('header', () => {
     await expect(page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('link', { name: 'home' })).toHaveAttribute('aria-current', 'page');
   });
 
-  test('services dropdown: click opens, hover alone does not, Esc and outside click close', async ({ page }, info) => {
-    test.skip(!isDesktop(info.project.name));
+  test('navigation order includes reviews and excludes calculator and tools', async ({ page }, info) => {
     await page.goto(URL);
-    const btn = page.getByRole('button', { name: 'services' });
-    // Scoped to the panel: role queries skip visibility:hidden nodes and would match the footer link.
-    const item = page.locator('[data-dropdown-panel] a', { hasText: 'Web design' });
-    await btn.hover();
-    await page.waitForTimeout(300);
-    await expect(btn).toHaveAttribute('aria-expanded', 'false');
-    await expect(item).toBeHidden();
-    await btn.click();
-    await expect(btn).toHaveAttribute('aria-expanded', 'true');
-    await expect(item).toBeVisible();
-    await page.screenshot({ path: `${OUT}/shell-dropdown-desktop.png`, clip: { x: 0, y: 0, width: 1440, height: 320 } });
-    await page.keyboard.press('Escape');
-    await expect(btn).toHaveAttribute('aria-expanded', 'false');
-    await expect(btn).toBeFocused();
-    await btn.click();
-    await page.mouse.click(700, 600);
-    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+    const expected = ['home', 'about us', 'projects', 'services', 'reviews', 'contact'];
+    if (isDesktop(info.project.name)) {
+      const nav = page.getByRole('navigation', { name: 'Main', exact: true });
+      const labels = await nav.locator('> ul > li > a, > ul > li > button').allInnerTexts();
+      expect(labels.map((t) => t.trim().toLowerCase())).toEqual(expected);
+      await expect(nav.getByRole('link', { name: 'reviews' })).toHaveAttribute('href', '/reviews');
+      await expect(nav.getByRole('button', { name: 'reviews' })).toHaveCount(0);
+      await expect(nav.getByRole('link', { name: /calculator|tools/i })).toHaveCount(0);
+    } else {
+      await page.locator('[data-menu-toggle]').click();
+      const menu = page.locator('[data-mobile-menu]');
+      const labels = await menu.locator('.mobile-menu__list > li > a, .mobile-menu__list > li > button').allInnerTexts();
+      expect(labels.map((t) => t.trim().toLowerCase())).toEqual(expected);
+      await expect(menu.getByRole('link', { name: 'reviews' })).toHaveAttribute('href', '/reviews');
+      await expect(menu.getByRole('link', { name: /calculator|tools/i })).toHaveCount(0);
+    }
   });
 
-  test('dropdown is keyboard operable', async ({ page }, info) => {
-    test.skip(!isDesktop(info.project.name));
+  test('services is a direct link to /services (no dropdown) on desktop and mobile', async ({ page }, info) => {
     await page.goto(URL);
-    const btn = page.getByRole('button', { name: 'services' });
-    await btn.focus();
-    await page.keyboard.press('Enter');
-    await expect(btn).toHaveAttribute('aria-expanded', 'true');
-    await page.keyboard.press('ArrowDown');
-    await expect(page.getByRole('link', { name: 'Web design' }).first()).toBeFocused();
-    await page.keyboard.press('ArrowDown');
-    await expect(page.getByRole('link', { name: 'Logo design' }).first()).toBeFocused();
-    // Tabbing out of the dropdown closes it
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await page.keyboard.press('Tab');
-    await expect(btn).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('[data-dropdown], [data-dropdown-toggle], [data-submenu-toggle]')).toHaveCount(0);
+    const scope = isDesktop(info.project.name)
+      ? page.getByRole('navigation', { name: 'Main', exact: true })
+      : page.locator('[data-mobile-menu]');
+    if (!isDesktop(info.project.name)) await page.locator('[data-menu-toggle]').click();
+    const link = scope.getByRole('link', { name: 'services', exact: true });
+    await expect(link).toHaveAttribute('href', '/services');
+    await expect(scope.getByRole('button', { name: 'services' })).toHaveCount(0);
+    await link.click();
+    await expect(page).toHaveURL(/\/services$/);
+    await expect(page.locator('h1')).toHaveText('Services built around your business');
+  });
+
+  test('header and footer destinations resolve (only planned pages may be missing)', async ({ page }, info) => {
+    test.skip(!isDesktop(info.project.name), 'same links at every width; checked once');
+    /** Linked from the shell but built later, in the agreed page order. */
+    const PLANNED: string[] = []; // every page in the navigation is built
+    await page.goto(URL);
+    const hrefs = await page.locator('header a[href^="/"], footer a[href^="/"]').evaluateAll((els) =>
+      els.map((e) => e.getAttribute('href')!),
+    );
+    expect(hrefs.some((h) => /calculator|tools/.test(h))).toBe(false);
+    const missing: string[] = [];
+    for (const href of new Set(hrefs)) {
+      const [path, hash] = href.split('#');
+      const res = await page.request.get(path);
+      if (res.status() !== 200) { missing.push(path); continue; }
+      if (hash) expect(await res.text(), `${href}: anchor target`).toContain(`id="${hash}"`);
+    }
+    // A planned page may already exist; anything else that is missing is a broken link
+    expect([...new Set(missing)].filter((m) => !PLANNED.includes(m))).toEqual([]);
   });
 
   test('skip link is the first tab stop and targets main', async ({ page }) => {
@@ -144,19 +159,6 @@ test.describe('mobile menu', () => {
     expect(await page.locator('main').evaluate((el) => (el as HTMLElement).inert)).toBe(false);
   });
 
-  test('services submenu toggles', async ({ page }, info) => {
-    test.skip(isDesktop(info.project.name));
-    await page.goto(URL);
-    await page.locator('[data-menu-toggle]').click();
-    const sub = page.locator('[data-mobile-menu]').getByRole('button', { name: 'services' });
-    await sub.click();
-    await expect(sub).toHaveAttribute('aria-expanded', 'true');
-    await expect(page.locator('[data-mobile-menu]').getByRole('link', { name: 'Logo design' })).toBeVisible();
-    await page.screenshot({ path: `${OUT}/shell-menu-services-${info.project.name}.png` });
-    await sub.click();
-    await expect(page.locator('[data-mobile-menu]').getByRole('link', { name: 'Logo design' })).toBeHidden();
-  });
-
   test('closes when resized to desktop', async ({ page }, info) => {
     test.skip(isDesktop(info.project.name));
     await page.goto(URL);
@@ -168,12 +170,15 @@ test.describe('mobile menu', () => {
 });
 
 test.describe('social rail', () => {
-  test('visible only at ≥ 992 px with 4 links', async ({ page }, info) => {
+  test('visible only at ≥ 992 px with the 2 official profiles', async ({ page }, info) => {
     await page.goto(URL);
     const rail = page.getByRole('complementary', { name: 'Social media' });
     if (isDesktop(info.project.name)) {
       await expect(rail).toBeVisible();
-      await expect(rail.getByRole('link')).toHaveCount(4);
+      await expect(rail.getByRole('link')).toHaveCount(2);
+      expect(await rail.getByRole('link').evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual([
+        'https://www.linkedin.com/company/growsparkconsulting', 'https://www.instagram.com/growsparkconsulting/',
+      ]);
     } else {
       await expect(rail).toBeHidden();
     }
@@ -184,11 +189,17 @@ test.describe('footer', () => {
   test('CTA, four columns and links', async ({ page }, info) => {
     await page.goto(URL);
     const footer = page.locator('footer#bottom');
-    for (const t of ['Navigation', 'Services', 'Offices', 'Follow us']) {
+    for (const t of ['Navigation', 'Services', 'Contact', 'Follow us']) {
       await expect(footer.getByRole('heading', { name: t, level: 3 })).toBeVisible();
     }
-    await expect(footer.getByRole('link', { name: /Ask for a quote/ })).toHaveAttribute('href', '/contactus');
-    await expect(footer.getByRole('link', { name: 'Photography' })).toHaveAttribute('href', '/services/web-design#photography');
+    await expect(footer.getByRole('heading', { name: 'Ready to Transform Your Business?' })).toBeVisible();
+    await expect(footer.getByRole('link', { name: /Request Business Assessment/ })).toHaveAttribute('href', '/contactus');
+    await expect(footer.getByRole('link', { name: 'Business Transformation Strategy' })).toHaveAttribute('href', '/services#business-transformation-strategy');
+    await expect(footer.getByRole('link', { name: 'info@growsparkconsulting.com' })).toHaveAttribute('href', 'mailto:info@growsparkconsulting.com');
+    await expect(footer.getByRole('link', { name: '+91 63814 61106' })).toHaveAttribute('href', 'tel:+916381461106');
+    await expect(footer).toContainText('Urapakkam, Chennai — 603211, India');
+    await expect(footer.getByRole('link', { name: /^LinkedIn/ })).toHaveAttribute('href', 'https://www.linkedin.com/company/growsparkconsulting');
+    await expect(footer.getByRole('navigation', { name: 'Footer Navigation' }).getByRole('link', { name: 'Services' })).toHaveAttribute('href', '/services');
 
     // 4 columns side by side at ≥ 992, stacked below
     const tops = await footer.locator('h3').evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().top)));
@@ -230,7 +241,7 @@ test.describe('cookie bar', () => {
   test('keyboard reachable', async ({ page }) => {
     await page.goto(URL);
     const btn = page.getByRole('button', { name: 'I agree' });
-    for (let i = 0; i < 40 && !(await btn.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
+    for (let i = 0; i < 150 && !(await btn.evaluate((el) => el === document.activeElement)); i++) await page.keyboard.press('Tab');
     await expect(btn).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(page.getByRole('region', { name: 'Cookie consent' })).toBeHidden();
@@ -263,6 +274,7 @@ test.describe('page-level checks', () => {
     page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
     await page.goto(URL);
     await page.waitForLoadState('networkidle');
+    await page.waitForTimeout(2500); // let the hero title's letter reveal finish before checking contrast
     expect(await noOverflow(page)).toBe(true);
     const axe = await new AxeBuilder({ page }).analyze();
     expect(axe.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.length}`)).toEqual([]);

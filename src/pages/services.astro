@@ -1,0 +1,34 @@
+---
+/**
+ * Services overview (/services). The reference has no such page (page-specifications.md covers
+ * only /services/web-design and /services/logo-design), so the layout is our proposal [D], built
+ * from verified reference parts: centred title hero, outline + solid headings, glass cards,
+ * pastel process cards. The footer's CTA is the page's conversion CTA. Content: src/data/services.ts
+ * (official offerings and the Grow Spark Business Transformation Framework™, sources noted there).
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from '../components/ui/Container.astro';
+import Highlight from '../components/ui/Highlight.astro';
+import GlowBlob from '../components/ui/GlowBlob.astro';
+import ServiceCards from '../components/sections/ServiceCards.astro';
+import ProcessSteps from '../components/sections/ProcessSteps.astro';
+import { process, services, servicesHero, servicesOverview } from '../data/services';
+---
+
+<BaseLayout title="Services" noindex>
+  <!-- 1. Centred title hero [R: services/about pages]: 256 px top, squiggle under the first word, subtle lime glow -->
+  <section class="relative pt-hero pb-16 lg:pb-20" data-section="services-hero" data-reveal-section>
+    <GlowBlob color="lime" size="14rem" class="top-[30%] left-[12%]" />
+    <Container class="text-center">
+      <h1 class="mx-auto max-w-[16ch]" data-reveal="title"><Highlight>{servicesHero.titleHighlight}</Highlight> {servicesHero.titleRest}</h1>
+      <p class="text-lead-muted mx-auto mt-10 max-w-[40rem]" data-reveal="content">{servicesHero.intro}</p>
+    </Container>
+  </section>
+
+  <!-- 2. Services overview: 10 cards, 2 columns from 768 px [D] -->
+  <ServiceCards {...servicesOverview} items={services} />
+
+  <!-- 3. How we work: the five-phase Grow Spark Business Transformation Framework™ (anchor #framework) -->
+  <ProcessSteps id={process.id} titleStart={process.titleStart} titleStroke={process.titleStroke} intro={process.intro} steps={process.steps} />
+  <!-- The site-wide footer CTA ("Ready to start your project?") closes the page; no second CTA here. -->
+</BaseLayout>

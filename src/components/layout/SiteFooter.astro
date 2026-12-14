@@ -1,22 +1,24 @@
 ---
 import Button from '../ui/Button.astro';
 import Wordmark from './Wordmark.astro';
+import BackgroundVideo from '../ui/BackgroundVideo.astro';
 import { site } from '../../config/site';
 import { footerNav } from '../../data/navigation';
 
 /**
  * Footer panel [R components §4.18]: glass panel with 5rem top radii, closing CTA, 1 px rule,
- * four columns, outline wordmark cropped at the bottom, optional footer video.
+ * four columns, outline wordmark cropped at the bottom. The footer video sits outside the panel,
+ * bottom-right of the whole footer and behind the panel, as in the original [R videos.scss].
  * The language bar is omitted until i18n exists (Phase 11).
  */
-const { footerCta, offices, socials, media } = site;
+const { footerCta, contact, socials, media } = site;
 const columns = [
   { title: 'Navigation', links: footerNav.navigation },
   { title: 'Services', links: footerNav.services },
 ];
 ---
 
-<footer id="bottom" class="mt-0">
+<footer id="bottom" class="relative mt-0 overflow-x-clip">
   <div class="footer-panel px-6 pt-20 sm:px-12 lg:px-24 lg:pt-24">
     <div class="flex flex-col items-center gap-12 text-center lg:flex-row lg:items-start lg:justify-between lg:text-left">
       <h2 class="text-h2 lg:max-w-[28rem]">{footerCta.title}</h2>
@@ -39,13 +41,13 @@ const columns = [
         ))
       }
       <div>
-        <h3 class="mb-8">Offices</h3>
+        <h3 class="mb-8">{contact.title}</h3>
         <ul class="space-y-4">
           {
-            offices.items.map((o) => (
+            contact.items.map((o) => (
               <li>
                 {o.href ? (
-                  <a class="footer-link" href={o.href} target="_blank" rel="noopener noreferrer">{o.name}</a>
+                  <a class="footer-link break-words" href={o.href}>{o.name}</a>
                 ) : (
                   <span class="font-normal">{o.name}</span>
                 )}
@@ -73,14 +75,7 @@ const columns = [
     <div class="footer-wordmark mt-28" aria-hidden="true">
       <Wordmark orientation="horizontal" />
     </div>
-
-    {
-      media.footer && (
-        <video class="footer-video" muted loop playsinline preload="none" poster={media.footer.poster} data-bg-video data-lazy-video aria-hidden="true">
-          {media.footer.webm && <source data-src={media.footer.webm} type="video/webm" />}
-          {media.footer.mp4 && <source data-src={media.footer.mp4} type="video/mp4" />}
-        </video>
-      )
-    }
   </div>
+
+  {media.footer && <BackgroundVideo source={media.footer} variant="footer" />}
 </footer>

@@ -29,3 +29,9 @@ Thumbs.db
 .vscode/
 .idea/
 *.log
+
+# Locally supplied background video loops and their derived posters. They stay out of Git until
+# their licensing and repository-inclusion policy is confirmed (see docs/video-integration.md).
+/*.mp4
+/*.webm
+/public/media/video/

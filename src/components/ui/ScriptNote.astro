@@ -1,11 +1,11 @@
 ---
 /**
- * Handwritten note [R]: Caveat 400, rotated 15° or 20°, with a hand-drawn arrow.
+ * Handwritten note [R]: Caveat 400, rotated 15°, 20° or −10° (about: `x_wd_rotate_350`), with a hand-drawn arrow.
  * Arrow drawings are our own [D]. Position it with `class` (usually absolute).
  */
 interface Props {
   text: string;
-  rotate?: 15 | 20;
+  rotate?: 15 | 20 | -10;
   arrow?: 'twirl' | 'curved' | 'none';
   /** Which side of the text the arrow sits on. */
   arrowSide?: 'start' | 'end';
@@ -17,7 +17,7 @@ const { text, rotate = 15, arrow = 'twirl', arrowSide = 'end', class: className 
 <span
   class:list={[
     'script-note',
-    `script-note--rotate-${rotate}`,
+    `script-note--rotate-${rotate < 0 ? `n${-rotate}` : rotate}`,
     arrowSide === 'start' && 'flex-row-reverse',
     className,
   ]}

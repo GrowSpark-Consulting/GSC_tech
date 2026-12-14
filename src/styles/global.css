@@ -8,6 +8,10 @@
 @import './effects.css';
 @import './components.css';
 @import './layout.css';
+@import './sections.css';
+@import './services.css';
+@import './contact.css';
+@import './reviews.css';
 
 @theme {
   /* ---------- Colours [R design-system §2] ---------- */

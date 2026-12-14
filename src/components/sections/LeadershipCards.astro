@@ -1,0 +1,36 @@
+---
+import Badge from '../ui/Badge.astro';
+import type { Leader } from '../../data/company';
+/**
+ * Leadership cards [D, from the site's glass-card vocabulary]: square portrait with the 20 px card
+ * radius, name, role, a one-line focus and the "Leads" tags from the official leadership page.
+ * 1 column, 3 from 992 px (2 + 1 between 768 and 991 px would leave a hole, so tablet stays 1 column
+ * with the portrait beside the text).
+ */
+interface Props {
+  leaders: Leader[];
+  intro?: string;
+}
+const { leaders, intro } = Astro.props;
+---
+
+<section class="pt-12 pb-20 lg:pb-28" data-section="leadership" aria-labelledby="team-title" data-reveal-section>
+  <div class="container-site">
+    {intro && <p class="text-lead-muted mx-auto max-w-[46rem] text-center" data-reveal="content">{intro}</p>}
+    <ul class="leaders mt-16">
+      {leaders.map((l) => (
+        <li class="leader glass" data-reveal="content" data-leader>
+          <img class="leader__photo" src={l.photo.src} alt={l.photo.alt} width="720" height="720" loading="lazy" decoding="async" />
+          <div class="leader__body">
+            <h3 class="leader__name">{l.name}</h3>
+            <p class="leader__role">{l.role}</p>
+            <p class="leader__summary">{l.summary}</p>
+            <ul class="leader__tags" aria-label={`${l.name} leads`}>
+              {l.leads.map((t) => <li><Badge variant="app" label={t} /></li>)}
+            </ul>
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

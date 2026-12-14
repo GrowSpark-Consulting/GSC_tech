@@ -1,0 +1,41 @@
+---
+import NumberBadge from '../ui/NumberBadge.astro';
+import StrokeText from '../ui/StrokeText.astro';
+/**
+ * Process steps [R composition: the services pages' "Our process" block, title and intro on the
+ * left, pastel lavender / lime / mint step cards with a number badge on the right]. Static grid
+ * instead of the reference slider [D]: four steps fit without a carousel.
+ * ≥ 992 px: 4/12 + 8/12 with a 2-column grid; 576–991 px: title above a 2-column grid; below: 1 column.
+ * With an odd number of steps (the five framework phases), the last card spans both columns.
+ * `id` sets the section anchor (e.g. "framework"); `ariaId` the heading id (default "process-title").
+ */
+interface Props {
+  id?: string;
+  ariaId?: string;
+  section?: string;
+  titleStart: string;
+  titleStroke: string;
+  intro: string;
+  steps: { n: number; title: string; text: string }[];
+}
+const { id, ariaId = 'process-title', section = 'process', titleStart, titleStroke, intro, steps } = Astro.props;
+const fills = ['bg-lavender', 'bg-lime', 'bg-mint'];
+---
+
+<section id={id} class="process-section pb-20 lg:pb-30" data-section={section} aria-labelledby={ariaId} data-reveal-section>
+  <div class="container-site grid gap-10 lg:grid-cols-12 lg:gap-6">
+    <div class="lg:col-span-4 lg:pr-6">
+      <h2 id={ariaId} data-reveal="title">{titleStart} <StrokeText>{titleStroke}</StrokeText></h2>
+      <p class="text-lead-muted mt-6 max-w-[28rem]" data-reveal="content">{intro}</p>
+    </div>
+    <ol class="process-steps grid gap-6 sm:grid-cols-2 lg:col-span-8">
+      {steps.map((s, i) => (
+        <li class={`process-step ${fills[i % 3]} rounded-card text-black`} data-reveal="content" data-process-step>
+          <NumberBadge n={s.n} />
+          <h3 class="mt-6">{s.title}</h3>
+          <p class="mt-3 font-normal">{s.text}</p>
+        </li>
+      ))}
+    </ol>
+  </div>
+</section>

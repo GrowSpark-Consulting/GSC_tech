@@ -1,0 +1,174 @@
+/*
+ * Reviews page (/reviews) [D: built from the Home testimonial card: flat glass, light quote, round avatar].
+ * Grid: CSS multi-column masonry, 1 / 2 (≥ 768) / 3 (≥ 992) columns, so quotes of different
+ * lengths pack without ragged gaps. Cards contain only a related-work link, so the column
+ * reading order does not create a confusing tab order.
+ */
+@layer components {
+  .review-card {
+    padding: 2rem;
+    break-inside: avoid;
+  }
+  @media (min-width: 1200px) {
+    .review-card { padding: 2.25rem; }
+  }
+  .review-card__figure {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    height: 100%;
+  }
+
+  .review-card__sample {
+    align-self: flex-start;
+    padding: 0.25rem 0.75rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-subtle);
+    font-family: var(--font-heading);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.85);
+  }
+  .review-card__logo {
+    max-width: 8rem;
+    max-height: 2.5rem;
+    object-fit: contain;
+    object-position: left center;
+  }
+
+  .review-card__mark {
+    display: block;
+    height: 2rem;
+    font-family: var(--font-heading);
+    font-size: 4rem;
+    font-weight: 700;
+    line-height: 1;
+    color: var(--color-lime);
+  }
+  .review-card__quote {
+    font-size: var(--text-base);
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  .review-card__by {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: auto;
+    padding-top: 0.5rem;
+  }
+  .review-card__avatar {
+    flex: none;
+    width: 3.5rem;
+    height: 3.5rem;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+  .review-card__name {
+    display: block;
+    font-family: var(--font-heading);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+  .review-card__role {
+    display: block;
+    font-size: var(--text-sm);
+    font-weight: 300;
+    color: rgb(255 255 255 / 0.75);
+  }
+
+  .review-card__related {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.75rem;
+    font-size: var(--text-sm);
+  }
+  .review-card__related-kind {
+    font-family: var(--font-heading);
+    font-size: var(--text-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.7);
+  }
+  .review-card__related-link {
+    font-weight: 400;
+    text-decoration: underline;
+    text-decoration-color: var(--color-lime);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.25em;
+    transition: color 0.15s;
+  }
+  .review-card__related-link:hover { color: var(--color-lime); }
+
+  /* ---------- Featured: full width, larger quote, two columns from 992 px ---------- */
+  .review-card--featured {
+    margin-bottom: 1.5rem;
+    padding: clamp(2rem, 1rem + 4vw, 4rem);
+  }
+  .review-card--featured .review-card__quote {
+    font-family: var(--font-heading);
+    font-size: clamp(1.375rem, 1rem + 1.2vw, 2rem);
+    font-weight: 400;
+    line-height: 1.4;
+  }
+  .review-card--featured .review-card__mark { height: 3rem; font-size: 6rem; }
+  @media (min-width: 992px) {
+    .review-card--featured .review-card__figure {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 17rem);
+      grid-template-areas:
+        'sample  sample'
+        'mark    mark'
+        'quote   by'
+        'quote   related';
+      column-gap: 4rem;
+      align-items: end;
+    }
+    .review-card--featured .review-card__sample { grid-area: sample; justify-self: start; }
+    .review-card--featured .review-card__logo { grid-area: sample; justify-self: end; }
+    .review-card--featured .review-card__mark { grid-area: mark; }
+    .review-card--featured .review-card__quote { grid-area: quote; align-self: start; }
+    .review-card--featured .review-card__by { grid-area: by; margin-top: 0; }
+    .review-card--featured .review-card__related { grid-area: related; align-self: start; }
+  }
+
+  /* ---------- Grid ---------- */
+  .review-grid {
+    columns: 1;
+    column-gap: 1.5rem;
+  }
+  .review-grid > .review-card { margin-bottom: 1.5rem; }
+  @media (min-width: 768px) {
+    .review-grid { columns: 2; }
+  }
+  @media (min-width: 992px) {
+    .review-grid { columns: 3; }
+  }
+
+  /* ---------- Closing prompt ---------- */
+  .reviews-closing {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    text-align: center;
+  }
+  @media (min-width: 992px) {
+    .reviews-closing {
+      flex-direction: row;
+      justify-content: space-between;
+      text-align: left;
+    }
+  }
+  .reviews-closing__text {
+    margin-top: 0.75rem;
+    font-size: 1rem;
+    font-weight: 300;
+    color: rgb(255 255 255 / 0.75);
+  }
+}

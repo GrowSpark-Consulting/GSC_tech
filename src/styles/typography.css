@@ -29,6 +29,8 @@
   color: rgb(255 255 255 / 0.75);
 }
 
+/* Layered so Tailwind utilities (e.g. `hidden`) can override these display rules. */
+@layer components {
 /* Highlight: a hand-drawn lime stroke under a word. The SVG path is our own drawing [D]. */
 .highlight {
   position: relative;
@@ -60,6 +62,7 @@
 }
 .script-note--rotate-15 { transform: rotate(15deg); }
 .script-note--rotate-20 { transform: rotate(20deg); }
+.script-note--rotate-n10 { transform: rotate(-10deg); }
 .script-note__arrow { flex: none; color: var(--color-white); }
 
 /* Prose inline link [R interactions §4] */
@@ -69,3 +72,4 @@
   transition: color 0.25s, border-color 0.25s;
 }
 .inline-link:hover { color: var(--color-mint); border-color: var(--color-mint); }
+}

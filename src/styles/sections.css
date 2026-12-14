@@ -1,0 +1,373 @@
+/* Home sections [R components §4.2–§4.10, interactions §3–§5.1]. */
+@layer components {
+  /* ---------- Project card ---------- */
+  .project-card { display: flex; flex-direction: column; overflow: hidden; }
+  .project-card__media {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+  }
+  /* Neutral generated placeholder cover (no image asset) */
+  .project-card__media span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-size: var(--text-sm);
+    color: rgb(255 255 255 / 0.5);
+    background: radial-gradient(70% 90% at 30% 20%, #2a2a2a, #161616);
+    opacity: 0.8;
+    transition: transform 0.25s, opacity 0.25s;
+  }
+  .project-card:hover .project-card__media span { transform: scale(1.1); opacity: 1; }
+  .project-card__excerpt { color: rgb(255 255 255 / 0.75); transition: color 0.25s; }
+  .project-card:hover .project-card__excerpt { color: var(--color-white); }
+  /* Stretched link: the whole card is clickable [R] */
+  .project-card__link::after { content: ''; position: absolute; inset: 0; border-radius: var(--radius-card); }
+  .project-card:hover .project-card__link { color: var(--color-mint); }
+  .project-card:hover .project-card__link .btn__circle { background: var(--color-mint); }
+  .project-card:hover .project-card__link .btn__arrow { transform: rotate(0deg); }
+
+  /* ---------- Services rows ---------- */
+  .services-row { display: block; padding-block: 3rem; transition: background-color 0.25s; }
+  .services-row:hover, .services-row:focus-visible { background: var(--color-hover-row); }
+
+  /* ---------- Outcomes (Home) ---------- */
+  .outcomes__item { display: flex; align-items: baseline; gap: 1.25rem; padding-block: 1.75rem; }
+  .outcomes__title { font-family: var(--font-heading); font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.625rem); line-height: 1.25; }
+
+  /* ---------- Testimonials ---------- */
+  .testimonials__row {
+    display: grid;
+    gap: 1.5rem;
+    padding-inline: var(--container-gutter);
+    max-width: var(--container-max);
+    margin-inline: auto;
+  }
+  .testimonials__row + .testimonials__row { margin-top: 1.5rem; }
+  .testimonial { display: flex; flex-direction: column; justify-content: space-between; gap: 2rem; padding: 2rem; }
+  .testimonial__quote { min-height: 150px; font-weight: 300; }
+  .testimonial__footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; filter: grayscale(1); }
+  .testimonial__avatar {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 60px;
+    height: 60px;
+    border-radius: 50%;
+    border: 2px solid var(--color-glass-border);
+    background: var(--color-surface);
+    font-family: var(--font-heading);
+    font-weight: 600;
+  }
+  /* ≥ 992: two opposing 60 s tracks; each card animates [R interactions §3] */
+  @media (min-width: 992px) {
+    .testimonials__row { display: flex; width: max-content; max-width: none; padding: 0; }
+    .testimonial { width: 26rem; flex: none; }
+    .testimonial--left { animation: var(--animate-testimonial-left); }
+    .testimonial--right { animation: var(--animate-testimonial-right); }
+  }
+
+  /* ---------- Logo placeholders ---------- */
+  .logo-placeholder {
+    font-family: var(--font-heading);
+    font-weight: 600;
+    font-size: 1.25rem;
+    /* Text colour, not opacity: same look, and the reveal (which animates opacity to 1) can't change it */
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  /* ---------- FAQ ---------- */
+  .faq-item__btn {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.5rem;
+    padding-block: 1.25rem;
+    text-align: left;
+    background: none;
+    border: 0;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+    transition: color 0.35s;
+  }
+  .faq-item__btn:hover, .faq-item__btn[aria-expanded='true'] { color: var(--color-lime); }
+  .faq-item__icon {
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--color-lavender);
+    color: var(--color-surface);
+  }
+  .faq-item__btn .faq-minus, .faq-item__btn[aria-expanded='true'] .faq-plus { display: none; }
+  .faq-item__btn[aria-expanded='true'] .faq-minus { display: block; }
+  .faq-item__answer { padding-bottom: 1.5rem; color: rgb(255 255 255 / 0.75); }
+}
+
+/* ================= About [R page-specifications §2] ================= */
+@layer components {
+  /* Intro paragraph in two columns from 768 px [R: .x_wd_two_col { column-count: 2 }] */
+  @media (min-width: 768px) {
+    .text-two-col { column-count: 2; column-gap: 1.5rem; }
+  }
+  /* Team photo: full container width, 3:2, 20 px radius [R] */
+  /* ---------- Leadership cards (About) ---------- */
+  .leaders { display: grid; gap: 1.5rem; }
+  /* Photo row sized by the image; the body takes the rest, so names align and tags sit at the bottom */
+  .leader { display: grid; grid-template-rows: auto 1fr; gap: 1.5rem; padding: 1.25rem; border-radius: var(--radius-card); }
+  .leader__photo { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: calc(var(--radius-card) - 0.5rem); background: #eeede9; }
+  .leader__body { display: flex; flex-direction: column; padding: 0 0.5rem 0.75rem; }
+  .leader__name { font-size: var(--text-h3); }
+  .leader__role { margin-top: 0.35rem; color: var(--color-lime); font-weight: 500; }
+  .leader__summary { margin-top: 1rem; color: rgb(255 255 255 / 0.8); font-weight: 300; }
+  .leader__tags { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: auto; padding-top: 1.5rem; }
+  @media (min-width: 768px) and (max-width: 991.98px) {
+    .leader { grid-template-columns: 15rem 1fr; grid-template-rows: auto; align-items: stretch; }
+    .leader__body { padding: 0.5rem 0.5rem 0.5rem 0; }
+  }
+  @media (min-width: 992px) {
+    .leaders { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .team-photo { margin: 0; overflow: hidden; border-radius: var(--radius-card); aspect-ratio: 3 / 2; }
+  .team-photo img { width: 100%; height: 100%; object-fit: cover; }
+  .team-photo__placeholder {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    font-size: var(--text-sm);
+    color: rgb(255 255 255 / 0.5);
+    background: radial-gradient(70% 90% at 30% 20%, #2a2a2a, #161616); /* same neutral fill as project covers */
+  }
+  /* Handwritten note at the photo's top-left, above its edge; hidden below 768 px [R: d-none d-md-flex] */
+  .team-photo__note {
+    position: absolute;
+    bottom: 100%;
+    left: 4.5rem;
+    z-index: 1;
+    display: none;
+    margin-bottom: -1.75rem;
+    color: var(--color-white);
+    font-size: clamp(1.75rem, 1.2rem + 1vw, 2.25rem);
+  }
+  @media (min-width: 768px) {
+    .team-photo__note { display: block; }
+  }
+  .team-photo__note .script-note { font-size: inherit; align-items: center; }
+  .team-photo__note .script-note__arrow { color: var(--color-lavender); }
+}
+
+/* ================= Projects listing (/projects) [R components §4.3] ================= */
+@layer components {
+  /* Card states used by the filter: hidden cards, focus target after "Load more", text-only CTA */
+  [data-project-card][hidden],
+  [data-project-grid][hidden] { display: none; }
+  .js [data-project-card][data-overflow] { display: none; } /* past page 1, only once JS can page */
+  .project-card:focus-visible { outline: 2px solid var(--color-lime); outline-offset: 4px; }
+
+  /* Bar: stacked full width below 992 px [R: tablet/mobile shots]; one centred row from 992 px */
+  .projects-filter__bar {
+    /* Own layer above the cards: the reveal transform makes the bar a stacking context, and
+       later (also transformed) cards would otherwise paint over the suggestion list. */
+    position: relative;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin: 0 auto 2rem;
+    padding: 0;
+    list-style: none;
+  }
+  .projects-filter__item { position: relative; display: flex; flex-direction: column; gap: 0.5rem; }
+  .projects-filter__item--all { align-items: center; }
+  .projects-filter__item--search { z-index: 20; } /* keeps the suggestion list above the cards */
+  @media (min-width: 992px) {
+    .projects-filter__bar {
+      flex-direction: row;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 0.75rem;
+      max-width: 83.333%; /* col-lg-10 [R] */
+    }
+    .projects-filter__item { flex: 0 1 13.5rem; min-width: 0; }
+    .projects-filter__item--all { flex: none; }
+  }
+
+  .projects-filter__label { font-size: 1rem; color: rgb(255 255 255 / 0.7); } /* .5 in the reference fails contrast over the glow [D] */
+
+  .projects-filter__all {
+    height: 3.5rem;
+    padding: 0 1.5rem;
+    border-radius: var(--radius-pill);
+    background: var(--color-white);
+    color: var(--color-surface);
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+  }
+  .projects-filter__all:hover { background: var(--color-lime); }
+
+  /* Pill controls: transparent, 2 px border coloured by taxonomy [R design-system §6] */
+  .projects-field { position: relative; }
+  .projects-field__control {
+    width: 100%;
+    height: 3.5rem;
+    padding: 0 3rem 0 1.25rem;
+    border: var(--border-width) solid var(--field-color, var(--color-white));
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: var(--color-white);
+    font-family: var(--font-heading);
+    font-size: 1.125rem;
+    font-weight: 600;
+    appearance: none;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out;
+  }
+  .projects-field__control:hover { background-color: var(--color-glass); }
+  .projects-field__control--lavender { --field-color: var(--color-lavender); }
+  .projects-field__control--mint { --field-color: var(--color-mint); }
+  .projects-field__control--lime { --field-color: var(--color-lime); }
+  .projects-field__control option { background: var(--color-surface); color: var(--color-white); }
+  .projects-field__control--search {
+    --field-color: rgb(255 255 255 / 0.75);
+    padding-right: 1.25rem;
+    font-family: var(--font-body);
+    font-size: 1.25rem;
+    font-weight: 300;
+    cursor: text;
+  }
+  .projects-field__control--search::placeholder { color: rgb(255 255 255 / 0.5); }
+  .projects-field__chevron {
+    position: absolute;
+    top: 50%;
+    right: 1.25rem;
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+
+  /* Autocomplete [R: dropdown, thumbnail + name, about 5 results] */
+  .projects-suggestions {
+    position: absolute;
+    top: calc(100% + 0.25rem);
+    left: 0;
+    z-index: 30;
+    width: max(100%, 22rem);
+    max-width: calc(100vw - 1rem);
+    margin: 0;
+    padding: 0.5rem;
+    list-style: none;
+    border-radius: var(--radius-input);
+    background: var(--color-surface);
+    box-shadow: 0 1rem 2.5rem rgb(0 0 0 / 0.5);
+  }
+  .projects-suggestions[hidden] { display: none; }
+  .projects-suggestion {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    cursor: pointer;
+  }
+  .projects-suggestion:hover,
+  .projects-suggestion[aria-selected='true'] { background: var(--color-hover-row); }
+  .projects-suggestion[aria-selected='true'] .projects-suggestion__name { color: var(--color-lime); }
+  /* Neutral placeholder thumbnail (no image assets yet) */
+  .projects-suggestion__thumb {
+    flex: none;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 0.25rem;
+    background: radial-gradient(70% 90% at 30% 20%, #3a3a3a, #1f1f1f);
+  }
+  .projects-suggestion__name {
+    overflow: hidden;
+    font-size: 1.125rem;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+
+  .projects-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+    padding-block: 4rem;
+    text-align: center;
+  }
+  .projects-empty[hidden] { display: none; }
+
+  /* Load more [R: small outline pill, py-1 px-3, no arrow circle] */
+  .projects-load-more { padding: 0.25rem 1rem; }
+  .projects-load-more[hidden] { display: none; }
+}
+
+/* Unlayered so it beats utilities such as `flex`: controls that need JS are hidden without it. */
+html:not(.js) [data-requires-js] { display: none; }
+
+/* ================= Project detail (/projects/<slug>) [R reference markup] ================= */
+@layer components {
+  /* Summary under the H1: fs-4 (24 px, RFS-scaled) at 75 % */
+  .project-lead { font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem); font-weight: 300; color: rgb(255 255 255 / 0.75); }
+
+  /* Tag strip: col-6 below 992 px, col-lg-2 ×4 then offset-1 col-3 for the button */
+  .tag-strip { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.5rem 1.5rem; margin: 0; }
+  .tag-strip__group { min-width: 0; }
+  .tag-strip__label {
+    font-family: var(--font-heading);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .tag-strip__values { margin: 0; padding-top: 0.5rem; }
+  .tag-strip__visit { margin-top: 2rem; }
+  /* ≥ 992 px: the four groups always take 8 of 12 columns (col-lg-2 each), with or without the button */
+  @media (min-width: 992px) {
+    .tag-strip-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 1.5rem; }
+    .tag-strip { flex: 0 0 66.667%; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .tag-strip__visit { margin-top: 0; }
+  }
+
+  /* Case-study images: fluid container, small radius [R: Bootstrap `rounded`], neutral placeholder fill */
+  .case-media { padding-block: 3rem; }
+  .case-media--first { padding-top: 0; }
+  .case-media--triple { padding-top: 1.5rem; padding-bottom: 0; }
+  .case-media__image {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 11 / 6;
+    border-radius: var(--radius-input);
+    font-size: var(--text-sm);
+    color: rgb(255 255 255 / 0.5);
+    background: radial-gradient(70% 90% at 30% 20%, #2a2a2a, #161616); /* same neutral fill as project covers */
+  }
+  .case-media__image--portrait { aspect-ratio: 4 / 5; }
+
+  .case-mission { padding-block: 2.5rem; }
+  .case-mission__text { display: grid; gap: 1.8em; font-size: clamp(1.2rem, 1.05rem + 0.6vw, 1.5rem); color: rgb(255 255 255 / 0.8); }
+
+  .case-text { padding-block: 2.5rem 3rem; }
+  .case-text__number { font-size: 1.25rem; color: var(--color-lime); }
+  .case-text__title { font-size: var(--text-h3); }
+  .case-text__body { margin-top: 1.5rem; color: rgb(255 255 255 / 0.8); }
+  /* Verified case studies have no imagery: sections are separated by space, not images. */
+  .case-source { padding-block: 1rem 2.5rem; }
+  .case-source__text { font-size: 0.95rem; color: rgb(255 255 255 / 0.7); }
+  .case-source__link { color: var(--color-white); text-decoration: underline; text-underline-offset: 0.2em; }
+  .case-source__link:hover, .case-source__link:focus-visible { color: var(--color-lime); }
+  @media (min-width: 992px) {
+    .case-text__body { margin-top: 0; padding-top: 3.5rem; }
+  }
+}

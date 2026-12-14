@@ -1,0 +1,45 @@
+---
+import type { VideoSource } from '../../config/site';
+
+/**
+ * Decorative looping background video [R videos.scss]. Rendered without `src`, `poster` or
+ * `autoplay`: src/scripts/backgroundVideo.ts attaches the video only at ≥ 768 px (the original's
+ * `<source media="(min-width: 768px)">`; below that only `smallPoster` videos show, as a poster),
+ * plays it only while it is on screen, and shows the poster alone under reduced motion. Without JS
+ * nothing is downloaded and nothing shows.
+ *
+ * - `variant`: position preset in layout.css (`waves` | `section` | `footer`).
+ * - `eager`: start fetching on load (above-the-fold layer). Otherwise it loads near the viewport.
+ * - `fallback`: selector of an element this video covers once its poster has loaded.
+ * - `smallPoster`: below 768 px show the poster still (no video download) instead of nothing.
+ */
+interface Props {
+  source: VideoSource;
+  variant: 'waves' | 'section' | 'footer';
+  eager?: boolean;
+  fallback?: string;
+  smallPoster?: boolean;
+  class?: string;
+}
+const { source, variant, eager = false, fallback, smallPoster = false, class: className } = Astro.props;
+---
+
+<video
+  class:list={['bg-video', `bg-video--${variant}`, smallPoster && 'bg-video--small-poster', className]}
+  muted
+  loop
+  playsinline
+  disablepictureinpicture
+  preload="none"
+  tabindex="-1"
+  aria-hidden="true"
+  data-bg-video
+  data-poster={source.poster}
+  data-start={source.startAt}
+  data-eager={eager ? '' : undefined}
+  data-fallback={fallback}
+  data-small-poster={smallPoster ? '' : undefined}
+>
+  {source.webm && <source data-src={source.webm} type="video/webm" />}
+  {source.mp4 && <source data-src={source.mp4} type="video/mp4" />}
+</video>
