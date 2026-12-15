@@ -128,6 +128,19 @@
   background-position: 0 center;
 }
 
+/* ---------- Section marquees (Home "Our services / What we do", About "What we believe") ----------
+ * Calmer than the shared loop speed [D 2026-12-15]: 1.75 × longer (20 s → 35 s below 992 px,
+ * 60 s → 105 s at ≥ 992 px). Linear, so there is no acceleration or stop, and the keyframes are
+ * unchanged, so the loop stays seamless. Scoped to [data-marquee-row]: the style guide's marquee
+ * demo and every other animation keep their timing. Reduced motion still pauses it (below). */
+[data-marquee-row] {
+  animation-duration: 35s;
+  will-change: transform;
+}
+@media (min-width: 992px) {
+  [data-marquee-row] { animation-duration: 105s; }
+}
+
 /* Track wrappers: clip, not hidden, so focus/scrollIntoView can't shift the page sideways
  * (fixes technical-analysis §8 #2) */
 .track-clip { overflow-x: clip; }

@@ -20,7 +20,7 @@ test.beforeEach(async ({ page, javaScriptEnabled }) => {
 
 test('hero, sections and navigation', async ({ page }) => {
   expect(await page.$$eval('main [data-section]', (els) => els.map((e) => e.getAttribute('data-section')))).toEqual([
-    'projects-hero', 'projects-list',
+    'projects-hero', 'projects-list', 'reviews',
   ]);
   await expect(page.locator('h1')).toHaveText('Dive into our projects');
   await expect(page.locator('h1 .highlight')).toHaveText('projects');

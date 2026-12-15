@@ -18,13 +18,16 @@ export type NavItem = NavLink | NavGroup;
 
 export const isGroup = (item: NavItem): item is NavGroup => 'children' in item;
 
-/** Header + mobile menu: lowercase labels as on the original [R]. Every item is a direct link [D 2026-12-14]. */
+/**
+ * Header + mobile menu: lowercase labels as on the original [R]. Every item is a direct link [D 2026-12-14].
+ * Order [D 2026-12-15]: home → services → projects → about → contact. The standalone /reviews page was
+ * removed; reviews now appear as a carousel on Home, Services, Projects and About.
+ */
 export const mainNav: NavItem[] = [
   { label: 'home', href: '/' },
-  { label: 'about us', href: '/about-us' },
-  { label: 'projects', href: '/projects' },
   { label: 'services', href: '/services' },
-  { label: 'reviews', href: '/reviews' },
+  { label: 'projects', href: '/projects' },
+  { label: 'about us', href: '/about-us' },
   { label: 'contact', href: '/contactus' },
 ];
 
@@ -39,13 +42,14 @@ const footerServiceIds = [
 
 /** Footer columns [R structure]. */
 export const footerNav = {
+  /** Header order plus Blog, which is footer-only [D 2026-12-15]. */
   navigation: [
     { label: 'Home', href: '/' },
-    { label: 'About us', href: '/about-us' },
-    { label: 'Projects', href: '/projects' },
     { label: 'Services', href: '/services' },
-    { label: 'Reviews', href: '/reviews' },
+    { label: 'Projects', href: '/projects' },
+    { label: 'About us', href: '/about-us' },
     { label: 'Contact us', href: '/contactus' },
+    { label: 'Blog', href: '/blog' },
   ] satisfies NavLink[],
   services: footerServiceIds.map((id) => {
     const s = services.find((x) => x.id === id);

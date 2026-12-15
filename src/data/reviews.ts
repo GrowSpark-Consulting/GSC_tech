@@ -1,116 +1,96 @@
 /**
- * Reviews page content (/reviews).
+ * Reviews carousel content: the single source for <ReviewsCarousel /> (Home, Services, Projects,
+ * About; not Contact). The standalone /reviews page was removed on 2026-12-15 and now redirects to /.
  *
- * NO GENUINE TESTIMONIALS HAVE BEEN SUPPLIED, and the official website publishes none (it publishes
- * case studies, which are not testimonials). So `testimonials` is EMPTY and the page instead
- * explains how Grow Spark documents its work, using the official case-study format
- * (https://www.growsparkconsulting.com/case-studies/): Problem → Assessment → Strategy →
- * Implementation → Outcome, "The Standard" for publishing, and the two verified engagements.
+ * ALL RECORDS BELOW ARE SAMPLE PLACEHOLDERS for layout only. No genuine reviews have been supplied.
+ * - Names are visibly generic ("Reviewer name 1"), avatars are initials, not photographs.
+ * - Each card shows a "Sample" label, and the section states that the reviews are placeholders.
+ * - The source line reads "Google review (sample)": nothing claims a verified Google review.
+ * - Ratings are placeholder values, rendered as stars plus "Sample rating" text for screen readers.
  *
- * There are no ratings, star scores, review counts, review-platform badges, "verified" claims,
- * customer names or quotations anywhere on the page, and the data model has no field for ratings.
- *
- * To publish a real testimonial, add a record with the customer's approved wording and set
- * `placeholder: false` and `publicationApproved: true` (written consent to publish their name,
- * role, company, quote and any avatar or logo). A unit test refuses non-placeholder records
- * without that approval. The grid renders only when at least one record exists.
+ * To publish real reviews: replace the records with the reviewer's own wording, set
+ * `placeholder: false` and `publicationApproved: true` (written consent to publish name, date,
+ * rating and text), and set `source.url` to the public review. A unit test refuses
+ * non-placeholder records without that approval. Once every record is real, the section's sample
+ * notice disappears on its own (`hasSampleReviews`).
  */
-import { documentation } from './company';
-import { services } from './services';
-import { projects } from './projects';
 
-export interface TestimonialImage {
-  /** Path under /public, e.g. "/media/reviews/jane.jpg". Use only images the customer supplied or approved. */
+export interface ReviewImage {
+  /** Path under /public. Use only images the reviewer supplied or approved. */
   src: string;
-  /** Avatar: usually "" (decorative, the name is next to it). Logo: the company name. */
   alt: string;
 }
 
-export type TestimonialRelated =
-  | { kind: 'service'; id: string } // id from src/data/services.ts, e.g. "web-development"
-  | { kind: 'project'; slug: string }; // slug from src/data/projects.ts
-
-export interface Testimonial {
+export interface Review {
   id: string;
   name: string;
-  role: string;
-  company: string;
-  /** The customer's own words, as approved. No quotation marks: the card adds them. */
-  quote: string;
-  avatar?: TestimonialImage;
-  logo?: TestimonialImage;
-  related?: TestimonialRelated;
-  /** Shown large above the grid. At most one record should be featured. */
-  featured?: boolean;
-  /** true for layout-testing records; renders a visible "Sample" label and data-placeholder. */
+  /** Display date, e.g. "March 2026". Placeholders use a visible "Date" label. */
+  date: string;
+  /** Machine-readable date for <time datetime>, ISO 8601. Omit for placeholders. */
+  datetime?: string;
+  /** 1–5, whole stars. */
+  rating: 1 | 2 | 3 | 4 | 5;
+  /** The reviewer's own words. No quotation marks: the card is the quote. */
+  text: string;
+  avatar?: ReviewImage;
+  source: {
+    platform: 'google';
+    /** Link to the public review. Only set for genuine, approved reviews. */
+    url?: string;
+  };
+  /** true for layout-testing records: renders a visible "Sample" label and data-placeholder. */
   placeholder: boolean;
-  /** The customer gave written consent to publish this testimonial. Required when placeholder is false. */
+  /** The reviewer gave written consent to publish. Required when placeholder is false. */
   publicationApproved?: boolean;
 }
 
-export const reviewsHero = {
-  titleStart: 'How we',
-  titleHighlight: 'document',
-  titleRest: 'our work',
-  /** First sentence: official /case-studies/ hero. */
-  intro:
-    `${documentation.tagline} ` +
-    "Client testimonials will appear here only with each client's written approval. Until then, this is how every engagement we publish is documented.",
-};
-
-/** The official documentation structure, in the pastel step-card layout. */
-export const reviewsMethod = {
-  section: 'reviews-method',
-  ariaId: 'reviews-method-title',
-  titleStart: 'From problem',
-  titleStroke: 'to outcome',
-  intro: 'Every published engagement follows the same structure: Problem → Assessment → Strategy → Implementation → Outcome.',
-  steps: documentation.structure.map((s, i) => ({ n: i + 1, title: s.title, text: s.text })),
-};
-
-/** "The Standard": what a case study needs before it is published. */
-export const reviewsStandard = {
-  section: 'reviews-standard',
-  label: 'The standard',
-  title: 'Nothing is published without',
-  items: documentation.standard,
-};
-
-/** The verified engagements (src/data/projects.ts) and the official case-study page. */
-export const reviewsCases = {
-  title: 'Documented engagements',
-  official: { label: 'Official case studies', href: documentation.source },
-};
-
-export const reviewsGrid = {
-  title: 'Client testimonials',
+export const reviewsCarousel = {
+  eyebrow: 'Client reviews',
+  title: 'What clients',
+  titleStroke: 'say',
+  /** Shown while any placeholder record remains. */
+  sampleNotice: 'Sample reviews for layout preview only. These are placeholders, not real or verified client reviews.',
   sampleLabel: 'Sample',
-  /** Read by screen readers instead of the visual label, so the status is never only visual. */
-  sampleDescription: 'Sample testimonial for layout testing, not real client feedback.',
+  sampleDescription: 'Sample review for layout preview, not real client feedback.',
+  sourceLabel: (platform: Review['source']['platform'], placeholder: boolean) =>
+    `${platform === 'google' ? 'Google review' : 'Review'}${placeholder ? ' (sample)' : ''}`,
+  readMore: 'Read more',
+  readLess: 'Show less',
+  prevLabel: 'Previous reviews',
+  nextLabel: 'Next reviews',
+  /** Characters shown before "Read more" appears (the card also clamps visually to 5 lines). */
+  previewChars: 180,
 };
 
-/** Closing CTA. Worded differently from the footer's "Ready to Transform Your Business?" panel. */
-export const reviewsClosing = {
-  title: 'Could your business be next?',
-  text: 'Tell us about the challenge you are facing and we will talk it through with you.',
-  action: { label: 'Discuss your business', href: '/contactus' },
-};
+const sampleText = [
+  'Sample review text. This placeholder shows how a short client review sits inside the card, so spacing and line length can be checked before genuine reviews are added.',
+  'Sample review text. A longer placeholder to preview the "Read more" behaviour. Real client feedback will replace this paragraph once a reviewer has approved publishing their words. Until then this text exists only to test the layout, the line clamp and the expanded state of the card on every screen size.',
+  'Sample review text. Placeholder content describing an engagement in general terms, used only to preview the card design.',
+  'Sample review text. Another longer placeholder for testing. It runs past the preview length on purpose, so the card shows a "Read more" control that expands the full text in place and collapses it again, without moving the other cards in the carousel.',
+  'Sample review text. Placeholder used to check how cards of different lengths line up side by side.',
+  'Sample review text. This placeholder will be replaced with an approved review. It is here so the carousel has enough cards to scroll on large screens.',
+];
 
-/** Approved testimonials only. Empty: none have been supplied (see the header). */
-export const testimonials: Testimonial[] = [];
+/** Sample placeholders only (see the header). */
+export const reviews: Review[] = sampleText.map((text, i) => ({
+  id: `sample-${i + 1}`,
+  name: `Reviewer name ${i + 1}`,
+  date: 'Review date',
+  rating: 5,
+  text,
+  source: { platform: 'google' },
+  placeholder: true,
+}));
 
-/** Label and link for a testimonial's related work, or undefined if it has none or it no longer exists. */
-export function relatedLink(t: Testimonial): { label: string; href: string; kind: string } | undefined {
-  if (!t.related) return undefined;
-  if (t.related.kind === 'service') {
-    const id = t.related.id;
-    const s = services.find((x) => x.id === id);
-    return s && { kind: 'Service', label: s.title, href: `/services#${s.id}` };
-  }
-  const slug = t.related.slug;
-  const p = projects.find((x) => x.slug === slug);
-  return p && { kind: 'Project', label: p.name, href: `/projects/${p.slug}` };
+export const hasSampleReviews = reviews.some((r) => r.placeholder);
+
+/** Two-letter initials for the avatar placeholder. */
+export function initials(name: string): string {
+  const words = name.trim().split(/\s+/).filter((w) => /^[A-Za-z]/.test(w));
+  return words.map((w) => w[0]).join('').slice(0, 2).toUpperCase() || '?';
 }
 
-export const featuredTestimonial = testimonials.find((t) => t.featured);
-export const gridTestimonials = testimonials.filter((t) => t !== featuredTestimonial);
+/** True when the text is long enough to need a "Read more" control. */
+export function needsReadMore(text: string, limit = reviewsCarousel.previewChars): boolean {
+  return text.trim().length > limit;
+}

@@ -1,41 +1,61 @@
 import { describe, expect, it } from 'vitest';
-import {
-  featuredTestimonial, gridTestimonials, relatedLink, reviewsCases, reviewsClosing, reviewsHero, reviewsMethod, reviewsStandard,
-  testimonials, type Testimonial,
-} from '../../src/data/reviews';
+import { hasSampleReviews, initials, needsReadMore, reviews, reviewsCarousel } from '../../src/data/reviews';
+import { edges, stepSize } from '../../src/scripts/reviewsCarousel';
 
-const sample: Testimonial = {
-  id: 'probe', name: 'Client name', role: 'Role', company: 'Company name', quote: 'Placeholder', placeholder: true,
-};
-
-describe('reviews data', () => {
-  it('publishes no testimonials: none have been supplied or approved', () => {
-    expect(testimonials).toEqual([]);
-    expect(featuredTestimonial).toBeUndefined();
-    expect(gridTestimonials).toEqual([]);
+describe('reviews carousel data', () => {
+  it('has enough records to scroll on desktop (3 per view)', () => {
+    expect(reviews.length).toBeGreaterThan(3);
+    expect(new Set(reviews.map((r) => r.id)).size).toBe(reviews.length);
   });
 
-  it('documents work with the official structure: Problem → Assessment → Strategy → Implementation → Outcome', () => {
-    expect(reviewsMethod.steps.map((s) => s.title)).toEqual(['Problem', 'Assessment', 'Strategy', 'Implementation', 'Outcome']);
-    expect(reviewsStandard.items).toHaveLength(4);
-    expect(reviewsCases.official.href).toBe('https://www.growsparkconsulting.com/case-studies/');
+  it('every record is a clearly labelled placeholder until real reviews are supplied', () => {
+    for (const r of reviews) {
+      expect(r.placeholder, r.id).toBe(true);
+      expect(r.name).toMatch(/^Reviewer name \d+$/);
+      expect(r.text).toMatch(/^Sample review text\./);
+      expect(r.avatar, `${r.id}: no photographs for placeholders`).toBeUndefined();
+      expect(r.source.url, `${r.id}: no link to a review that does not exist`).toBeUndefined();
+    }
+    expect(hasSampleReviews).toBe(true);
+    expect(reviewsCarousel.sampleNotice).toMatch(/placeholder/i);
+    expect(reviewsCarousel.sampleNotice).toMatch(/not real or verified/i);
   });
 
-  it('related links resolve to existing services and projects, and drop missing ones', () => {
-    expect(relatedLink({ ...sample, related: { kind: 'service', id: 'web-development' } })?.href).toBe('/services#web-development');
-    expect(relatedLink({ ...sample, related: { kind: 'project', slug: 'cloud-kitchen' } })?.href).toBe('/projects/cloud-kitchen');
-    expect(relatedLink({ ...sample, related: { kind: 'service', id: 'calculator' } })).toBeUndefined();
+  it('never presents a placeholder as a verified Google review', () => {
+    expect(reviewsCarousel.sourceLabel('google', true)).toBe('Google review (sample)');
+    expect(JSON.stringify(reviews)).not.toMatch(/verified/i);
   });
 
-  it('a real (non-placeholder) testimonial must have written approval to publish', () => {
-    for (const t of testimonials) {
-      if (!t.placeholder) expect(t.publicationApproved, `${t.id} needs publicationApproved`).toBe(true);
+  it('a real (non-placeholder) review must have written approval to publish', () => {
+    for (const r of reviews) {
+      if (!r.placeholder) expect(r.publicationApproved, `${r.id} needs publicationApproved`).toBe(true);
     }
   });
 
-  it('no ratings, review counts, platform badges, verified claims, quotes or results', () => {
-    const copy = JSON.stringify({ reviewsHero, reviewsClosing, reviewsMethod, reviewsStandard, testimonials });
-    expect(copy).not.toMatch(/★|☆|\bstars?\b|rating|rated|\/\s*5\b|out of 5|reviews? count|trustpilot|google|clutch|award|certified/i);
-    expect(copy).not.toMatch(/\d+\s*%|[$€£]|increase|roi\b|growth of/i);
+  it('ratings are whole stars from 1 to 5', () => {
+    for (const r of reviews) expect([1, 2, 3, 4, 5]).toContain(r.rating);
+  });
+
+  it('builds avatar initials and decides when text needs "Read more"', () => {
+    expect(initials('Reviewer name 1')).toBe('RN');
+    expect(initials('  ada  ')).toBe('A');
+    expect(initials('123')).toBe('?');
+    expect(needsReadMore('short', 10)).toBe(false);
+    expect(needsReadMore('x'.repeat(11), 10)).toBe(true);
+    expect(reviews.some((r) => needsReadMore(r.text))).toBe(true);
+  });
+});
+
+describe('reviews carousel controller helpers', () => {
+  it('steps by one card plus the gap, never by zero', () => {
+    expect(stepSize(320.4, 24)).toBe(344);
+    expect(stepSize(0, 0)).toBe(1);
+  });
+  it('detects the start and end of the scroller with sub-pixel tolerance', () => {
+    expect(edges(0, 1000, 400)).toEqual({ atStart: true, atEnd: false });
+    expect(edges(1.5, 1000, 400)).toEqual({ atStart: true, atEnd: false });
+    expect(edges(599, 1000, 400)).toEqual({ atStart: false, atEnd: true });
+    expect(edges(300, 1000, 400)).toEqual({ atStart: false, atEnd: false });
+    expect(edges(0, 400, 400)).toEqual({ atStart: true, atEnd: true });
   });
 });

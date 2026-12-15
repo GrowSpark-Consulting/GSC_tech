@@ -2,7 +2,7 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 const OUT = 'tests/visual/__out__';
-const ORDER = ['hero', 'projects', 'marquee', 'services', 'outcomes', 'industries', 'features', 'methodology', 'why'];
+const ORDER = ['hero', 'home-contact', 'projects', 'marquee', 'services', 'outcomes', 'industries', 'features', 'methodology', 'why', 'reviews'];
 const consent = async (page: Page) =>
   page.context().addCookies([{ name: 'site_consent', value: `essential.1.${Date.now()}`, url: 'http://localhost:4329' }]);
 const scrollThrough = async (page: Page) => {
@@ -92,11 +92,12 @@ test('Why Grow Spark accordion: keyboard toggles, one item open at a time', asyn
   await expect(page.locator('#faq-a-1')).toBeHidden();
 });
 
-test('only the placeholder projects and project images remain flagged', async ({ page }) => {
+test('only the placeholder projects, project images and sample reviews remain flagged', async ({ page }) => {
   await page.goto('/');
-  // 4 placeholder project cards + 6 project-image blocks
-  await expect(page.locator('main [data-placeholder]')).toHaveCount(10);
-  await expect(page.locator('main [data-placeholder]:not([data-project-card]):not(.project-card__media)')).toHaveCount(0);
+  // 4 placeholder project cards + 6 project-image blocks (the reviews carousel's samples are counted separately)
+  await expect(page.locator('main [data-placeholder]:not([data-section="reviews"] *)')).toHaveCount(10);
+  await expect(page.locator('main [data-section="reviews"] [data-placeholder]')).toHaveCount(6);
+  await expect(page.locator('main [data-placeholder]:not([data-project-card]):not(.project-card__media):not([data-section="reviews"] *)')).toHaveCount(0);
 });
 
 test('no overflow, console errors or serious a11y issues; screenshot', async ({ page }, info) => {

@@ -101,3 +101,22 @@ export const why = {
   intro: 'Why leadership teams choose to work with us.',
   items: differentiators.map((d) => ({ q: d.title, a: d.text })),
 };
+
+/**
+ * Home contact section, between the hero and Latest projects [D 2026-12-15]. Reuses the /contactus
+ * form (compact variant). Delivery is not connected yet (site.contactForm.enabled), so the notices
+ * say plainly that nothing is sent and point to the contact page and the footer's email and phone.
+ */
+export const homeContact = {
+  id: 'home-contact-title',
+  title: 'Request a business assessment',
+  /** Adapted from the official Contact subheading (src/data/contact.ts contactHero.intro). */
+  intro:
+    'Tell us about your business, the challenge you are trying to solve and where you are today, and we will use it to prepare for our first conversation.',
+  submitLabel: 'Request Business Assessment',
+  pendingNotice:
+    'Preview form: online sending is not connected yet, so this form cannot deliver messages. You can check your details here; to reach us now, use the email or phone number in the footer, or the contact page.',
+  notConfigured:
+    'Your request has not been sent. Online sending is not connected yet. Please use the email or phone number in the footer, or the contact page.',
+  failed: 'Your request could not be sent. Please try again, or use the email or phone number in the footer.',
+};

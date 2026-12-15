@@ -1,0 +1,126 @@
+---
+import Icon from '../ui/Icon.astro';
+import StrokeText from '../ui/StrokeText.astro';
+import { hasSampleReviews, initials, reviews, reviewsCarousel as t } from '../../data/reviews';
+
+/**
+ * Reviews carousel [D 2026-12-15], shared by Home, Services, Projects and About (not Contact).
+ * Data: src/data/reviews.ts (sample placeholders only, labelled on every card and in the section).
+ *
+ * A native horizontal scroller with scroll-snap: touch swipe, trackpad and keyboard (the viewport
+ * is focusable, arrow keys scroll it) work without a library. Previous / next buttons move one
+ * card at a time and disable at either end (src/scripts/reviewsCarousel.ts). Without JS every
+ * review is shown in full and the track still scrolls. 1 card (+ a peek) below 768 px, 2 to
+ * 991 px, 3 from 992 px.
+ */
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+const uid = 'reviews';
+---
+
+<section
+  class:list={['reviews-carousel pt-10 pb-20 lg:pb-30', className]}
+  data-section="reviews"
+  aria-labelledby={`${uid}-title`}
+  data-reviews-carousel
+  data-reveal-section
+>
+  <div class="container-site">
+    <div class="reviews-carousel__head">
+      <div>
+        <p class="reviews-carousel__eyebrow" data-reveal="content">{t.eyebrow}</p>
+        <h2 id={`${uid}-title`} class="text-h2" data-reveal="title">{t.title} <StrokeText>{t.titleStroke}</StrokeText></h2>
+        {hasSampleReviews && <p class="reviews-carousel__notice" data-reviews-sample-notice data-reveal="content">{t.sampleNotice}</p>}
+      </div>
+      <div class="reviews-carousel__nav" data-reveal="content">
+        <button type="button" class="reviews-carousel__arrow" aria-label={t.prevLabel} aria-controls={`${uid}-track`} data-reviews-prev>
+          <Icon name="chevron-left" size={22} />
+        </button>
+        <button type="button" class="reviews-carousel__arrow" aria-label={t.nextLabel} aria-controls={`${uid}-track`} data-reviews-next>
+          <Icon name="chevron-right" size={22} />
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="reviews-carousel__viewport"
+      tabindex="0"
+      role="region"
+      aria-label={`${t.eyebrow}: scroll horizontally`}
+      data-reviews-viewport
+      data-reveal="content"
+    >
+      <ul id={`${uid}-track`} class="reviews-carousel__track" data-reviews-track>
+        {
+          reviews.map((r) => (
+            <li class="review-tile" data-review={r.id} data-placeholder={r.placeholder ? '' : undefined}>
+              <article class="review-tile__body">
+                <header class="review-tile__head">
+                  {r.avatar ? (
+                    <img class="review-tile__avatar" src={r.avatar.src} alt={r.avatar.alt} width="48" height="48" loading="lazy" decoding="async" />
+                  ) : (
+                    <span class="review-tile__avatar review-tile__avatar--initials" aria-hidden="true">{initials(r.name)}</span>
+                  )}
+                  <span class="min-w-0">
+                    <strong class="review-tile__name">{r.name}</strong>
+                    {r.datetime ? (
+                      <time class="review-tile__date" datetime={r.datetime}>{r.date}</time>
+                    ) : (
+                      <span class="review-tile__date">{r.date}</span>
+                    )}
+                  </span>
+                  {r.source.url ? (
+                    <a class="review-tile__source" href={r.source.url} target="_blank" rel="noopener noreferrer" title={t.sourceLabel(r.source.platform, r.placeholder)}>
+                      <Icon name="google" size={18} label={`${t.sourceLabel(r.source.platform, r.placeholder)} (opens in a new tab)`} />
+                    </a>
+                  ) : (
+                    <span class="review-tile__source" title={t.sourceLabel(r.source.platform, r.placeholder)}>
+                      <Icon name="google" size={18} label={t.sourceLabel(r.source.platform, r.placeholder)} />
+                    </span>
+                  )}
+                </header>
+
+                <div class="review-tile__meta">
+                  <span class="review-tile__stars" role="img" aria-label={`${r.placeholder ? 'Sample rating: ' : 'Rating: '}${r.rating} out of 5`} data-rating={r.rating}>
+                    {[1, 2, 3, 4, 5].map((n) => (
+                      <svg class:list={['review-tile__star', n > r.rating && 'is-empty']} width="16" height="16" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                        <path d="M12 2.5l2.94 6.06 6.56.95-4.75 4.62 1.12 6.53L12 17.6l-5.87 3.06 1.12-6.53L2.5 9.51l6.56-.95L12 2.5z" />
+                      </svg>
+                    ))}
+                  </span>
+                  {r.placeholder && (
+                    <span class="review-tile__sample">
+                      <span aria-hidden="true">{t.sampleLabel}</span>
+                      <span class="sr-only">{t.sampleDescription}</span>
+                    </span>
+                  )}
+                </div>
+
+                <div class="review-tile__text" id={`${uid}-text-${r.id}`} data-review-text>
+                  <p>{r.text}</p>
+                </div>
+                <button
+                  type="button"
+                  class="review-tile__more"
+                  aria-expanded="false"
+                  aria-controls={`${uid}-text-${r.id}`}
+                  data-review-more
+                  data-label-more={t.readMore}
+                  data-label-less={t.readLess}
+                  hidden
+                >{t.readMore}</button>
+              </article>
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initReviewsCarousels } from '../../scripts/reviewsCarousel';
+  initReviewsCarousels();
+</script>

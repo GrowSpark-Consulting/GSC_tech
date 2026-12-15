@@ -28,6 +28,31 @@
     }
   }
 
+  /* ---------- Home contact section [D 2026-12-15]: centred heading over a centred form panel ---------- */
+  .home-contact__inner {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: clamp(2.5rem, 1.5rem + 3vw, 4rem);
+  }
+  .home-contact__head {
+    max-width: 48rem;
+    text-align: center;
+  }
+  .home-contact__panel {
+    width: 100%;
+    max-width: 56rem;
+    padding: clamp(1.5rem, 1rem + 3vw, 3.5rem);
+    scroll-margin-top: 2rem;
+  }
+  /* The compact form has no title of its own: the note is its first line. */
+  .contact-form[data-variant='compact'] .contact-form__note { margin-top: 0; }
+  /* Without the budget field, the service select would sit alone in a half row: span it. */
+  @media (min-width: 576px) {
+    .contact-form[data-variant='compact'] .contact-field:has(> .contact-field__select) { grid-column: 1 / -1; }
+  }
+  .contact-form[data-variant='compact'] .contact-form__actions { display: flex; justify-content: center; }
+
   /* ---------- Form ---------- */
   .contact-form__note {
     margin-top: 0.75rem;

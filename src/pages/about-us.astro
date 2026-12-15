@@ -15,6 +15,7 @@ import Marquee from '../components/sections/Marquee.astro';
 import FeatureCards from '../components/sections/FeatureCards.astro';
 import ProcessSteps from '../components/sections/ProcessSteps.astro';
 import EstimateCTA from '../components/sections/EstimateCTA.astro';
+import ReviewsCarousel from '../components/sections/ReviewsCarousel.astro';
 import { aboutHero, methodology, team, technology, values, valuesMarquee } from '../data/about';
 ---
 
@@ -46,4 +47,7 @@ import { aboutHero, methodology, team, technology, values, valuesMarquee } from 
 
   <!-- 8. Methodology panel → /services#framework -->
   <EstimateCTA {...methodology} section="methodology" />
+
+  <!-- 9. Shared reviews carousel (sample placeholders, src/data/reviews.ts) -->
+  <ReviewsCarousel />
 </BaseLayout>

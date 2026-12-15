@@ -13,8 +13,32 @@ import { contactForm as t, serviceOptions } from '../../data/contact';
  */
 interface Props {
   class?: string;
+  /**
+   * full: /contactus (own title, budget field). compact: the Home section, which supplies its own
+   * heading (`labelledBy`), drops the optional budget field and may change the button and notices.
+   */
+  variant?: 'full' | 'compact';
+  /** id of an external heading that names the form (compact variant). */
+  labelledBy?: string;
+  /** Prefix for every control id, so the form can appear on a page with other forms. */
+  idPrefix?: string;
+  submitLabel?: string;
+  pendingNotice?: string;
+  notConfiguredMessage?: string;
+  failedMessage?: string;
 }
-const { class: className } = Astro.props;
+const {
+  class: className,
+  variant = 'full',
+  labelledBy,
+  idPrefix = 'contact',
+  submitLabel = t.submitLabel,
+  pendingNotice = t.pendingNotice,
+  notConfiguredMessage = t.messages.notConfigured,
+  failedMessage = t.messages.failed,
+} = Astro.props;
+const compact = variant === 'compact';
+const titleId = `${idPrefix}-form-title`;
 const f = t.fields;
 const connected = site.contactForm.enabled;
 
@@ -25,7 +49,7 @@ const textFields: { key: TextField; type: 'text' | 'email' | 'tel'; required: bo
   { key: 'phone', type: 'tel', required: false },
   { key: 'company', type: 'text', required: false },
 ];
-const id = (k: string) => `contact-${k}`;
+const id = (k: string) => `${idPrefix}-${k}`;
 const describedBy = (k: string, hint?: string) => [hint && `${id(k)}-hint`, `${id(k)}-error`].filter(Boolean).join(' ');
 ---
 
@@ -34,23 +58,24 @@ const describedBy = (k: string, hint?: string) => [hint && `${id(k)}-hint`, `${i
   action="#"
   method="post"
   novalidate
-  aria-labelledby="contact-form-title"
+  aria-labelledby={compact && labelledBy ? labelledBy : titleId}
   data-contact-form
   data-integration={connected ? 'connected' : 'pending'}
   data-sending-label={t.sendingLabel}
   data-msg-invalid={t.messages.invalid}
-  data-msg-not-configured={t.messages.notConfigured}
+  data-msg-not-configured={notConfiguredMessage}
   data-msg-sent={t.messages.sent}
-  data-msg-failed={t.messages.failed}
+  data-msg-failed={failedMessage}
+  data-variant={variant}
 >
-  <h2 id="contact-form-title" class="text-h3">{t.title}</h2>
+  {!compact && <h2 id={titleId} class="text-h3">{t.title}</h2>}
   <p class="contact-form__note">{t.requiredNote}</p>
 
   {
     !connected && (
       <p class="contact-form__pending" data-integration-pending>
         <Icon name="info" size={20} class="shrink-0" />
-        <span>{t.pendingNotice}</span>
+        <span>{pendingNotice}</span>
       </p>
     )
   }
@@ -105,7 +130,8 @@ const describedBy = (k: string, hint?: string) => [hint && `${id(k)}-hint`, `${i
       </p>
     </div>
 
-    <!-- Budget: free text, no currency or price bands invented -->
+    <!-- Budget: free text, no currency or price bands invented. Not in the compact variant. -->
+    {!compact && (
     <div class="contact-field" data-field>
       <label for={id('budget')} class="contact-field__label">
         {f.budget.label}<span class="contact-field__opt">(optional)</span>
@@ -124,6 +150,7 @@ const describedBy = (k: string, hint?: string) => [hint && `${id(k)}-hint`, `${i
         <span id={`${id('budget')}-error`} data-error-for="budget"></span>
       </p>
     </div>
+    )}
 
     <div class="contact-field contact-field--wide" data-field>
       <label for={id('message')} class="contact-field__label">
@@ -161,7 +188,7 @@ const describedBy = (k: string, hint?: string) => [hint && `${id(k)}-hint`, `${i
   </div>
 
   <div class="contact-form__actions">
-    <Button variant="primary" type="submit" label={t.submitLabel} data-form-submit />
+    <Button variant="primary" type="submit" label={submitLabel} data-form-submit />
   </div>
 
   <!-- Always in the DOM (a live region must exist before its text changes) -->

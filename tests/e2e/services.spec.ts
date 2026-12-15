@@ -10,7 +10,7 @@ const cards = (page: Page) => page.locator('[data-service-card]');
 test('sections render in order, with the hero heading and highlight', async ({ page }) => {
   await page.goto('/services');
   expect(await page.$$eval('main [data-section]', (els) => els.map((e) => e.getAttribute('data-section')))).toEqual([
-    'services-hero', 'services-overview', 'process',
+    'services-hero', 'services-overview', 'process', 'reviews',
   ]);
   await expect(page).toHaveTitle(/^Services \|/);
   await expect(page.locator('h1')).toHaveText('Services built around your business');
@@ -86,8 +86,8 @@ test('one closing CTA: the footer\'s, with no duplicate page CTA above it', asyn
   await expect(page.locator('main [data-section="estimate"]')).toHaveCount(0);
   await expect(page.locator('main a.btn')).toHaveCount(0);
   await expect(page.locator('footer#bottom').getByRole('link', { name: /Request Business Assessment/ })).toHaveAttribute('href', '/contactus');
-  // The process grid is the last section before the footer
-  expect(await page.$$eval('main > section', (els) => els.at(-1)?.getAttribute('data-section'))).toBe('process');
+  // The shared reviews carousel is the last section before the footer
+  expect(await page.$$eval('main > section', (els) => els.at(-1)?.getAttribute('data-section'))).toBe('reviews');
 });
 
 test('footer service links land on their cards', async ({ page }) => {
@@ -103,14 +103,15 @@ test('footer service links land on their cards', async ({ page }) => {
   await expect(page.locator('#business-transformation-strategy')).toBeInViewport();
 });
 
-test('cards are not tab stops; main has no interactive content', async ({ page }) => {
+test('cards are not tab stops; main has no interactive content outside the reviews carousel', async ({ page }) => {
   await page.goto('/services');
-  expect(await page.locator('main a, main button, main [tabindex]:not([tabindex="-1"])').count()).toBe(0);
+  expect(await page.locator('main a, main button, main [tabindex]:not([tabindex="-1"])').evaluateAll((els) =>
+    els.filter((e) => !e.closest('[data-section="reviews"]')).length)).toBe(0);
 });
 
-test('no content is left flagged as placeholder', async ({ page }) => {
+test('no content is left flagged as placeholder (except the labelled sample reviews)', async ({ page }) => {
   await page.goto('/services');
-  await expect(page.locator('main [data-placeholder]')).toHaveCount(0);
+  await expect(page.locator('main [data-placeholder]:not([data-section="reviews"] *)')).toHaveCount(0);
 });
 
 test('the Home methodology link lands on the framework', async ({ page }) => {

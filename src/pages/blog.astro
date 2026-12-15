@@ -1,0 +1,27 @@
+---
+/**
+ * Blog (/blog) [D 2026-12-15]: placeholder until articles exist. Linked from the footer's
+ * Navigation column only (not the header). No articles, authors or dates are invented; the page
+ * uses the site's centred title hero and points to the contact page meanwhile.
+ */
+import BaseLayout from '../layouts/BaseLayout.astro';
+import Container from '../components/ui/Container.astro';
+import Highlight from '../components/ui/Highlight.astro';
+import GlowBlob from '../components/ui/GlowBlob.astro';
+import Button from '../components/ui/Button.astro';
+import { blogPage as b } from '../data/blog';
+---
+
+<BaseLayout title="Blog" description={b.description}>
+  <section class="relative pt-hero pb-24 lg:pb-32" data-section="blog-hero" data-reveal-section>
+    <GlowBlob color="lime" size="14rem" class="top-[30%] left-[12%]" />
+    <Container class="text-center">
+      <h1 class="mx-auto max-w-[16ch]" data-reveal="title">{b.titleStart} <Highlight>{b.titleHighlight}</Highlight></h1>
+      <p class="text-lead-muted mx-auto mt-10 max-w-[40rem]" data-reveal="content">{b.intro}</p>
+      <p class="blog-empty mx-auto mt-12 max-w-[34rem]" data-reveal="content" data-blog-empty>{b.empty}</p>
+      <div class="mt-10 flex flex-wrap justify-center gap-4" data-reveal="content">
+        <Button variant="outline" href={b.action.href} label={b.action.label} />
+      </div>
+    </Container>
+  </section>
+</BaseLayout>

@@ -27,11 +27,11 @@ describe('navigation', () => {
     expect(isGroupActive(group, '/a/b')).toBe(true);
     expect(isGroupActive(group, '/b')).toBe(false);
   });
-  it('has the 6 header items in the updated IA order', () => {
-    expect(mainNav.map((i) => i.label)).toEqual(['home', 'about us', 'projects', 'services', 'reviews', 'contact']);
-    const reviews = mainNav.find((i) => i.label === 'reviews')!;
-    expect(isGroup(reviews)).toBe(false);
-    expect('href' in reviews && reviews.href).toBe('/reviews');
+  it('has the 5 header items in order: home, services, projects, about, contact (no reviews, no blog)', () => {
+    expect(mainNav.map((i) => i.label)).toEqual(['home', 'services', 'projects', 'about us', 'contact']);
+    expect(mainNav.map((i) => ('href' in i ? i.href : ''))).toEqual(['/', '/services', '/projects', '/about-us', '/contactus']);
+    const hrefs = [...mainNav, ...footerNav.navigation].map((l) => ('href' in l ? l.href : ''));
+    expect(hrefs.filter((h) => h.startsWith('/reviews'))).toEqual([]);
   });
   it('every header item is a direct link; services goes to /services', () => {
     expect(mainNav.some(isGroup)).toBe(false);
@@ -41,8 +41,10 @@ describe('navigation', () => {
     const all = [...mainNav, ...footerNav.navigation, ...footerNav.services].map((l) => ('href' in l ? l.href : ''));
     expect(all.filter((h) => /calculator|tools/.test(h))).toEqual([]);
   });
-  it('footer navigation mirrors the header order', () => {
-    expect(footerNav.navigation.map((l) => l.href)).toEqual(mainNav.map((l) => ('href' in l ? l.href : '')));
+  it('footer navigation mirrors the header order, then adds Blog (footer only)', () => {
+    expect(footerNav.navigation.map((l) => l.href)).toEqual([...mainNav.map((l) => ('href' in l ? l.href : '')), '/blog']);
+    expect(footerNav.navigation.map((l) => l.label)).toEqual(['Home', 'Services', 'Projects', 'About us', 'Contact us', 'Blog']);
+    expect(mainNav.some((l) => 'href' in l && l.href === '/blog')).toBe(false);
   });
   it('footer services point at existing cards on /services', () => {
     expect(footerNav.services.map((l) => l.label)).toEqual([

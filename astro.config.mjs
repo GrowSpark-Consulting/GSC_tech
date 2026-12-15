@@ -15,5 +15,8 @@ export default defineConfig({
   output: 'static',
   trailingSlash: 'never',
   build: { format: 'file' },
+  /* The standalone /reviews page was removed on 2026-12-15 (reviews are now a carousel on Home,
+   * Services, Projects and About). Old bookmarks and links land on the home page. */
+  redirects: { '/reviews': '/' },
   vite: { plugins: [tailwindcss()] },
 });

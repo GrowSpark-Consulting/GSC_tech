@@ -371,3 +371,16 @@ html:not(.js) [data-requires-js] { display: none; }
     .case-text__body { margin-top: 0; padding-top: 3.5rem; }
   }
 }
+
+/* Blog placeholder (/blog) [D 2026-12-15]: a quiet empty-state line under the intro. */
+@layer components {
+  .blog-empty {
+    padding: 1.25rem 1.5rem;
+    border-radius: var(--radius-card);
+    background: var(--color-subtle);
+    font-size: var(--text-sm);
+    font-weight: 300;
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.8);
+  }
+}

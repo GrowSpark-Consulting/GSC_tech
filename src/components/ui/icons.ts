@@ -2,8 +2,8 @@
  * Icon registry. UI icons: Lucide (ISC licence). Social marks: Simple Icons (CC0).
  * Replaces the original theme icons, which are not reused (asset-replacement-plan §2.3).
  */
-import { Check, ChevronDown, CircleAlert, Clock, Clock3, Info, Layers, Mail, MapPin, Minus, Phone, Plus, ThumbsUp } from 'lucide';
-import { siBehance, siDribbble, siInstagram, siYoutube } from 'simple-icons';
+import { Check, ChevronDown, ChevronLeft, ChevronRight, CircleAlert, Clock, Clock3, Info, Layers, Mail, MapPin, Minus, Phone, Plus, ThumbsUp } from 'lucide';
+import { siBehance, siDribbble, siGoogle, siInstagram, siYoutube } from 'simple-icons';
 
 export type LucideNode = [string, Record<string, string | number | undefined>][];
 
@@ -14,6 +14,8 @@ export const STROKE_ICONS = {
   plus: Plus as LucideNode,
   minus: Minus as LucideNode,
   'arrow-down': ChevronDown as LucideNode,
+  'chevron-left': ChevronLeft as LucideNode,
+  'chevron-right': ChevronRight as LucideNode,
   'thumbs-up': ThumbsUp as LucideNode,
   alert: CircleAlert as LucideNode,
   info: Info as LucideNode,
@@ -37,6 +39,8 @@ export const BRAND_ICONS = {
   dribbble: siDribbble,
   instagram: siInstagram,
   youtube: siYoutube,
+  /** Review source label only (reviews carousel); never a claim of verification. */
+  google: siGoogle,
 };
 
 export type IconName = keyof typeof STROKE_ICONS | keyof typeof BRAND_ICONS;

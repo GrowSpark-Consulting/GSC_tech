@@ -1,0 +1,33 @@
+---
+import Container from '../ui/Container.astro';
+import GlowBlob from '../ui/GlowBlob.astro';
+import ContactForm from './ContactForm.astro';
+import { homeContact as c } from '../../data/home';
+
+/**
+ * Home contact section [D 2026-12-15]: centred heading and intro over the /contactus form in its
+ * compact variant, inside the same glass panel. Sits between the hero and Latest projects.
+ * Delivery is not connected yet: the form shows a "preview" notice and never reports success.
+ */
+---
+
+<section class="home-contact relative pt-10 pb-20 lg:pb-28" data-section="home-contact" aria-labelledby={c.id} data-reveal-section>
+  <GlowBlob color="lavender" size="16rem" class="top-[30%] -left-24 hidden lg:block" />
+  <Container class="home-contact__inner">
+    <div class="home-contact__head">
+      <h2 id={c.id} class="text-h2 text-balance" data-reveal="title">{c.title}</h2>
+      <p class="text-lead-muted mx-auto mt-6 max-w-[38rem]" data-reveal="content">{c.intro}</p>
+    </div>
+    <div class="home-contact__panel glass" data-reveal="content" id="home-contact-form">
+      <ContactForm
+        variant="compact"
+        idPrefix="home-contact"
+        labelledBy={c.id}
+        submitLabel={c.submitLabel}
+        pendingNotice={c.pendingNotice}
+        notConfiguredMessage={c.notConfigured}
+        failedMessage={c.failed}
+      />
+    </div>
+  </Container>
+</section>

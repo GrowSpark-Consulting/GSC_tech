@@ -9,7 +9,7 @@ const consent = (page: Page) =>
 test('sections render in the documented order', async ({ page }) => {
   await page.goto('/about-us');
   expect(await page.$$eval('main [data-section]', (els) => els.map((e) => e.getAttribute('data-section')))).toEqual([
-    'about-hero', 'team-title', 'leadership', 'marquee', 'features', 'technology', 'methodology',
+    'about-hero', 'team-title', 'leadership', 'marquee', 'features', 'technology', 'methodology', 'reviews',
   ]);
   await expect(page.locator('h1')).toHaveText('About us');
   await expect(page.locator('h1 .highlight, h1 [class*="highlight"]').first()).toBeVisible();
@@ -70,9 +70,9 @@ test('navigation: "about us" is the active link; header and footer links reach t
   expect(active.map((t) => t.trim().toLowerCase())).toContain('about us');
 });
 
-test('no content is left flagged as placeholder', async ({ page }) => {
+test('no content is left flagged as placeholder (except the labelled sample reviews)', async ({ page }) => {
   await page.goto('/about-us');
-  await expect(page.locator('main [data-placeholder]')).toHaveCount(0);
+  await expect(page.locator('main [data-placeholder]:not([data-section="reviews"] *)')).toHaveCount(0);
 });
 
 test('no overflow, console errors or serious a11y issues; screenshot', async ({ page }, info) => {

@@ -42,22 +42,23 @@ test.describe('header', () => {
     await expect(page.getByRole('navigation', { name: 'Main', exact: true }).getByRole('link', { name: 'home' })).toHaveAttribute('aria-current', 'page');
   });
 
-  test('navigation order includes reviews and excludes calculator and tools', async ({ page }, info) => {
+  test('navigation order is home, services, projects, about, contact; no reviews, blog, calculator or tools', async ({ page }, info) => {
     await page.goto(URL);
-    const expected = ['home', 'about us', 'projects', 'services', 'reviews', 'contact'];
+    const expected = ['home', 'services', 'projects', 'about us', 'contact'];
     if (isDesktop(info.project.name)) {
       const nav = page.getByRole('navigation', { name: 'Main', exact: true });
       const labels = await nav.locator('> ul > li > a, > ul > li > button').allInnerTexts();
       expect(labels.map((t) => t.trim().toLowerCase())).toEqual(expected);
-      await expect(nav.getByRole('link', { name: 'reviews' })).toHaveAttribute('href', '/reviews');
-      await expect(nav.getByRole('button', { name: 'reviews' })).toHaveCount(0);
+      await expect(nav.getByRole('link', { name: /reviews|blog/i })).toHaveCount(0);
+      await expect(nav.locator('a[href^="/reviews"], a[href="/blog"]')).toHaveCount(0);
       await expect(nav.getByRole('link', { name: /calculator|tools/i })).toHaveCount(0);
     } else {
       await page.locator('[data-menu-toggle]').click();
       const menu = page.locator('[data-mobile-menu]');
       const labels = await menu.locator('.mobile-menu__list > li > a, .mobile-menu__list > li > button').allInnerTexts();
       expect(labels.map((t) => t.trim().toLowerCase())).toEqual(expected);
-      await expect(menu.getByRole('link', { name: 'reviews' })).toHaveAttribute('href', '/reviews');
+      await expect(menu.getByRole('link', { name: /reviews|blog/i })).toHaveCount(0);
+      await expect(menu.locator('a[href^="/reviews"], a[href="/blog"]')).toHaveCount(0);
       await expect(menu.getByRole('link', { name: /calculator|tools/i })).toHaveCount(0);
     }
   });

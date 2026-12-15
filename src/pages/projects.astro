@@ -5,6 +5,7 @@ import Container from '../components/ui/Container.astro';
 import Highlight from '../components/ui/Highlight.astro';
 import GlowBlob from '../components/ui/GlowBlob.astro';
 import ProjectsFilter from '../components/sections/ProjectsFilter.astro';
+import ReviewsCarousel from '../components/sections/ReviewsCarousel.astro';
 import { projectsPage } from '../data/projects';
 ---
 
@@ -20,4 +21,7 @@ import { projectsPage } from '../data/projects';
 
   <!-- 2. Filter bar + grid + Load more [R] -->
   <ProjectsFilter />
+
+  <!-- 3. Shared reviews carousel (sample placeholders, src/data/reviews.ts) -->
+  <ReviewsCarousel />
 </BaseLayout>

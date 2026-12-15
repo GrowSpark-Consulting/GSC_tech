@@ -12,6 +12,7 @@ import Highlight from '../components/ui/Highlight.astro';
 import GlowBlob from '../components/ui/GlowBlob.astro';
 import ServiceCards from '../components/sections/ServiceCards.astro';
 import ProcessSteps from '../components/sections/ProcessSteps.astro';
+import ReviewsCarousel from '../components/sections/ReviewsCarousel.astro';
 import { process, services, servicesHero, servicesOverview } from '../data/services';
 ---
 
@@ -30,5 +31,7 @@ import { process, services, servicesHero, servicesOverview } from '../data/servi
 
   <!-- 3. How we work: the five-phase Grow Spark Business Transformation Framework™ (anchor #framework) -->
   <ProcessSteps id={process.id} titleStart={process.titleStart} titleStroke={process.titleStroke} intro={process.intro} steps={process.steps} />
+  <!-- 4. Shared reviews carousel (sample placeholders, src/data/reviews.ts) -->
+  <ReviewsCarousel />
   <!-- The site-wide footer CTA ("Ready to start your project?") closes the page; no second CTA here. -->
 </BaseLayout>
