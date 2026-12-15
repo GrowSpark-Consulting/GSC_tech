@@ -22,12 +22,13 @@ test('intro: two columns from 768 px, one below', async ({ page }, info) => {
   expect(cols).toBe(info.project.name === 'mobile' ? 'auto' : '2');
 });
 
-test('leadership: the three official leaders with portraits, roles and focus areas (3 columns ≥ 992)', async ({ page }, info) => {
+test('team: the three official leaders, then three team members, with portraits, roles and focus areas (3 columns ≥ 992)', async ({ page }, info) => {
   await page.goto('/about-us');
   const leaders = page.locator('[data-leader]');
-  await expect(leaders.locator('h3')).toHaveText(['Pragadeesh', 'Susshinder S.A.', 'Raja V.']);
+  await expect(leaders.locator('h3')).toHaveText(['Pragadeesh', 'Susshinder S.A.', 'Raja V.', 'Nithisha Reddy', 'Dhatri Patel', 'Shaaz Alfaiz']);
   await expect(leaders.locator('.leader__role')).toHaveText([
     'Founder & Growth Strategist', 'Co-Founder & Chief Marketing Officer', 'Co-Founder, Technology & Operations',
+    'Full Stack & AI Engineer', 'Full Stack & Mobile App Developer', 'Full Stack & Backend Developer',
   ]);
   for (const img of await leaders.locator('img').all()) {
     await img.scrollIntoViewIfNeeded();
@@ -35,7 +36,7 @@ test('leadership: the three official leaders with portraits, roles and focus are
     expect(await img.evaluate((e) => (e as HTMLImageElement).naturalWidth)).toBe(720);
   }
   const tops = await leaders.evaluateAll((els) => els.map((e) => (e as HTMLElement).offsetTop));
-  expect(new Set(tops).size).toBe(info.project.name === 'desktop' ? 1 : 3);
+  expect(new Set(tops).size).toBe(info.project.name === 'desktop' ? 2 : 6);
   // No group-photo placeholder is rendered
   await expect(page.locator('.team-photo')).toHaveCount(0);
 });

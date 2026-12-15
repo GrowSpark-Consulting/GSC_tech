@@ -104,6 +104,39 @@ export const leadership: Leader[] = [
   },
 ];
 
+/**
+ * Team members shown after the leadership on /about-us [D 2026-12-15]. Portraits for Nithisha and
+ * Shaaz from the company repository GrowSpark-Consulting/grow_spark (public/nithisha.jpg, shaaz.jpg);
+ * Dhatri's supplied by Grow Spark on 2026-12-15, cropped to the leaders' framing (head ≈ 44 % of the
+ * width, ≈ 30 px headroom) with the white backdrop tinted to their #f0efeb. All 720 px WebP in
+ * public/media/team/. That repository has no titles or bios for
+ * them, so roles and focus tags are as supplied by Grow Spark on 2026-12-15, and each summary only
+ * restates the role: no experience, qualifications or achievements are added.
+ */
+export const teamMembers: Leader[] = [
+  {
+    name: 'Nithisha Reddy',
+    role: 'Full Stack & AI Engineer',
+    leads: ['Full Stack', 'AI Engineering', 'AI / ML', 'Automation'],
+    summary: 'Builds full-stack products, AI / ML solutions and automation.',
+    photo: { src: '/media/team/nithisha-reddy.webp', alt: 'Nithisha Reddy, Full Stack & AI Engineer at Grow Spark Consulting' },
+  },
+  {
+    name: 'Dhatri Patel',
+    role: 'Full Stack & Mobile App Developer',
+    leads: ['Full Stack', 'Mobile App Development', 'Web Development', 'SEO'],
+    summary: 'Builds full-stack web and mobile apps, and looks after SEO.',
+    photo: { src: '/media/team/dhatri-patel.webp', alt: 'Dhatri Patel, Full Stack & Mobile App Developer at Grow Spark Consulting' },
+  },
+  {
+    name: 'Shaaz Alfaiz',
+    role: 'Full Stack & Backend Developer',
+    leads: ['Full Stack', 'Backend Development', 'SaaS Products'],
+    summary: 'Builds full-stack and SaaS products, with a focus on backend development.',
+    photo: { src: '/media/team/shaaz-alfaiz.webp', alt: 'Shaaz Alfaiz, Full Stack & Backend Developer at Grow Spark Consulting' },
+  },
+];
+
 /** "What We Believe" [about]. */
 export const principles = [
   {

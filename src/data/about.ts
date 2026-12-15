@@ -5,7 +5,7 @@
  * Team: the three leaders and their official portraits. No group team photo has been supplied, so
  * the former 3:2 group-photo placeholder is no longer rendered; `team.photo` is kept for when one is.
  */
-import { company, framework, leadership, principles, technology as companyTechnology } from './company';
+import { company, framework, leadership, principles, teamMembers, technology as companyTechnology } from './company';
 
 export const aboutHero = {
   titleHighlight: 'About',
@@ -19,7 +19,8 @@ export const team = {
   titleStroke: 'our team',
   /** Official leadership summary [home + about]. */
   intro: company.why,
-  leaders: leadership,
+  /** The three leaders first, then the team members [D 2026-12-15]. */
+  leaders: [...leadership, ...teamMembers],
   /** Group team photo: none supplied (asset-replacement-plan §2). Not rendered while null. */
   photo: {
     src: null as string | null,
