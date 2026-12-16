@@ -10,11 +10,12 @@ const form = (page: Page) => page.locator('form[data-contact-form]');
 const status = (page: Page) => page.locator('[data-form-status]');
 
 async function fillValid(page: Page) {
-  await page.getByLabel('Full name').fill('Sam Example');
-  await page.getByLabel('Work email').fill('sam@example.com');
-  await page.getByLabel('Service of interest').selectOption({ label: 'Web Development' });
-  await page.getByLabel('Project description').fill('We would like to rebuild our booking website.');
-  await page.getByLabel(/I agree that the details/).check();
+  await page.getByLabel('Your name').fill('Sam Example');
+  await page.getByLabel('WhatsApp number').fill('+91 98765 43210');
+  await page.getByLabel('Email').fill('sam@example.com');
+  await page.getByLabel('What do you need?').selectOption({ label: 'Website' });
+  await page.getByLabel('Tell us about your project').fill('We would like to rebuild our booking website.');
+  await page.getByLabel(/I agree that Grow Spark Tech/).check();
 }
 
 test('sections render in order with the highlighted hero heading', async ({ page }) => {
@@ -22,84 +23,80 @@ test('sections render in order with the highlighted hero heading', async ({ page
   expect(await page.$$eval('main > section', (els) => els.map((e) => e.getAttribute('data-section')))).toEqual([
     'contact-hero', 'contact-form', 'contact-closing',
   ]);
-  await expect(page).toHaveTitle(/^Contact us \|/);
-  await expect(page.locator('h1')).toHaveText("Let's talk about your next project");
-  await expect(page.locator('h1 .highlight')).toHaveText('talk');
+  await expect(page).toHaveTitle(/Contact Grow Spark Tech/);
+  await expect(page.locator('h1')).toHaveText('Contact Grow Spark Tech');
+  await expect(page.locator('h1 .highlight')).toHaveText('Grow Spark Tech');
   await expect(page.locator('h1 .highlight svg')).toBeVisible();
 });
 
 test('every field has a visible label; required and optional are marked', async ({ page }) => {
   await page.goto(URL);
   for (const [label, required] of [
-    ['Full name', true], ['Work email', true], ['Phone number', false], ['Company name', false],
-    ['Service of interest', true], ['Approximate budget', false], ['Project description', true],
+    ['Your name', true], ['WhatsApp number', true], ['Email', true], ['Business name', false],
+    ['What do you need?', true], ['Budget', false], ['Tell us about your project', true],
   ] as const) {
     const field = page.getByLabel(label, { exact: false }).first();
     await expect(field).toBeVisible();
     if (required) await expect(field).toHaveAttribute('required', '');
     else await expect(field).not.toHaveAttribute('required');
   }
-  await expect(page.getByLabel(/I agree that the details/)).toHaveAttribute('required', '');
-  await expect(form(page).locator('.contact-field__opt')).toHaveCount(3);
-  await expect(page.getByLabel('Work email')).toHaveAttribute('type', 'email');
-  await expect(page.getByLabel('Work email')).toHaveAttribute('autocomplete', 'email');
-  await expect(page.getByLabel('Phone number')).toHaveAttribute('type', 'tel');
+  await expect(page.getByLabel(/I agree that Grow Spark Tech/)).toHaveAttribute('required', '');
+  await expect(form(page).locator('.contact-field__opt')).toHaveCount(2);
+  await expect(page.getByLabel('Email')).toHaveAttribute('type', 'email');
+  await expect(page.getByLabel('Email')).toHaveAttribute('autocomplete', 'email');
+  await expect(page.getByLabel('WhatsApp number')).toHaveAttribute('type', 'tel');
 });
 
-test('service options are the ten official offerings plus "Not sure yet"', async ({ page }) => {
+test('service options are the five quote options from the copy doc', async ({ page }) => {
   await page.goto(URL);
   const labels = await page.locator('select[name="service"] option:not([disabled])').allTextContents();
-  expect(labels).toEqual([
-    'Business Transformation Strategy', 'AI Agents & Automation', 'CRM & ERP Implementation', 'Cloud & Enterprise Systems',
-    'Custom Software Development', 'Web Development', 'SaaS Product Development', 'Mobile App Development',
-    'Legacy Modernization', 'Marketing Strategy & Customer Acquisition', 'Not sure yet',
-  ]);
+  expect(labels).toEqual(['Website', 'Online store', 'Mobile app', 'Web app or custom software', 'Not sure yet']);
 });
 
 test('empty submit: required errors shown, linked and announced; focus moves to the first', async ({ page }) => {
   await page.goto(URL);
-  await page.getByRole('button', { name: 'Send message' }).click();
+  await page.getByRole('button', { name: 'Send my request' }).click();
   await expect(status(page)).toHaveText('Please check the highlighted fields.');
   await expect(status(page)).toHaveAttribute('data-tone', 'error');
-  await expect(page.getByLabel('Full name')).toBeFocused();
-  for (const name of ['name', 'email', 'service', 'message', 'consent']) {
+  await expect(page.getByLabel('Your name')).toBeFocused();
+  for (const name of ['name', 'phone', 'email', 'service', 'message', 'consent']) {
     const ctrl = form(page).locator(`[name="${name}"]`);
     await expect(ctrl).toHaveAttribute('aria-invalid', 'true');
     const err = page.locator(`#contact-${name}-error`);
     await expect(err).toBeVisible();
     expect(await ctrl.getAttribute('aria-describedby')).toContain(`contact-${name}-error`);
   }
-  for (const name of ['phone', 'company', 'budget']) {
+  for (const name of ['company', 'budget']) {
     await expect(form(page).locator(`[name="${name}"]`)).not.toHaveAttribute('aria-invalid');
   }
-  await expect(page.getByLabel('Full name')).toHaveAccessibleDescription('Please enter your full name.');
+  await expect(page.getByLabel('Your name')).toHaveAccessibleDescription('Please enter your full name.');
 });
 
 test('email format, phone format, message length and consent are validated', async ({ page }) => {
   await page.goto(URL);
   await fillValid(page);
-  await page.getByLabel('Work email').fill('sam@example');
-  await page.getByLabel('Phone number').fill('call me');
-  await page.getByLabel('Project description').fill('Too short');
-  await page.getByLabel(/I agree that the details/).uncheck();
-  await page.getByRole('button', { name: 'Send message' }).click();
+  await page.getByLabel('Email').fill('sam@example');
+  await page.getByLabel('WhatsApp number').fill('call me');
+  await page.getByLabel('Tell us about your project').fill('Too short');
+  await page.getByLabel(/I agree that Grow Spark Tech/).uncheck();
+  await page.getByRole('button', { name: 'Send my request' }).click();
   await expect(page.locator('#contact-email-error')).toHaveText(/valid email address/);
   await expect(page.locator('#contact-phone-error')).toHaveText(/valid phone number/);
   await expect(page.locator('#contact-message-error')).toHaveText(/at least 20 characters/);
   await expect(page.locator('#contact-consent-error')).toHaveText(/confirm/);
-  await expect(page.getByLabel('Work email')).toBeFocused();
+  await expect(page.getByLabel('WhatsApp number')).toBeFocused();
 
   // Errors clear live as each field is fixed
-  await page.getByLabel('Work email').fill('sam@example.com');
+  await page.getByLabel('Email').fill('sam@example.com');
   await expect(page.locator('#contact-email-error')).toBeHidden();
-  await page.getByLabel(/I agree that the details/).check();
+  await page.getByLabel(/I agree that Grow Spark Tech/).check();
   await expect(page.locator('#contact-consent-error')).toBeHidden();
 });
 
 test('leaving a field after typing validates it; untouched fields stay quiet', async ({ page }) => {
   await page.goto(URL);
-  await page.getByLabel('Work email').fill('not-an-email');
-  await page.getByLabel('Phone number').focus();
+  await page.getByLabel('Email').fill('not-an-email');
+  await page.getByLabel('Business name').focus();
   await expect(page.locator('#contact-email-error')).toBeVisible();
   await expect(page.locator('#contact-name-error')).toBeHidden();
 });
@@ -111,12 +108,12 @@ test('valid submit with no backend: says plainly it was NOT sent, keeps the inpu
   await expect(form(page)).toHaveAttribute('data-integration', 'pending');
   await expect(page.locator('[data-integration-pending]')).toContainText('not connected');
   await fillValid(page);
-  await page.getByRole('button', { name: 'Send message' }).click();
+  await page.getByRole('button', { name: 'Send my request' }).click();
   await expect(status(page)).toHaveAttribute('data-tone', 'notice');
   await expect(status(page)).toContainText('has not been sent');
   await expect(status(page)).not.toContainText(/thank you|has been sent\b/i);
   await expect(status(page)).toBeFocused();
-  await expect(page.getByLabel('Full name')).toHaveValue('Sam Example');
+  await expect(page.getByLabel('Your name')).toHaveValue('Sam Example');
   await expect(form(page).locator('[aria-invalid="true"]')).toHaveCount(0);
   expect(posts).toEqual([]);
   expect(page.url()).toMatch(/\/contactus$/);
@@ -124,47 +121,39 @@ test('valid submit with no backend: says plainly it was NOT sent, keeps the inpu
 
 test('the form is fully keyboard operable', async ({ page }) => {
   await page.goto(URL);
-  await page.getByLabel('Full name').focus();
+  await page.getByLabel('Your name').focus();
   await page.keyboard.type('Sam Example');
+  await page.keyboard.press('Tab');
+  await page.keyboard.type('+91 98765 43210');
   await page.keyboard.press('Tab');
   await page.keyboard.type('sam@example.com');
   await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Phone number')).toBeFocused();
+  await expect(page.getByLabel('Business name')).toBeFocused();
   await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Company name')).toBeFocused();
+  await expect(page.getByLabel('What do you need?')).toBeFocused();
+  await page.getByLabel('What do you need?').selectOption('not-sure');
   await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Service of interest')).toBeFocused();
-  await page.getByLabel('Service of interest').selectOption('not-sure'); // native select: keyboard-operable by the OS
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Approximate budget')).toBeFocused();
+  await expect(page.getByLabel('Budget')).toBeFocused();
   await page.keyboard.press('Tab');
   await page.keyboard.type('We would like to rebuild our booking website.');
   await page.keyboard.press('Tab');
-  await expect(page.getByLabel(/I agree that the details/)).toBeFocused();
+  await expect(page.getByLabel(/I agree that Grow Spark Tech/)).toBeFocused();
   await page.keyboard.press('Space');
-  await expect(page.getByLabel(/I agree that the details/)).toBeChecked();
+  await expect(page.getByLabel(/I agree that Grow Spark Tech/)).toBeChecked();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('button', { name: 'Send message' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Send my request' })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(status(page)).toContainText('has not been sent');
 });
 
-test('contact details: the verified official values and links, no placeholders left', async ({ page }) => {
+test('contact details: Grow Spark Tech values and links from the copy doc', async ({ page }) => {
   await page.goto(URL);
   const items = page.locator('[data-contact-detail]');
   await expect(items).toHaveCount(5);
-  await expect(items.locator('dt')).toHaveText(['Email', 'Phone', 'Location', 'LinkedIn', 'Instagram']);
-  await expect(items.locator('dd')).toHaveText([
-    'info@growsparkconsulting.com', '+91 63814 61106', 'Urapakkam, Chennai — 603211, India',
-    /Connect with Grow Spark/, /@growsparkconsulting/,
-  ]);
+  await expect(items.locator('dt')).toHaveText(['WhatsApp (fastest)', 'Call us', 'Email', 'Office', 'Working hours']);
   await expect(page.locator('[data-contact-detail][data-placeholder]')).toHaveCount(0);
-  await expect(page.locator('main a[href="mailto:info@growsparkconsulting.com"]')).toHaveCount(1);
-  await expect(page.locator('main a[href="tel:+916381461106"]')).toHaveCount(1);
-  for (const href of ['https://www.linkedin.com/company/growsparkconsulting', 'https://www.instagram.com/growsparkconsulting/']) {
-    await expect(page.locator(`main a[href="${href}"]`)).toHaveAttribute('target', '_blank');
-  }
-  expect(await page.locator('main').innerText()).not.toMatch(/To be confirmed|opening hours|\b(mon|tues|wednes|thurs|fri)day\b/i);
+  await expect(page.locator('main a[href="mailto:info@growspark.tech"]')).toHaveCount(1);
+  await expect(page.locator('main a[href="tel:+918304049275"]')).toHaveCount(1);
 });
 
 test('layout: details beside the form from 992 px, below it on tablet and mobile', async ({ page }, info) => {
@@ -175,9 +164,9 @@ test('layout: details beside the form from 992 px, below it on tablet and mobile
   const d = (await page.locator('[data-section="contact-details"]').boundingBox())!;
   if (info.project.name === 'desktop') expect(d.x).toBeGreaterThan(f.x + f.width);
   else expect(d.y).toBeGreaterThan(f.y + f.height);
-  // Name and email share a row from 576 px
-  const n = (await page.getByLabel('Full name').boundingBox())!;
-  const e = (await page.getByLabel('Work email').boundingBox())!;
+  // Name and WhatsApp number share a row from 576 px
+  const n = (await page.getByLabel('Your name').boundingBox())!;
+  const e = (await page.getByLabel('WhatsApp number').boundingBox())!;
   if (info.project.name === 'mobile') expect(e.y).toBeGreaterThan(n.y);
   else expect(Math.round(e.y)).toBe(Math.round(n.y));
 });

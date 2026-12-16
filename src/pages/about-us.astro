@@ -1,9 +1,8 @@
 ---
 /**
- * About page (page-specifications.md §2). Content: src/data/about.ts (official company content,
- * sources in src/data/company.ts). Order: hero (intro + mission) → Meet our team (official
- * leadership and portraits) → "What we believe" marquee + four principle cards → Technology & AI →
- * methodology panel.
+ * About page (/about-us). Content: docs/growspark tech copy.md ("About us page").
+ * Preserves the existing About layout: centred hero -> Our story -> Meet our team -> What we believe
+ * marquee + 4 principle cards -> numbers strip -> shared reviews carousel -> closing CTA in footer.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
@@ -13,41 +12,64 @@ import StrokeText from '../components/ui/StrokeText.astro';
 import LeadershipCards from '../components/sections/LeadershipCards.astro';
 import Marquee from '../components/sections/Marquee.astro';
 import FeatureCards from '../components/sections/FeatureCards.astro';
-import ProcessSteps from '../components/sections/ProcessSteps.astro';
-import EstimateCTA from '../components/sections/EstimateCTA.astro';
+import NumberBadge from '../components/ui/NumberBadge.astro';
 import ReviewsCarousel from '../components/sections/ReviewsCarousel.astro';
-import { aboutHero, methodology, team, technology, values, valuesMarquee } from '../data/about';
+import {
+  aboutClosingCta,
+  aboutHero,
+  aboutSeo,
+  numbersStrip,
+  team,
+  values,
+  valuesMarquee,
+} from '../data/about';
 ---
 
-<BaseLayout title="About us">
-  <!-- 1. Centred title hero [R]: 256 px top, 80 px bottom, intro in two columns ≥ 768 px -->
+<BaseLayout title="About us" metaTitle={aboutSeo.title} description={aboutSeo.description} footerCta={aboutClosingCta}>
+  <!-- 1. Centred title hero -->
   <section class="pt-hero pb-20" data-section="about-hero" data-reveal-section>
     <Container>
-      <h1 class="mb-12 text-center" data-reveal="title"><Highlight>{aboutHero.titleHighlight}</Highlight> {aboutHero.titleRest}</h1>
-      <p class="text-two-col" data-reveal="content">{aboutHero.intro}</p>
+      <h1 class="mb-12 text-center" data-reveal="title">
+        {aboutHero.titleStart} <Highlight>{aboutHero.titleHighlight}</Highlight>
+      </h1>
+      <p class="text-lead-muted mx-auto mb-10 max-w-[44rem] text-center" data-reveal="content">{aboutHero.intro}</p>
+      <div class="text-two-col" data-reveal="content">
+        {aboutHero.story.map((p) => <p class="mb-4 last:mb-0">{p}</p>)}
+      </div>
     </Container>
   </section>
 
-  <!-- 2. "Meet our team" [R]: pt80, centred, stroke words -->
+  <!-- 2. "Meet our team" -->
   <section class="pt-20" data-section="team-title" data-reveal-section>
-    <SectionTitle id="team-title" align="center" class="container-site" title={`${team.titleStart} `}><StrokeText>{team.titleStroke}</StrokeText></SectionTitle>
+    <SectionTitle id="team-title" align="center" class="container-site" title={`${team.titleStart} `}>
+      <StrokeText>{team.titleStroke}</StrokeText>
+    </SectionTitle>
   </section>
 
-  <!-- 3. Leadership: official names, roles, focus areas and portraits -->
+  <!-- 3. Leadership -->
   <LeadershipCards leaders={team.leaders} intro={team.intro} />
 
-  <!-- 4–5. "What we believe" dual marquee [R]: pt120 pb40 -->
+  <!-- 4–5. "What we believe" dual marquee -->
   <Marquee items={valuesMarquee} class="pt-20 pb-6 lg:pt-30 lg:pb-10" />
 
-  <!-- 6. Principle cards: full-width container, 2 columns from 576 px, 4 from 1200 px -->
-  <FeatureCards cards={values} label="What we believe" fluid columns={4} class="pb-20 lg:pb-30" />
+  <!-- 6. Principle cards -->
+  <FeatureCards cards={values} label="What we believe" fluid columns={4} class="pb-16 lg:pb-24" />
 
-  <!-- 7. Technology & AI: pastel step cards (title column + 2 × 2 ≥ 992 px) -->
-  <ProcessSteps section={technology.section} ariaId={technology.ariaId} titleStart={technology.titleStart} titleStroke={technology.titleStroke} intro={technology.intro} steps={technology.steps} />
+  <!-- 7. Numbers -->
+  <section class="py-16 lg:py-24" data-section="about-numbers" aria-labelledby="about-numbers-title" data-reveal-section>
+    <Container>
+      <SectionTitle id="about-numbers-title" align="center" title={numbersStrip.title} class="mb-12" />
+      <ul class="grid gap-6 md:grid-cols-3">
+        {numbersStrip.items.map((item, i) => (
+          <li class="glass flex flex-col justify-between gap-6 rounded-card p-8 text-center md:text-left" data-reveal="content">
+            <NumberBadge n={i + 1} />
+            <p class="font-heading text-h3 font-semibold text-white">{item}</p>
+          </li>
+        ))}
+      </ul>
+    </Container>
+  </section>
 
-  <!-- 8. Methodology panel → /services#framework -->
-  <EstimateCTA {...methodology} section="methodology" />
-
-  <!-- 9. Shared reviews carousel (sample placeholders, src/data/reviews.ts) -->
+  <!-- 8. Shared reviews carousel -->
   <ReviewsCarousel />
 </BaseLayout>

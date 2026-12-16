@@ -2,7 +2,7 @@
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import { site } from '../../config/site';
-import { contactForm as t, serviceOptions } from '../../data/contact';
+import { budgetOptions, contactForm as t, serviceOptions } from '../../data/contact';
 
 /**
  * Contact form [D: the reference has no contact form in the researched pages]. Native controls,
@@ -14,8 +14,8 @@ import { contactForm as t, serviceOptions } from '../../data/contact';
 interface Props {
   class?: string;
   /**
-   * full: /contactus (own title, budget field). compact: the Home section, which supplies its own
-   * heading (`labelledBy`), drops the optional budget field and may change the button and notices.
+   * full: /contactus (own title). compact: the Home section, which supplies its own heading
+   * (`labelledBy`) and may change the button and notices. Both carry the same fields.
    */
   variant?: 'full' | 'compact';
   /** id of an external heading that names the form (compact variant). */
@@ -42,11 +42,11 @@ const titleId = `${idPrefix}-form-title`;
 const f = t.fields;
 const connected = site.contactForm.enabled;
 
-type TextField = 'name' | 'email' | 'phone' | 'company' | 'budget';
+type TextField = 'name' | 'email' | 'phone' | 'company';
 const textFields: { key: TextField; type: 'text' | 'email' | 'tel'; required: boolean }[] = [
   { key: 'name', type: 'text', required: true },
+  { key: 'phone', type: 'tel', required: true },
   { key: 'email', type: 'email', required: true },
-  { key: 'phone', type: 'tel', required: false },
   { key: 'company', type: 'text', required: false },
 ];
 const id = (k: string) => `${idPrefix}-${k}`;
@@ -112,7 +112,7 @@ const describedBy = (k: string, hint?: string) => [hint && `${id(k)}-hint`, `${i
       })
     }
 
-    <!-- Service of interest: the ten /services categories -->
+    <!-- What do you need? -->
     <div class="contact-field" data-field>
       <label for={id('service')} class="contact-field__label">
         {f.service.label}<span class="contact-field__req" aria-hidden="true">*</span>
@@ -130,27 +130,23 @@ const describedBy = (k: string, hint?: string) => [hint && `${id(k)}-hint`, `${i
       </p>
     </div>
 
-    <!-- Budget: free text, no currency or price bands invented. Not in the compact variant. -->
-    {!compact && (
+    <!-- Budget bands (optional), beside "What do you need?" -->
     <div class="contact-field" data-field>
       <label for={id('budget')} class="contact-field__label">
         {f.budget.label}<span class="contact-field__opt">(optional)</span>
       </label>
-      <input
-        id={id('budget')}
-        name="budget"
-        type="text"
-        class="contact-field__control"
-        maxlength={f.budget.maxLength}
-        aria-describedby={describedBy('budget', f.budget.hint)}
-      />
-      <p id={`${id('budget')}-hint`} class="contact-field__hint">{f.budget.hint}</p>
+      <div class="contact-field__select">
+        <select id={id('budget')} name="budget" class="contact-field__control" aria-describedby={describedBy('budget')}>
+          <option value="" selected>{f.budget.placeholder}</option>
+          {budgetOptions.map((o) => <option value={o.value}>{o.label}</option>)}
+        </select>
+        <Icon name="arrow-down" size={18} class="contact-field__chevron" />
+      </div>
       <p class="contact-field__error" hidden>
         <Icon name="alert" size={18} class="shrink-0" />
         <span id={`${id('budget')}-error`} data-error-for="budget"></span>
       </p>
     </div>
-    )}
 
     <div class="contact-field contact-field--wide" data-field>
       <label for={id('message')} class="contact-field__label">
@@ -189,6 +185,9 @@ const describedBy = (k: string, hint?: string) => [hint && `${id(k)}-hint`, `${i
 
   <div class="contact-form__actions">
     <Button variant="primary" type="submit" label={submitLabel} data-form-submit />
+    <p class="contact-form__talk">
+      {t.talkPrompt} <a href={site.whatsapp.href} target="_blank" rel="noopener noreferrer">{site.whatsapp.display}<span class="sr-only"> (opens WhatsApp)</span></a>
+    </p>
   </div>
 
   <!-- Always in the DOM (a live region must exist before its text changes) -->

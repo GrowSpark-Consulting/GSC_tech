@@ -1,17 +1,16 @@
 import { describe, expect, it, vi } from 'vitest';
 import { isValidEmail, isValidPhone, validateContact, validateField, type ContactValues } from '../../src/scripts/contactValidation';
 import { submitContact } from '../../src/scripts/contactSubmit';
-import { contactClosing, contactDetails, contactForm, contactHero, serviceOptions } from '../../src/data/contact';
-import { services } from '../../src/data/services';
+import { budgetOptions, contactClosing, contactDetails, contactForm, contactHero, serviceOptions } from '../../src/data/contact';
 import { site } from '../../src/config/site';
 
-const opts = { services: serviceOptions.map((o) => o.value), messageMinLength: 20, messageMaxLength: 5000 };
+const opts = { services: serviceOptions.map((o) => o.value), budgets: budgetOptions.map((o) => o.value), messageMinLength: 20, messageMaxLength: 5000 };
 const valid: ContactValues = {
   name: 'Sam Example',
   email: 'sam@example.com',
-  phone: '',
+  phone: '+91 98765 43210',
   company: '',
-  service: 'web-development',
+  service: 'website',
   budget: '',
   message: 'We would like to rebuild our booking website.',
   consent: true,
@@ -22,9 +21,9 @@ describe('contact validation', () => {
     expect(validateContact(valid, opts)).toEqual({});
   });
 
-  it('requires name, email, service, message and consent', () => {
-    const errors = validateContact({ ...valid, name: '  ', email: '', service: '', message: '', consent: false }, opts);
-    expect(Object.keys(errors).sort()).toEqual(['consent', 'email', 'message', 'name', 'service']);
+  it('requires name, WhatsApp number, email, service, message and consent', () => {
+    const errors = validateContact({ ...valid, name: '  ', phone: '', email: '', service: '', message: '', consent: false }, opts);
+    expect(Object.keys(errors).sort()).toEqual(['consent', 'email', 'message', 'name', 'phone', 'service']);
   });
 
   it.each(['sam@example.com', 'first.last+tag@sub.example.co.uk', "o'neil@example.io", ' sam@example.com '])(
@@ -37,11 +36,12 @@ describe('contact validation', () => {
     (e) => expect(isValidEmail(e)).toBe(false),
   );
 
-  it('phone is optional but must look like a number when given', () => {
+  it('WhatsApp number is required and must look like a number', () => {
     expect(validateField('phone', valid, opts)).toBeUndefined();
+    expect(validateField('phone', { ...valid, phone: '' }, opts)).toMatch(/WhatsApp number/);
     for (const p of ['+44 20 7946 0000', '(555) 123-4567', '555.123.4567']) expect(isValidPhone(p)).toBe(true);
     for (const p of ['12345', 'call me', '+1 555 CALL NOW', '1234567890123456']) expect(isValidPhone(p)).toBe(false);
-    expect(validateField('phone', { ...valid, phone: 'abc' }, opts)).toMatch(/valid phone/);
+    expect(validateField('phone', { ...valid, phone: 'abc' }, opts)).toMatch(/valid WhatsApp number/);
   });
 
   it('service must be one of the listed options', () => {
@@ -56,7 +56,12 @@ describe('contact validation', () => {
 
   it('length limits on the optional text fields', () => {
     expect(validateField('company', { ...valid, company: 'x'.repeat(121) }, opts)).toBeDefined();
-    expect(validateField('budget', { ...valid, budget: 'x'.repeat(101) }, opts)).toBeDefined();
+  });
+
+  it('budget is optional and must be one of the listed bands', () => {
+    expect(validateField('budget', { ...valid, budget: '' }, opts)).toBeUndefined();
+    expect(validateField('budget', { ...valid, budget: 'under-25k' }, opts)).toBeUndefined();
+    expect(validateField('budget', { ...valid, budget: 'lots' }, opts)).toMatch(/from the list/);
   });
 });
 
@@ -95,24 +100,24 @@ describe('contact submission', () => {
 });
 
 describe('contact content integrity', () => {
-  it('offers the ten service categories plus "Not sure yet"', () => {
-    expect(serviceOptions.map((o) => o.label)).toEqual([...services.map((s) => s.title), 'Not sure yet']);
+  it('offers the "What do you need?" and budget options from the copy doc', () => {
+    expect(serviceOptions.map((o) => o.label)).toEqual(['Website', 'Online store', 'Mobile app', 'Web app or custom software', 'Not sure yet']);
+    expect(budgetOptions.map((o) => o.label)).toEqual(['Under ₹25,000', '₹25,000–₹75,000', '₹75,000–₹2,00,000', 'Above ₹2,00,000', 'Not sure']);
   });
 
-  it('lists exactly the official contact details (growsparkconsulting.com/contact/)', () => {
+  it('lists the Grow Spark Tech contact details from docs/growspark tech copy.md', () => {
     expect(contactDetails.items.map((i) => [i.label, i.value, i.href])).toEqual([
-      ['Email', 'info@growsparkconsulting.com', 'mailto:info@growsparkconsulting.com'],
-      ['Phone', '+91 63814 61106', 'tel:+916381461106'],
-      ['Location', 'Urapakkam, Chennai — 603211, India', undefined],
-      ['LinkedIn', 'Connect with Grow Spark', 'https://www.linkedin.com/company/growsparkconsulting'],
-      ['Instagram', '@growsparkconsulting', 'https://www.instagram.com/growsparkconsulting/'],
+      ['WhatsApp (fastest)', '+91 83040 49275', "https://wa.me/918304049275?text=Hi%20Grow%20Spark%20Tech%2C%20I'd%20like%20a%20quote%20for%20a%20website%2Fapp%20for%20my%20business."],
+      ['Call us', '+91 83040 49275', 'tel:+918304049275'],
+      ['Email', 'info@growspark.tech', 'mailto:info@growspark.tech'],
+      ['Office', 'Urapakkam, Chennai 603211, Tamil Nadu, India', undefined],
+      ['Working hours', 'Mon–Sat, 9:30 AM – 7:00 PM IST (international calls scheduled in your time zone)', undefined],
     ]);
-    // No other email address or phone number appears in the visible copy
+    // Only info@growspark.tech appears in the visible copy
     const copy = JSON.stringify({ contactHero, contactDetails, contactClosing, contactForm }, (_k, v) =>
       typeof v === 'number' ? undefined : v);
-    expect(copy.match(/[a-z0-9.+-]+@[a-z0-9-]+\.[a-z.]+/gi) ?? []).toEqual(['info@growsparkconsulting.com', 'info@growsparkconsulting.com']);
-    expect(copy).not.toMatch(/\b(mon|tue|wed|thu|fri|sat|sun)[a-z]*\b|\b\d{1,2}(am|pm)\b|opening hours/i);
-    expect(copy).not.toMatch(/[$€£]|certified|award|guarantee|within \w+ hours/i);
+    expect(copy.match(/[a-z0-9.+-]+@[a-z0-9-]+\.[a-z.]+/gi) ?? []).toEqual(['info@growspark.tech', 'info@growspark.tech']);
+    expect(copy).not.toMatch(/[$€£]|certified|award|guarantee/i);
   });
 
   it('the success message exists only for a confirmed delivery', () => {

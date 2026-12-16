@@ -1,5 +1,5 @@
 ---
-/** Projects listing (page-specifications.md §3). Records: src/data/projects.ts (two verified case studies, the rest labelled placeholders). */
+/** Projects listing (/projects). Hero & SEO: docs/growspark tech copy.md. Records: src/data/projects.ts. */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
 import Highlight from '../components/ui/Highlight.astro';
@@ -9,7 +9,7 @@ import ReviewsCarousel from '../components/sections/ReviewsCarousel.astro';
 import { projectsPage } from '../data/projects';
 ---
 
-<BaseLayout title="Projects">
+<BaseLayout title="Projects" metaTitle={projectsPage.seo.title} description={projectsPage.seo.description} footerCta={projectsPage.closingCta}>
   <!-- 1. Hero [R]: 256 px top, pb80, left H1 with the squiggle under the last word, lime glow -->
   <section class="relative pt-hero pb-12 lg:pb-20" data-section="projects-hero" data-reveal-section>
     <GlowBlob color="lime" size="16rem" class="top-[22%] right-[18%]" />
@@ -22,6 +22,6 @@ import { projectsPage } from '../data/projects';
   <!-- 2. Filter bar + grid + Load more [R] -->
   <ProjectsFilter />
 
-  <!-- 3. Shared reviews carousel (sample placeholders, src/data/reviews.ts) -->
+  <!-- 3. Shared reviews carousel -->
   <ReviewsCarousel />
 </BaseLayout>

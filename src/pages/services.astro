@@ -1,37 +1,50 @@
 ---
 /**
- * Services overview (/services). The reference has no such page (page-specifications.md covers
- * only /services/web-design and /services/logo-design), so the layout is our proposal [D], built
- * from verified reference parts: centred title hero, outline + solid headings, glass cards,
- * pastel process cards. The footer's CTA is the page's conversion CTA. Content: src/data/services.ts
- * (official offerings and the Grow Spark Business Transformation Framework™, sources noted there).
+ * Services hub (/services). Content: docs/growspark tech copy.md ("Services page").
+ * Preserves the existing Services layout: centred hero -> ServiceCards -> OutcomesList ("Included
+ * with every project") -> FAQ -> closing CTA in the footer panel.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Button from '../components/ui/Button.astro';
 import Container from '../components/ui/Container.astro';
 import Highlight from '../components/ui/Highlight.astro';
 import GlowBlob from '../components/ui/GlowBlob.astro';
 import ServiceCards from '../components/sections/ServiceCards.astro';
-import ProcessSteps from '../components/sections/ProcessSteps.astro';
-import ReviewsCarousel from '../components/sections/ReviewsCarousel.astro';
-import { process, services, servicesHero, servicesOverview } from '../data/services';
+import OutcomesList from '../components/sections/OutcomesList.astro';
+import FAQ from '../components/sections/FAQ.astro';
+import {
+  includedWithEveryProject,
+  services,
+  servicesClosingCta,
+  servicesFaq,
+  servicesHero,
+  servicesOverview,
+  servicesSeo,
+} from '../data/services';
 ---
 
-<BaseLayout title="Services">
-  <!-- 1. Centred title hero [R: services/about pages]: 256 px top, squiggle under the first word, subtle lime glow -->
+<BaseLayout title="Services" metaTitle={servicesSeo.title} description={servicesSeo.description} footerCta={servicesClosingCta}>
+  <!-- 1. Centred title hero -->
   <section class="relative pt-hero pb-16 lg:pb-20" data-section="services-hero" data-reveal-section>
     <GlowBlob color="lime" size="14rem" class="top-[30%] left-[12%]" />
     <Container class="text-center">
-      <h1 class="mx-auto max-w-[16ch]" data-reveal="title"><Highlight>{servicesHero.titleHighlight}</Highlight> {servicesHero.titleRest}</h1>
-      <p class="text-lead-muted mx-auto mt-10 max-w-[40rem]" data-reveal="content">{servicesHero.intro}</p>
+      <h1 class="mx-auto max-w-[18ch]" data-reveal="title">
+        <Highlight>{servicesHero.titleHighlight}</Highlight> {servicesHero.titleRest}
+      </h1>
+      <p class="text-lead-muted mx-auto mt-10 max-w-[42rem]" data-reveal="content">{servicesHero.intro}</p>
+      <div class="mt-10 flex flex-wrap justify-center gap-4" data-reveal="content">
+        <Button variant="primary" href={servicesHero.primary.href} label={servicesHero.primary.label} external={servicesHero.primary.external} />
+        <Button variant="outline" href={servicesHero.secondary.href} label={servicesHero.secondary.label} />
+      </div>
     </Container>
   </section>
 
-  <!-- 2. Services overview: 10 cards, 2 columns from 768 px [D] -->
+  <!-- 2. Service cards: 4 core services linking to their dedicated detail pages -->
   <ServiceCards {...servicesOverview} items={services} />
 
-  <!-- 3. How we work: the five-phase Grow Spark Business Transformation Framework™ (anchor #framework) -->
-  <ProcessSteps id={process.id} titleStart={process.titleStart} titleStroke={process.titleStroke} intro={process.intro} steps={process.steps} />
-  <!-- 4. Shared reviews carousel (sample placeholders, src/data/reviews.ts) -->
-  <ReviewsCarousel />
-  <!-- The site-wide footer CTA ("Ready to start your project?") closes the page; no second CTA here. -->
+  <!-- 3. Included with every project -->
+  <OutcomesList {...includedWithEveryProject} section="services-included" />
+
+  <!-- 4. Services FAQ -->
+  <FAQ {...servicesFaq} section="services-faq" />
 </BaseLayout>

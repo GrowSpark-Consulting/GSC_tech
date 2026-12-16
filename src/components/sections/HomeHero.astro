@@ -13,8 +13,15 @@ import { hero } from '../../data/home';
   <GlowBlob color="lime" size="22rem" class="top-1/3 right-[12%]" />
   <SocialRail />
   <Container>
-    <h1 class="max-w-[58rem] text-balance" data-reveal="title">{hero.titleStart} <Highlight>{hero.titleHighlight}</Highlight></h1>
-    <p class="text-lead-muted mt-8 max-w-[34rem]" data-reveal="content">{hero.lead}</p>
-    <div class="mt-10" data-reveal="content"><Button variant="primary" href={hero.cta.href} label={hero.cta.label} /></div>
+    <p class="text-sm font-semibold tracking-wide text-lime uppercase" data-reveal="content">{hero.eyebrow}</p>
+    <h1 class="mt-6 max-w-[58rem] text-balance" data-reveal="title">{hero.titleStart} <Highlight>{hero.titleHighlight}</Highlight></h1>
+    <p class="text-lead-muted mt-8 max-w-[40rem]" data-reveal="content">{hero.lead}</p>
+    <div class="mt-10 flex flex-wrap items-center gap-4" data-reveal="content">
+      <Button variant="primary" href={hero.primary.href} label={hero.primary.label} external={hero.primary.external} />
+      <Button variant="outline" href={hero.secondary.href} label={hero.secondary.label} />
+    </div>
+    <ul class="hero-trust mt-10" aria-label="At a glance" data-reveal="content">
+      {hero.trust.map((t) => <li>{t}</li>)}
+    </ul>
   </Container>
 </section>

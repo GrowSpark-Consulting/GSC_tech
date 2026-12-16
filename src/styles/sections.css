@@ -32,10 +32,99 @@
   /* ---------- Services rows ---------- */
   .services-row { display: block; padding-block: 3rem; transition: background-color 0.25s; }
   .services-row:hover, .services-row:focus-visible { background: var(--color-hover-row); }
+  /* Stacked rows: number and arrow line up with the title below 992 px, centred above it. */
+  .services-row__inner--stacked { align-items: flex-start; }
+  .services-row__inner--stacked > :first-child { padding-top: 0.9em; }
+  .services-row__inner--stacked > .btn { margin-top: 0.25rem; }
+  @media (min-width: 992px) {
+    .services-row__inner--stacked { align-items: center; }
+    .services-row__inner--stacked > :first-child { padding-top: 0; }
+    .services-row__inner--stacked > .btn { margin-top: 0; }
+  }
+  /* Title, one line and price stacked; price moves beside the arrow from 992 px. */
+  .services-row__body {
+    display: grid;
+    flex: 1;
+    gap: 0.75rem;
+    min-width: 0;
+  }
+  .services-row__text {
+    max-width: 44rem;
+    font-size: clamp(1rem, 0.95rem + 0.2vw, 1.125rem);
+    font-weight: 300;
+    line-height: 1.6;
+    color: rgb(255 255 255 / 0.75);
+    transition: color 0.25s;
+  }
+  .services-row:hover .services-row__text { color: var(--color-white); }
+  .services-row__price {
+    font-family: var(--font-heading);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--color-lime);
+    text-transform: uppercase;
+  }
+  @media (min-width: 992px) {
+    .services-row__body { grid-template-columns: minmax(0, 1fr) auto; column-gap: 3rem; align-items: center; }
+    .services-row__body > h3 { grid-column: 1; }
+    .services-row__text { grid-column: 1; }
+    .services-row__price { grid-column: 2; grid-row: 1 / span 2; white-space: nowrap; }
+  }
+
+  /* ---------- Home hero trust strip ---------- */
+  .hero-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--color-white);
+  }
+  .hero-trust li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.55rem 1.1rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.08);
+    border: 1px solid rgb(255 255 255 / 0.22);
+    -webkit-backdrop-filter: blur(4px);
+    backdrop-filter: blur(4px);
+  }
+  .hero-trust li::before {
+    content: '';
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-lime);
+    flex: none;
+  }
+
+  /* ---------- "Which one" cards: line under the grid ---------- */
+  .feature-cards__footnote { font-weight: 300; line-height: 1.6; color: rgb(255 255 255 / 0.85); }
+  .feature-cards__footnote a {
+    font-weight: 600;
+    color: var(--color-lime);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.2em;
+  }
+  .feature-cards__footnote a:hover { text-decoration-thickness: 2px; }
+
+  /* ---------- Steps inside the dark CTA panel (Home "How it works") ---------- */
+  .cta-steps { display: grid; gap: 1.75rem; }
+  .cta-steps__item { display: flex; align-items: baseline; gap: 1.25rem; }
+  .cta-steps__title {
+    font-family: var(--font-heading);
+    font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.625rem);
+    line-height: 1.25;
+  }
 
   /* ---------- Outcomes (Home) ---------- */
   .outcomes__item { display: flex; align-items: baseline; gap: 1.25rem; padding-block: 1.75rem; }
   .outcomes__title { font-family: var(--font-heading); font-size: clamp(1.25rem, 1.05rem + 0.6vw, 1.625rem); line-height: 1.25; }
+  .outcomes__text { display: block; margin-top: 0.5rem; font-weight: 300; line-height: 1.6; color: rgb(255 255 255 / 0.75); }
 
   /* ---------- Testimonials ---------- */
   .testimonials__row {

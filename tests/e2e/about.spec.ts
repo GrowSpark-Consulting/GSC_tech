@@ -9,9 +9,15 @@ const consent = (page: Page) =>
 test('sections render in the documented order', async ({ page }) => {
   await page.goto('/about-us');
   expect(await page.$$eval('main [data-section]', (els) => els.map((e) => e.getAttribute('data-section')))).toEqual([
-    'about-hero', 'team-title', 'leadership', 'marquee', 'features', 'technology', 'methodology', 'reviews',
+    'about-hero',
+    'team-title',
+    'leadership',
+    'marquee',
+    'features',
+    'about-numbers',
+    'reviews',
   ]);
-  await expect(page.locator('h1')).toHaveText('About us');
+  await expect(page.locator('h1')).toHaveText('About Grow Spark Tech');
   await expect(page.locator('h1 .highlight, h1 [class*="highlight"]').first()).toBeVisible();
   await expect(page.locator('[data-section="team-title"] h2')).toHaveText('Meet our team');
 });
@@ -46,19 +52,20 @@ test('principles: "What we believe" marquee + four pastel cards (4 columns at 14
   await expect(page.locator('[data-section="marquee"]')).toHaveAttribute('aria-label', /What we believe/);
   const cards = page.locator('[data-section="features"] li');
   await expect(cards.locator('h3')).toHaveText([
-    'Execution Is The Strategy', 'Diagnose Before You Prescribe', 'Technology Serves The Business', 'Results Should Be Verifiable',
+    'Business first, technology second',
+    'Plain words, always',
+    'Promises we keep',
+    'Honest advice',
   ]);
   const tops = await cards.evaluateAll((els) => els.map((e) => (e as HTMLElement).offsetTop));
   expect(new Set(tops).size).toBe({ desktop: 1, tablet: 2, mobile: 4 }[info.project.name]!);
   await expect(page.locator('[data-section="features"]')).toHaveAttribute('aria-label', 'What we believe');
 });
 
-test('technology & AI and methodology', async ({ page }) => {
+test('numbers strip displays the three company highlights', async ({ page }) => {
   await page.goto('/about-us');
-  await expect(page.locator('[data-section="technology"] h3')).toHaveText([
-    'AI Agents & Automation', 'Cloud & Enterprise Systems', 'Modern Software Engineering', 'Legacy Modernization',
-  ]);
-  await expect(page.locator('[data-section="methodology"]')).toContainText('Grow Spark Business Transformation Framework™');
+  await expect(page.locator('[data-section="about-numbers"]')).toContainText('150+ projects delivered');
+  await expect(page.locator('[data-section="about-numbers"]')).toContainText('6 months free support on every project');
 });
 
 test('navigation: "about us" is the active link; header and footer links reach the page', async ({ page }) => {

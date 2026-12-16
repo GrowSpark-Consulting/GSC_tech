@@ -8,7 +8,8 @@
 interface Props {
   label?: string;
   title: string;
-  items: string[];
+  /** Plain titles, or a title with a short line after it. */
+  items: (string | { title: string; text: string })[];
   /** Section hook and heading id prefix (default "outcomes"). */
   section?: string;
   /** Columns from 992 px (default 3; 2 suits a list of four). */
@@ -25,7 +26,14 @@ const { label, title, items, section = 'outcomes', columns = 3 } = Astro.props;
       {items.map((item, i) => (
         <li class="outcomes__item divider-b" data-reveal="content" data-outcome>
           <span class="text-sm font-semibold text-lime" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-          <span class="outcomes__title">{item}</span>
+          {typeof item === 'string' ? (
+            <span class="outcomes__title">{item}</span>
+          ) : (
+            <span>
+              <span class="outcomes__title block">{item.title}</span>
+              <span class="outcomes__text">{item.text.charAt(0).toUpperCase() + item.text.slice(1)}</span>
+            </span>
+          )}
         </li>
       ))}
     </ol>

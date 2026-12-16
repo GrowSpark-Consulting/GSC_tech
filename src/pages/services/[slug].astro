@@ -1,0 +1,108 @@
+---
+/**
+ * Service detail pages (/services/website-development, /services/ecommerce-development,
+ * /services/mobile-app-development, /services/web-app-development).
+ * Content: docs/growspark tech copy.md.
+ */
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/ui/Button.astro';
+import Container from '../../components/ui/Container.astro';
+import Highlight from '../../components/ui/Highlight.astro';
+import GlowBlob from '../../components/ui/GlowBlob.astro';
+import LogoStrip from '../../components/sections/LogoStrip.astro';
+import OutcomesList from '../../components/sections/OutcomesList.astro';
+import ProcessSteps from '../../components/sections/ProcessSteps.astro';
+import FAQ from '../../components/sections/FAQ.astro';
+import { serviceDetails, type ServiceDetail } from '../../data/services';
+import { site } from '../../config/site';
+
+export function getStaticPaths() {
+  return serviceDetails.map((service) => ({
+    params: { slug: service.slug },
+    props: { service },
+  }));
+}
+
+interface Props {
+  service: ServiceDetail;
+}
+const { service } = Astro.props;
+---
+
+<BaseLayout title={service.hero.titleHighlight} metaTitle={service.seo.title} description={service.seo.description} footerCta={service.closingCta}>
+  <!-- 1. Hero -->
+  <section class="relative pt-hero pb-16 lg:pb-20" data-section="service-hero" data-reveal-section>
+    <GlowBlob color="lime" size="14rem" class="top-[30%] left-[12%]" />
+    <Container class="text-center">
+      <div class="mb-8" data-reveal="content">
+        <Button variant="arrow" direction="left" href="/services" ariaLabel="Back to all services" />
+      </div>
+      <h1 class="mx-auto max-w-[18ch]" data-reveal="title">
+        {service.hero.titleStart} <Highlight>{service.hero.titleHighlight}</Highlight>
+        {service.hero.titleRest ? ` ${service.hero.titleRest}` : ''}
+      </h1>
+      <p class="text-lead-muted mx-auto mt-10 max-w-[44rem]" data-reveal="content">{service.hero.intro}</p>
+      <div class="mt-10 flex flex-wrap justify-center gap-4" data-reveal="content">
+        <Button variant="primary" href={site.whatsapp.href} label="Chat on WhatsApp" external />
+        <Button variant="outline" href="/contactus" label="Get a free quote" />
+      </div>
+    </Container>
+  </section>
+
+  <!-- 2. Why / Context -->
+  <section class="py-12 lg:py-16" data-section="service-why" data-reveal-section>
+    <Container>
+      <div class="mx-auto max-w-[48rem]" data-reveal="content">
+        <h2 class="text-h2 mb-6">{service.whySection.title}</h2>
+        {service.whySection.paragraphs?.map((p) => (
+          <p class="text-lead-muted mb-4">{p}</p>
+        ))}
+        {service.whySection.bullets && (
+          <ul class="mt-6 space-y-3 text-white/80">
+            {service.whySection.bullets.map((b) => (
+              <li class="flex items-start gap-3">
+                <span class="mt-2 h-2 w-2 shrink-0 rounded-full bg-lime" aria-hidden="true" />
+                <span>{b}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    </Container>
+  </section>
+
+  <!-- 3. What you get -->
+  <OutcomesList {...service.whatYouGet} section="service-deliverables" />
+
+  <!-- 4. Types / Solutions -->
+  {service.typesSection.pairs ? (
+    <section class="py-16 lg:py-20" data-section="service-types" data-reveal-section>
+      <Container>
+        <h2 class="text-h2 mb-10" data-reveal="title">{service.typesSection.title}</h2>
+        <div class="grid gap-4 md:grid-cols-2" data-reveal="content">
+          {service.typesSection.pairs.map((pair) => (
+            <div class="glass rounded-card p-6">
+              <p class="text-sm text-white/70">{pair.need}</p>
+              <p class="mt-2 font-heading text-lg font-semibold text-lime">{pair.solution}</p>
+            </div>
+          ))}
+        </div>
+      </Container>
+    </section>
+  ) : (
+    <LogoStrip logos={service.typesSection.items} title={service.typesSection.title} section="service-types" />
+  )}
+
+  <!-- 5. Pricing & timeline -->
+  <ProcessSteps
+    section="service-pricing"
+    ariaId="service-pricing-title"
+    titleStart="Cost &"
+    titleStroke="timeline"
+    intro="Clear pricing and realistic delivery timelines agreed before work begins."
+    steps={service.pricingAndTimeline}
+  />
+
+  <!-- 6. FAQ -->
+  <FAQ {...service.faq} section="service-faq" />
+</BaseLayout>

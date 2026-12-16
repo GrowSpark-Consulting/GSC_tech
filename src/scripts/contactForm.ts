@@ -33,9 +33,13 @@ export function initContactForm(form: HTMLFormElement): void {
   const services = [...form.querySelectorAll<HTMLOptionElement>('select[name="service"] option')]
     .map((o) => o.value)
     .filter(Boolean);
+  const budgets = [...form.querySelectorAll<HTMLOptionElement>('select[name="budget"] option')]
+    .map((o) => o.value)
+    .filter(Boolean);
   const message = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
   const opts = {
     services,
+    budgets: budgets.length ? budgets : undefined,
     messageMinLength: Number(message?.dataset.minLength ?? 20),
     messageMaxLength: message?.maxLength && message.maxLength > 0 ? message.maxLength : 5000,
   };

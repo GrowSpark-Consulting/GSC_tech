@@ -20,13 +20,19 @@ import Header from '../components/layout/Header.astro';
 import SiteFooter from '../components/layout/SiteFooter.astro';
 import CookieBar from '../components/layout/CookieBar.astro';
 
+import type { FooterCta } from '../components/layout/SiteFooter.astro';
+
 interface Props {
   title: string;
+  /** Full <title> as written in the SEO copy; replaces "{title} | {brand}". */
+  metaTitle?: string;
   description?: string;
   noindex?: boolean;
+  /** Page-specific closing call to action in the footer (default: site.footerCta). */
+  footerCta?: FooterCta;
 }
-const { title, description = site.seo.defaultDescription, noindex = false } = Astro.props;
-const fullTitle = `${title} | ${site.brand.name}`;
+const { title, metaTitle, description = site.seo.defaultDescription, noindex = false, footerCta } = Astro.props;
+const fullTitle = metaTitle ?? `${title} | ${site.brand.name}`;
 const canonicalPath = normalizePath(Astro.url.pathname);
 const canonicalUrl = Astro.site ? new URL(canonicalPath, Astro.site).toString() : undefined;
 ---
@@ -59,7 +65,7 @@ const canonicalUrl = Astro.site ? new URL(canonicalPath, Astro.site).toString() 
     <main id="wrap" tabindex="-1" class="relative overflow-x-clip outline-none">
       <slot />
     </main>
-    <SiteFooter />
+    <SiteFooter cta={footerCta} />
     <CookieBar />
     <script>
       import { initMotion } from '../scripts/motion';

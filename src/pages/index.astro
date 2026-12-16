@@ -1,12 +1,9 @@
 ---
 /**
- * Home page. Section order follows page-specifications.md §1, with the content slots now holding
- * the official company content (src/data/home.ts → src/data/company.ts, sources named there):
- * projects (verified case studies first) → "What we do" → outcomes → industries → Build / Transform /
- * Scale → methodology → Why Grow Spark. The placeholder testimonials and client logos were removed:
- * none have been approved.
- * 2026-12-15: a centred contact form sits between the hero and Latest projects, and the shared
- * reviews carousel (sample placeholders, clearly labelled) closes the page before the footer.
+ * Home page. Content and section order: docs/growspark tech copy.md ("Home page", §1–12):
+ * hero → quote form → recent work → services → what changes → industries → which one →
+ * how we work → why Grow Spark Tech → reviews (only with 3+ real reviews) → FAQ → closing CTA
+ * (in the footer panel).
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import SectionTitle from '../components/ui/SectionTitle.astro';
@@ -18,25 +15,31 @@ import OutcomesList from '../components/sections/OutcomesList.astro';
 import LogoStrip from '../components/sections/LogoStrip.astro';
 import FeatureCards from '../components/sections/FeatureCards.astro';
 import EstimateCTA from '../components/sections/EstimateCTA.astro';
+import ServiceCards from '../components/sections/ServiceCards.astro';
 import FAQ from '../components/sections/FAQ.astro';
 import HomeContact from '../components/sections/HomeContact.astro';
 import ReviewsCarousel from '../components/sections/ReviewsCarousel.astro';
-import { featureCards, industries, latestProjects, marquee, methodology, outcomes, projects, services, servicesIntro, why } from '../data/home';
+import { closingCta, faq, featureCards, industries, latestProjects, marquee, methodology, outcomes, projects, reviewsMinimum, seo, services, servicesHead, why } from '../data/home';
+import { reviews } from '../data/reviews';
+
+/** "Show real Google reviews only … Hide this section until you have at least 3." */
+const showReviews = reviews.filter((r) => !r.placeholder && r.publicationApproved).length >= reviewsMinimum;
 ---
 
-<BaseLayout title="Home">
+<BaseLayout title="Home" metaTitle={seo.title} description={seo.description} footerCta={closingCta}>
   <HomeHero />
   <HomeContact />
   <section class="pt-10 pb-20" data-section="projects" data-reveal-section>
-    <SectionTitle class="container-site mb-12" title={latestProjects.title} action={{ href: latestProjects.allHref, label: `${latestProjects.allLabel} (${projects.length})` }} />
+    <SectionTitle class="container-site mb-12" title={latestProjects.title} action={{ href: latestProjects.allHref, label: latestProjects.allLabel }} />
     <div class="container-fluid-site"><ProjectGrid projects={projects} limit={6} /></div>
   </section>
   <Marquee items={marquee} />
-  <ServicesList items={services} intro={servicesIntro} />
+  <ServicesList items={services} title={servicesHead.title} intro={servicesHead.intro} />
   <OutcomesList {...outcomes} />
-  <LogoStrip logos={industries.items} title={industries.title} section="industries" />
-  <FeatureCards {...featureCards} />
+  <LogoStrip logos={industries.items} title={industries.title} intro={industries.intro} section="industries" />
+  <FeatureCards {...featureCards} columns={4} />
   <EstimateCTA {...methodology} section="methodology" />
-  <FAQ {...why} section="why" />
-  <ReviewsCarousel />
+  <ServiceCards titleStart={why.title} intro={why.intro} items={why.items.map((w) => ({ title: w.title, description: w.text }))} section="why" columns={3} />
+  {showReviews && <ReviewsCarousel />}
+  <FAQ {...faq} section="faq" />
 </BaseLayout>

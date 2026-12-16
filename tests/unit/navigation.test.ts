@@ -46,17 +46,17 @@ describe('navigation', () => {
     expect(footerNav.navigation.map((l) => l.label)).toEqual(['Home', 'Services', 'Projects', 'About us', 'Contact us', 'Blog']);
     expect(mainNav.some((l) => 'href' in l && l.href === '/blog')).toBe(false);
   });
-  it('footer services point at existing cards on /services', () => {
+  it('footer services point at the four service pages', () => {
     expect(footerNav.services.map((l) => l.label)).toEqual([
-      'Business Transformation Strategy', 'AI Agents & Automation', 'CRM & ERP Implementation',
-      'Custom Software Development', 'Marketing Strategy & Customer Acquisition',
+      'Website Development',
+      'Ecommerce Development',
+      'Mobile App Development',
+      'Web Application Development',
     ]);
-    const ids = new Set(services.map((s) => s.id));
-    expect(footerNav.services).toHaveLength(5);
+    const hrefs = new Set(services.map((s) => s.href));
+    expect(footerNav.services).toHaveLength(4);
     for (const l of footerNav.services) {
-      const [path, hash] = l.href.split('#');
-      expect(path).toBe('/services');
-      expect(ids.has(hash)).toBe(true);
+      expect(hrefs.has(l.href)).toBe(true);
     }
   });
 });

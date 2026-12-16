@@ -57,6 +57,18 @@ export const site = {
     grain: true,
   },
 
+  /**
+   * WhatsApp and phone for Grow Spark Tech (docs/growspark tech copy.md, "Global elements").
+   * `href` opens WhatsApp with the pre-filled message from the copy doc.
+   */
+  whatsapp: {
+    display: '+91 83040 49275',
+    tel: 'tel:+918304049275',
+    href:
+      'https://wa.me/918304049275?text=' +
+      encodeURIComponent("Hi Grow Spark Tech, I'd like a quote for a website/app for my business."),
+  },
+
   /** Closing call to action shown in every footer. Wording from the official site's closing CTA. */
   footerCta: {
     title: 'Ready to Transform Your Business?',

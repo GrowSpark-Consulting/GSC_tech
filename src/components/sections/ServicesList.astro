@@ -4,19 +4,36 @@ import BackgroundVideo from '../ui/BackgroundVideo.astro';
 import { site } from '../../config/site';
 /** Services rows [R components §4.5]: divider token rules, lime number, H3 at h2 size, lime arrow circle, hover row bg.
  * Background: the `services` loop centred behind the list [R: the original's fish video sits in this section]. */
-interface Props { items: { n: string; title: string; href: string }[]; intro?: string }
-const { items, intro } = Astro.props;
+interface Props {
+  items: { n: string; title: string; href: string; text?: string; price?: string }[];
+  title?: string;
+  intro?: string;
+}
+const { items, title, intro } = Astro.props;
 ---
 
-<section class="track-clip relative" data-section="services" aria-label="Services" data-reveal-section>
-  {intro && <div class="container-site pb-12"><p class="text-lead-muted max-w-[48rem]" data-reveal="content">{intro}</p></div>}
+<section class="track-clip relative" data-section="services" aria-label={title ? undefined : 'Services'} aria-labelledby={title ? 'services-title' : undefined} data-reveal-section>
+  {(title || intro) && (
+    <div class="container-site pb-12">
+      {title && <h2 id="services-title" data-reveal="title">{title}</h2>}
+      {intro && <p class:list={['text-lead-muted max-w-[48rem]', title && 'mt-6']} data-reveal="content">{intro}</p>}
+    </div>
+  )}
   <ul>
     {items.map((s, i) => (
       <li class:list={['divider-b', i === 0 && 'divider-t']} data-reveal="content">
         <a href={s.href} class="services-row">
-          <span class="container-site flex items-center gap-6 sm:gap-12">
-            <span class="text-sm font-semibold text-lime">{s.n}</span>
-            <h3 class="flex-1 text-h2">{s.title}</h3>
+          <span class:list={['container-site flex gap-6 sm:gap-12', s.text || s.price ? 'services-row__inner--stacked' : 'items-center']}>
+            <span class="w-6 shrink-0 text-sm font-semibold text-lime tabular-nums">{s.n}</span>
+            {s.text || s.price ? (
+              <span class="services-row__body">
+                <h3 class="text-h2">{s.title}</h3>
+                {s.text && <span class="services-row__text">{s.text}</span>}
+                {s.price && <span class="services-row__price">{s.price}</span>}
+              </span>
+            ) : (
+              <h3 class="flex-1 text-h2">{s.title}</h3>
+            )}
             <span class="btn btn--arrow btn--arrow-right" aria-hidden="true"><span class="btn__circle"><ArrowIcon class="btn__arrow" /></span></span>
           </span>
         </a>

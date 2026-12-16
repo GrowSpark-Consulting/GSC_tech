@@ -31,13 +31,12 @@ export const mainNav: NavItem[] = [
   { label: 'contact', href: '/contactus' },
 ];
 
-/** Services shown in the footer column: anchors to their cards on the /services overview. */
+/** Services shown in the footer column: links to the four dedicated service pages. */
 const footerServiceIds = [
-  'business-transformation-strategy',
-  'ai-agents-and-automation',
-  'crm-and-erp-implementation',
-  'custom-software-development',
-  'marketing-strategy-and-customer-acquisition',
+  'website-development',
+  'ecommerce-development',
+  'mobile-app-development',
+  'web-app-development',
 ];
 
 /** Footer columns [R structure]. */
@@ -54,7 +53,7 @@ export const footerNav = {
   services: footerServiceIds.map((id) => {
     const s = services.find((x) => x.id === id);
     if (!s) throw new Error(`footerNav: unknown service id "${id}"`);
-    return { label: s.title, href: `/services#${s.id}` };
+    return { label: s.title, href: s.href };
   }) satisfies NavLink[],
 };
 

@@ -9,17 +9,20 @@
  * set the form validates but never claims that a message was sent. The consent label has no
  * privacy-policy link: this site has no policy page, and the official /privacy/ returns 404.
  */
-import { contactInfo } from './company';
-import { services } from './services';
+import { site } from '../config/site';
+
+export const contactSeo = {
+  title: 'Contact Grow Spark Tech | Free Project Quote',
+  description:
+    'WhatsApp, call or email us for a free quote. Get a clear plan, fixed price and delivery date within 24 hours.',
+};
 
 export const contactHero = {
-  titleStart: "Let's",
-  titleHighlight: 'talk',
-  titleRest: 'about your next project',
-  /** First sentence: official Contact subheading. */
+  titleStart: 'Contact',
+  titleHighlight: 'Grow Spark Tech',
+  titleRest: '',
   intro:
-    "Let's talk about what's next. Tell us about your business, the challenge you are trying to solve and where you are today, " +
-    'and we will use it to prepare for our first conversation.',
+    "Tell us about your business and what you need. You'll get a clear plan, a fixed price and a delivery date within 24 hours. Free, no obligation.",
 };
 
 export interface SelectOption {
@@ -27,35 +30,50 @@ export interface SelectOption {
   label: string;
 }
 
-/** Service of interest: the ten categories from /services, plus an explicit "not sure" choice. */
+/** "What do you need?" (docs/growspark tech copy.md, Home §2 Quote form). */
 export const serviceOptions: SelectOption[] = [
-  ...services.map((s) => ({ value: s.id, label: s.title })),
+  { value: 'website', label: 'Website' },
+  { value: 'online-store', label: 'Online store' },
+  { value: 'mobile-app', label: 'Mobile app' },
+  { value: 'web-app', label: 'Web app or custom software' },
   { value: 'not-sure', label: 'Not sure yet' },
 ];
 
+/** Budget bands (docs/growspark tech copy.md, Home §2 Quote form). Optional. */
+export const budgetOptions: SelectOption[] = [
+  { value: 'under-25k', label: 'Under ₹25,000' },
+  { value: '25k-75k', label: '₹25,000–₹75,000' },
+  { value: '75k-2l', label: '₹75,000–₹2,00,000' },
+  { value: 'above-2l', label: 'Above ₹2,00,000' },
+  { value: 'not-sure', label: 'Not sure' },
+];
+
+/** Quote form: the same fields, button and success message on Home and /contactus. */
 export const contactForm = {
-  title: 'Send us a message',
+  title: 'Get a free quote for your project',
   requiredNote: 'Fields marked with an asterisk (*) are required.',
   fields: {
-    name: { label: 'Full name', autocomplete: 'name', maxLength: 100 },
-    email: { label: 'Work email', autocomplete: 'email', maxLength: 254, hint: 'We will only use it to reply to you.' },
-    phone: { label: 'Phone number', autocomplete: 'tel', maxLength: 30 },
-    company: { label: 'Company name', autocomplete: 'organization', maxLength: 120 },
-    service: { label: 'Service of interest', placeholder: 'Choose a service' },
-    /** Free text on purpose: no currency or price bands have been agreed, so none are invented. */
-    budget: { label: 'Approximate budget', maxLength: 100, hint: 'A rough range is enough.' },
+    name: { label: 'Your name', autocomplete: 'name', maxLength: 100 },
+    phone: { label: 'WhatsApp number', autocomplete: 'tel', maxLength: 30, hint: "We'll message you here first" },
+    email: { label: 'Email', autocomplete: 'email', maxLength: 254 },
+    company: { label: 'Business name', autocomplete: 'organization', maxLength: 120 },
+    service: { label: 'What do you need?', placeholder: 'Choose one' },
+    budget: { label: 'Budget', placeholder: 'Choose a range' },
     message: {
-      label: 'Project description',
+      label: 'Tell us about your project',
       minLength: 20,
       maxLength: 5000,
-      hint: 'What are you looking to build or improve, and is there a timeline?',
+      hint: 'What does your business do, and what do you want the website or app to do for you?',
     },
     consent: {
-      label: 'I agree that the details I share here may be used to respond to my enquiry.',
+      label: 'I agree that Grow Spark Tech can contact me about this enquiry.',
     },
   },
-  submitLabel: 'Send message',
+  submitLabel: 'Send my request',
   sendingLabel: 'Sending',
+  /** Under the button: WhatsApp alternative. */
+  talkPrompt: 'Prefer to talk? WhatsApp us at',
+  reassurance: "Your details stay private. We'll only use them to reply to your enquiry.",
   /** Shown in the form while no delivery service is connected (site.contactForm.enabled === false). */
   pendingNotice:
     'Online sending is not connected yet, so this form cannot deliver messages. You can still check your details here; please use the contact details on this page to reach us.',
@@ -63,7 +81,7 @@ export const contactForm = {
     invalid: 'Please check the highlighted fields.',
     notConfigured:
       'Your message has not been sent. Online sending is not connected yet. Please use the contact details on this page instead.',
-    sent: 'Thank you. Your message has been sent.',
+    sent: "Thank you! We've received your request. We'll get back to you within 24 hours. Want a faster reply? Message us on WhatsApp.",
     failed: 'Your message could not be sent. Please try again, or use the contact details on this page.',
   },
 };
@@ -80,18 +98,16 @@ export interface ContactDetail {
 }
 
 export const contactDetails = {
-  /** Official heading: "Other ways to reach us directly". */
   title: 'Other ways to reach us',
-  intro: 'Prefer email or a call? You can reach us directly.',
+  intro: 'Message us any time on WhatsApp, call us or send an email.',
   pendingLabel: 'To be confirmed',
   items: [
-    { label: 'Email', icon: 'mail', value: contactInfo.email.value, href: contactInfo.email.href },
-    { label: 'Phone', icon: 'phone', value: contactInfo.phone.value, href: contactInfo.phone.href },
-    { label: 'Location', icon: 'map-pin', value: contactInfo.location.value },
-    { label: 'LinkedIn', icon: 'linkedin', value: 'Connect with Grow Spark', href: contactInfo.socials.linkedin, external: true },
-    { label: 'Instagram', icon: 'instagram', value: '@growsparkconsulting', href: contactInfo.socials.instagram, external: true },
+    { label: 'WhatsApp (fastest)', icon: 'phone', value: site.whatsapp.display, href: site.whatsapp.href, external: true },
+    { label: 'Call us', icon: 'phone', value: site.whatsapp.display, href: 'tel:+918304049275' },
+    { label: 'Email', icon: 'mail', value: 'info@growspark.tech', href: 'mailto:info@growspark.tech' },
+    { label: 'Office', icon: 'map-pin', value: 'Urapakkam, Chennai 603211, Tamil Nadu, India' },
+    { label: 'Working hours', icon: 'map-pin', value: 'Mon–Sat, 9:30 AM – 7:00 PM IST (international calls scheduled in your time zone)' },
   ] as ContactDetail[],
-  source: contactInfo.source,
 };
 
 /** Closing CTA: a different next step from the footer's "Request Business Assessment", which points back here. */

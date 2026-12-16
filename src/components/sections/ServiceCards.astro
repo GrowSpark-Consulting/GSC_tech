@@ -1,37 +1,51 @@
 ---
 import Badge from '../ui/Badge.astro';
+import Button from '../ui/Button.astro';
 import SectionTitle from '../ui/SectionTitle.astro';
 import StrokeText from '../ui/StrokeText.astro';
 import type { Service } from '../../data/services';
 /**
  * Services overview grid [D: the reference has no overview page]. Glass cards built from the
  * reference vocabulary: outline numeral (stroke text), H3, muted body, pill tags.
- * 1 column, 2 from 768 px. Cards are not links (no detail pages), so hover is purely visual:
- * the numeral fills lime and the glass brightens.
+ * 1 column, 2 from 768 px. When `href` is provided, renders a text CTA button inside the card.
  */
 interface Props {
   titleStart: string;
-  titleStroke: string;
-  items: Service[];
+  titleStroke?: string;
+  /** Line under the title. */
+  intro?: string;
+  /** Category, tags and link are optional (Home "Why" cards carry only a title and a line). */
+  items: (Pick<Service, 'title' | 'description'> & Partial<Pick<Service, 'id' | 'n' | 'category' | 'tags' | 'href' | 'ctaLabel'>>)[];
+  section?: string;
+  /** 3 columns from 992 px (default: 2 from 768 px). */
+  columns?: 2 | 3;
 }
-const { titleStart, titleStroke, items } = Astro.props;
+const { titleStart, titleStroke, intro, items, section = 'services-overview', columns = 2 } = Astro.props;
 ---
 
-<section class="pt-10 pb-20 lg:pb-30" data-section="services-overview" aria-labelledby="services-overview-title" data-reveal-section>
+<section class="pt-10 pb-20 lg:pb-30" data-section={section} aria-labelledby={`${section}-title`} data-reveal-section>
   <div class="container-site">
-    <SectionTitle id="services-overview-title" title={`${titleStart} `} class="mb-12"><StrokeText>{titleStroke}</StrokeText></SectionTitle>
-    <ol class="service-grid" data-service-grid>
-      {items.map((s) => (
+    <SectionTitle id={`${section}-title`} title={titleStroke ? `${titleStart} ` : titleStart} class={intro ? 'mb-6' : 'mb-12'}>{titleStroke && <StrokeText>{titleStroke}</StrokeText>}</SectionTitle>
+    {intro && <p class="text-lead-muted mb-12 max-w-[40rem]" data-reveal="content">{intro}</p>}
+    <ol class:list={['service-grid', columns === 3 && 'service-grid--3']} data-service-grid>
+      {items.map((s, i) => (
         <li id={s.id} class="service-card glass" data-reveal="content" data-service-card>
           <div class="service-card__head">
-            <span class="service-card__n" aria-hidden="true">{s.n}</span>
-            <span class="service-card__category">{s.category}</span>
+            <span class="service-card__n" aria-hidden="true">{s.n ?? String(i + 1).padStart(2, '0')}</span>
+            {s.category && <span class="service-card__category">{s.category}</span>}
           </div>
           <h3 class="service-card__title">{s.title}</h3>
           <p class="service-card__text">{s.description}</p>
-          <ul class="service-card__tags" aria-label={`${s.title} focus areas`}>
-            {s.tags.map((t) => <li><Badge variant="app" label={t} /></li>)}
-          </ul>
+          {s.tags && (
+            <ul class="service-card__tags" aria-label={`${s.title} focus areas`}>
+              {s.tags.map((t) => <li><Badge variant="app" label={t} /></li>)}
+            </ul>
+          )}
+          {s.href && (
+            <div class="mt-6">
+              <Button variant="text" href={s.href} label={s.ctaLabel ?? 'Learn more'} />
+            </div>
+          )}
         </li>
       ))}
     </ol>

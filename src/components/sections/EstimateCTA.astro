@@ -5,7 +5,17 @@ import type { IconName } from '../ui/icons';
 import StrokeText from '../ui/StrokeText.astro';
 /** CTA panel [R components §4.9: estimate panel]: dark 20 px panel; left H2 + outline CTA + icon note; right paragraph.
  * On Home it presents the methodology (`section="methodology"`, icon `layers`). */
-interface Props { titleStart: string; titleStroke: string; button: { label: string; href: string }; duration: string; text: string; icon?: IconName; section?: string }
+interface Props {
+  titleStart: string;
+  titleStroke: string;
+  button?: { label: string; href: string };
+  duration?: string;
+  /** Right column: a paragraph, or numbered steps. */
+  text?: string;
+  steps?: { title: string; text: string }[];
+  icon?: IconName;
+  section?: string;
+}
 const p = Astro.props;
 ---
 
@@ -14,12 +24,28 @@ const p = Astro.props;
     <div class="grid gap-10 rounded-card bg-surface p-8 sm:p-12 lg:grid-cols-2 lg:items-center lg:p-16" data-reveal="content">
       <div>
         <h2>{p.titleStart} <StrokeText>{p.titleStroke}</StrokeText></h2>
-        <div class="mt-8 flex flex-wrap items-center gap-6">
-          <Button variant="outline" href={p.button.href} label={p.button.label} />
-          <span class="flex items-center gap-2 text-base font-normal"><Icon name={p.icon ?? 'clock'} size={22} /> {p.duration}</span>
-        </div>
+        {(p.button || p.duration) && (
+          <div class="mt-8 flex flex-wrap items-center gap-6">
+            {p.button && <Button variant="outline" href={p.button.href} label={p.button.label} />}
+            {p.duration && <span class="flex items-center gap-2 text-base font-normal"><Icon name={p.icon ?? 'clock'} size={22} /> {p.duration}</span>}
+          </div>
+        )}
       </div>
-      <p class="font-normal">{p.text}</p>
+      {p.steps ? (
+        <ol class="cta-steps">
+          {p.steps.map((s, i) => (
+            <li class="cta-steps__item" data-step>
+              <span class="w-6 shrink-0 text-sm font-semibold text-lime tabular-nums" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+              <span>
+                <h3 class="cta-steps__title">{s.title}</h3>
+                <p class="mt-2 font-normal">{s.text}</p>
+              </span>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p class="font-normal">{p.text}</p>
+      )}
     </div>
   </div>
 </section>

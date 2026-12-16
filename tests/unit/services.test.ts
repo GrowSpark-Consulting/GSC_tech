@@ -1,48 +1,51 @@
 import { describe, expect, it } from 'vitest';
-import { process, services } from '../../src/data/services';
+import { includedWithEveryProject, serviceDetails, services, servicesFaq } from '../../src/data/services';
 
-describe('services overview data', () => {
-  it('lists the 10 official offerings in order, numbered 01–10', () => {
+describe('services hub and detail data', () => {
+  it('lists the 4 core services in order, numbered 01–04', () => {
     expect(services.map((s) => s.title)).toEqual([
-      'Business Transformation Strategy',
-      'AI Agents & Automation',
-      'CRM & ERP Implementation',
-      'Cloud & Enterprise Systems',
-      'Custom Software Development',
-      'Web Development',
-      'SaaS Product Development',
+      'Website Development',
+      'Ecommerce Development',
       'Mobile App Development',
-      'Legacy Modernization',
-      'Marketing Strategy & Customer Acquisition',
+      'Web Application Development',
     ]);
-    expect(services.map((s) => s.id)).toContain('ai-agents-and-automation');
-    expect(new Set(services.map((s) => s.id)).size).toBe(10);
-    expect(services.map((s) => s.n)).toEqual(['01', '02', '03', '04', '05', '06', '07', '08', '09', '10']);
+    expect(services.map((s) => s.id)).toEqual([
+      'website-development',
+      'ecommerce-development',
+      'mobile-app-development',
+      'web-app-development',
+    ]);
+    expect(services.map((s) => s.n)).toEqual(['01', '02', '03', '04']);
+    expect(services.map((s) => s.href)).toEqual([
+      '/services/website-development',
+      '/services/ecommerce-development',
+      '/services/mobile-app-development',
+      '/services/web-app-development',
+    ]);
   });
 
-  it('gives every service a category, a concise description and 1–3 tags', () => {
+  it('gives every service a starting price, description, tags and CTA', () => {
     for (const s of services) {
-      expect(s.category.length).toBeGreaterThan(0);
-      expect(s.description.length).toBeGreaterThan(60);
-      expect(s.description.length).toBeLessThanOrEqual(170);
-      expect(s.tags.length).toBeGreaterThanOrEqual(1);
-      expect(s.tags.length).toBeLessThanOrEqual(3);
+      expect(s.category).toMatch(/^From ₹/);
+      expect(s.description.length).toBeGreaterThan(30);
+      expect(s.tags.length).toBeGreaterThanOrEqual(4);
+      expect(s.ctaLabel.length).toBeGreaterThan(0);
     }
   });
 
-  it('makes no unverifiable claims (numbers, percentages, prices, years, certifications)', () => {
-    const copy = [
-      ...services.flatMap((s) => [s.description, ...s.tags]),
-      ...process.steps.map((s) => s.text),
-      process.intro,
-    ].join(' ');
-    expect(copy).not.toMatch(/\d/);
-    expect(copy).not.toMatch(/[%$€£]|certified|certification|award|partner|years of|guarantee|clients? (include|such as)/i);
+  it('includes the 6 project guarantees and 4 hub FAQs', () => {
+    expect(includedWithEveryProject.items).toHaveLength(6);
+    expect(servicesFaq.items).toHaveLength(4);
   });
 
-  it('"How we work" is the official five-phase framework, with its exact name', () => {
-    expect(process.steps.map((s) => s.title)).toEqual(['Discover', 'Diagnose', 'Design', 'Deploy', 'Drive']);
-    expect(process.intro).toContain('Grow Spark Business Transformation Framework™');
-    expect(process.id).toBe('framework');
+  it('provides a complete detail page record for every service slug', () => {
+    expect(serviceDetails.map((d) => d.slug).sort()).toEqual(services.map((s) => s.id).sort());
+    for (const d of serviceDetails) {
+      expect(d.seo.title.length).toBeLessThanOrEqual(60);
+      expect(d.seo.description.length).toBeLessThanOrEqual(160);
+      expect(d.whatYouGet.items.length).toBeGreaterThanOrEqual(6);
+      expect(d.pricingAndTimeline).toHaveLength(2);
+      expect(d.faq.items.length).toBeGreaterThanOrEqual(4);
+    }
   });
 });

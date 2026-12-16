@@ -25,6 +25,7 @@
  * Deviation: the reference spells "Cars & Vehicules"; the label here is corrected to "Cars & Vehicles".
  */
 import type { Project } from './home';
+import { site } from '../config/site';
 
 export const PROJECT_TYPES = ['Strategy & Transformation', 'Standard', 'Custom', 'Logo', 'Photography'] as const;
 export const PROJECT_APPS = ['Website', 'Ecommerce', 'Blog', 'Events', 'Portal', 'Jobs', 'Appointments', 'Ordering Platform'] as const;
@@ -81,12 +82,22 @@ export const TAXONOMIES = [
 export type TaxonomyKey = (typeof TAXONOMIES)[number]['key'];
 
 export const projectsPage = {
-  title: 'Dive into our',
-  titleHighlight: 'projects',
-  /** First sentence: official /case-studies/ hero. */
-  intro:
-    "We'd rather show you the method than promise you the outcome. " +
-    'Each documented engagement follows the same path: problem, assessment, strategy, implementation and outcome.',
+  seo: {
+    title: 'Our Work: Websites, Apps & Online Stores',
+    description:
+      "See websites, mobile apps and online stores we've built for 150+ businesses in India and around the world.",
+  },
+  title: 'Our Work: Websites, Apps and Online Stores',
+  titleHighlight: "We've Built",
+  intro: '150+ projects for businesses in India and around the world. Here are a few.',
+  closingCta: {
+    title: 'Your business could be our next success story.',
+    text: 'Tell us what you need on WhatsApp.',
+    buttons: [
+      { label: 'Chat on WhatsApp', href: site.whatsapp.href, external: true, variant: 'primary' as const },
+      { label: 'Get a free quote', href: '/contactus', variant: 'outline' as const },
+    ],
+  },
   allLabel: 'All projects',
   searchLabel: 'Search a project',
   searchPlaceholder: 'e.g. kitchen',

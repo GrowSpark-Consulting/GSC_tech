@@ -21,6 +21,8 @@ export type ContactErrors = Partial<Record<ContactField, string>>;
 export interface ValidationOptions {
   /** Allowed `service` values. */
   services: readonly string[];
+  /** Allowed `budget` values (empty is always allowed: the field is optional). */
+  budgets?: readonly string[];
   messageMinLength?: number;
   messageMaxLength?: number;
 }
@@ -55,28 +57,33 @@ export function validateField(field: ContactField, values: ContactValues, opts: 
   switch (field) {
     case 'name': {
       const v = values.name.trim();
-      if (!v) return 'Please enter your full name.';
+      if (!v) return 'Please enter your name.';
       if (v.length > 100) return 'Please shorten your name to 100 characters or fewer.';
       return undefined;
     }
     case 'email': {
       const v = values.email.trim();
-      if (!v) return 'Please enter your work email address.';
+      if (!v) return 'Please enter your email address.';
       if (!isValidEmail(v)) return 'Please enter a valid email address, for example name@company.com.';
       return undefined;
     }
     case 'phone': {
       const v = values.phone.trim();
-      if (v && !isValidPhone(v)) return 'Please enter a valid phone number, or leave this field empty.';
+      if (!v) return 'Please enter your WhatsApp number.';
+      if (!isValidPhone(v)) return 'Please enter a valid WhatsApp number, for example +91 98765 43210.';
       return undefined;
     }
     case 'company':
-      return values.company.trim().length > 120 ? 'Please shorten the company name to 120 characters or fewer.' : undefined;
+      return values.company.trim().length > 120 ? 'Please shorten the business name to 120 characters or fewer.' : undefined;
     case 'service':
-      if (!values.service) return 'Please choose the service you are interested in.';
+      if (!values.service) return 'Please choose what you need.';
       return opts.services.includes(values.service) ? undefined : 'Please choose a service from the list.';
-    case 'budget':
-      return values.budget.trim().length > 100 ? 'Please shorten the budget to 100 characters or fewer.' : undefined;
+    case 'budget': {
+      const v = values.budget.trim();
+      if (!v) return undefined;
+      if (opts.budgets) return opts.budgets.includes(v) ? undefined : 'Please choose a budget from the list.';
+      return v.length > 100 ? 'Please shorten the budget to 100 characters or fewer.' : undefined;
+    }
     case 'message': {
       const v = values.message.trim();
       if (!v) return 'Please describe your project.';
@@ -90,7 +97,7 @@ export function validateField(field: ContactField, values: ContactValues, opts: 
 }
 
 /** Field order matches the form, so the first error is the first invalid field on screen. */
-export const CONTACT_FIELDS: ContactField[] = ['name', 'email', 'phone', 'company', 'service', 'budget', 'message', 'consent'];
+export const CONTACT_FIELDS: ContactField[] = ['name', 'phone', 'email', 'company', 'service', 'budget', 'message', 'consent'];
 
 export function validateContact(values: ContactValues, opts: ValidationOptions): ContactErrors {
   const errors: ContactErrors = {};

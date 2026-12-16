@@ -11,7 +11,16 @@ import { footerNav } from '../../data/navigation';
  * bottom-right of the whole footer and behind the panel, as in the original [R videos.scss].
  * The language bar is omitted until i18n exists (Phase 11).
  */
-const { footerCta, contact, socials, media } = site;
+export interface FooterCta {
+  title: string;
+  text?: string;
+  buttons: { label: string; href: string; external?: boolean; variant?: 'primary' | 'outline' }[];
+}
+interface Props {
+  cta?: FooterCta;
+}
+const { contact, socials, media } = site;
+const cta: FooterCta = Astro.props.cta ?? { title: site.footerCta.title, buttons: [{ ...site.footerCta.button }] };
 const columns = [
   { title: 'Navigation', links: footerNav.navigation },
   { title: 'Services', links: footerNav.services },
@@ -21,8 +30,15 @@ const columns = [
 <footer id="bottom" class="relative mt-0 overflow-x-clip">
   <div class="footer-panel px-6 pt-20 sm:px-12 lg:px-24 lg:pt-24">
     <div class="flex flex-col items-center gap-12 text-center lg:flex-row lg:items-start lg:justify-between lg:text-left">
-      <h2 class="text-h2 lg:max-w-[28rem]">{footerCta.title}</h2>
-      <Button variant="primary" href={footerCta.button.href} label={footerCta.button.label} class="shrink-0" />
+      <div class:list={[cta.text ? 'lg:max-w-[40rem]' : 'lg:max-w-[28rem]']}>
+        <h2 class="text-h2">{cta.title}</h2>
+        {cta.text && <p class="text-lead-muted mt-6">{cta.text}</p>}
+      </div>
+      <div class="flex shrink-0 flex-wrap justify-center gap-4">
+        {cta.buttons.map((b, i) => (
+          <Button variant={b.variant ?? (i === 0 ? 'primary' : 'outline')} href={b.href} label={b.label} external={b.external} />
+        ))}
+      </div>
     </div>
 
     <hr class="footer-rule mt-20" />

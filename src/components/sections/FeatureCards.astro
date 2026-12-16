@@ -11,6 +11,10 @@ import ScriptNote from '../ui/ScriptNote.astro';
 interface Props {
   titleStart?: string;
   titleHighlight?: string;
+  /** Line under the title. */
+  intro?: string;
+  /** Line under the cards, with one inline link. */
+  footnote?: { before: string; link: { label: string; href: string }; after: string };
   note?: string;
   label?: string;
   fluid?: boolean;
@@ -19,7 +23,7 @@ interface Props {
   /** Four cards (About principles): 2 columns from 576 px, 4 from 1200 px. Default: 3 columns ≥ 992. */
   columns?: 3 | 4;
 }
-const { titleStart, titleHighlight, note, label, fluid = false, class: className = 'pt-20 pb-20', cards, columns = 3 } = Astro.props;
+const { titleStart, titleHighlight, intro, footnote, note, label, fluid = false, class: className = 'pt-20 pb-20', cards, columns = 3 } = Astro.props;
 const hasTitle = Boolean(titleStart || titleHighlight);
 const fills = ['bg-lavender', 'bg-lime', 'bg-mint'];
 ---
@@ -28,10 +32,11 @@ const fills = ['bg-lavender', 'bg-lime', 'bg-mint'];
   <Container size={fluid ? 'fluid' : 'default'}>
     {hasTitle && (
       <div class="relative inline-block">
-        <h2 class="max-w-[28rem]" data-reveal="title">{titleStart} <Highlight>{titleHighlight}</Highlight></h2>
+        <h2 class:list={['text-balance', columns === 4 ? 'max-w-[52rem]' : 'max-w-[28rem]']} data-reveal="title">{titleStart} <Highlight>{titleHighlight}</Highlight></h2>
         {note && <ScriptNote text={note} rotate={15} arrow="curved" arrowSide="end" class="absolute -top-10 left-full ml-4 hidden w-max sm:inline-flex" />}
       </div>
     )}
+    {intro && <p class="text-lead-muted mt-6 max-w-[40rem]" data-reveal="content">{intro}</p>}
     <ul class:list={['grid gap-6', columns === 4 ? 'sm:grid-cols-2 xl:grid-cols-4' : 'lg:grid-cols-3', hasTitle && 'mt-12']}>
       {cards.map((c, i) => (
         <li class={`${fills[i % 3]} rounded-card p-8 text-black`} data-reveal="content">
@@ -41,5 +46,10 @@ const fills = ['bg-lavender', 'bg-lime', 'bg-mint'];
         </li>
       ))}
     </ul>
+    {footnote && (
+      <p class="feature-cards__footnote mt-10 max-w-[48rem]" data-reveal="content">
+        {footnote.before}<a href={footnote.link.href} target="_blank" rel="noopener noreferrer">{footnote.link.label}<span class="sr-only"> (opens WhatsApp)</span></a>{footnote.after}
+      </p>
+    )}
   </Container>
 </section>

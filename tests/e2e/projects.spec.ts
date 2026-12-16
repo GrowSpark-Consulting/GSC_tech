@@ -22,8 +22,8 @@ test('hero, sections and navigation', async ({ page }) => {
   expect(await page.$$eval('main [data-section]', (els) => els.map((e) => e.getAttribute('data-section')))).toEqual([
     'projects-hero', 'projects-list', 'reviews',
   ]);
-  await expect(page.locator('h1')).toHaveText('Dive into our projects');
-  await expect(page.locator('h1 .highlight')).toHaveText('projects');
+  await expect(page.locator('h1')).toHaveText("Our Work: Websites, Apps and Online Stores We've Built");
+  await expect(page.locator('h1 .highlight')).toHaveText("We've Built");
   const active = await page.locator('header a[aria-current="page"]').allTextContents();
   expect(active.map((t) => t.trim().toLowerCase())).toContain('projects');
 });
