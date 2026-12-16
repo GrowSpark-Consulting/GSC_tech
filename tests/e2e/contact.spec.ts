@@ -69,7 +69,7 @@ test('empty submit: required errors shown, linked and announced; focus moves to 
   for (const name of ['company', 'budget']) {
     await expect(form(page).locator(`[name="${name}"]`)).not.toHaveAttribute('aria-invalid');
   }
-  await expect(page.getByLabel('Your name')).toHaveAccessibleDescription('Please enter your full name.');
+  await expect(page.getByLabel('Your name')).toHaveAccessibleDescription('Please enter your name.');
 });
 
 test('email format, phone format, message length and consent are validated', async ({ page }) => {
@@ -81,7 +81,7 @@ test('email format, phone format, message length and consent are validated', asy
   await page.getByLabel(/I agree that Grow Spark Tech/).uncheck();
   await page.getByRole('button', { name: 'Send my request' }).click();
   await expect(page.locator('#contact-email-error')).toHaveText(/valid email address/);
-  await expect(page.locator('#contact-phone-error')).toHaveText(/valid phone number/);
+  await expect(page.locator('#contact-phone-error')).toHaveText(/valid WhatsApp number/);
   await expect(page.locator('#contact-message-error')).toHaveText(/at least 20 characters/);
   await expect(page.locator('#contact-consent-error')).toHaveText(/confirm/);
   await expect(page.getByLabel('WhatsApp number')).toBeFocused();
@@ -209,11 +209,11 @@ test('no overflow, console errors or serious a11y issues (also with errors shown
   expect(await serious()).toEqual([]);
   await page.screenshot({ path: `${OUT}/contact-${info.project.name}.png`, fullPage: true });
 
-  await page.getByRole('button', { name: 'Send message' }).click();
+  await page.getByRole('button', { name: 'Send my request' }).click();
   expect(await serious()).toEqual([]);
   await page.locator('#contact-form').screenshot({ path: `${OUT}/contact-errors-${info.project.name}.png` });
   await fillValid(page);
-  await page.getByRole('button', { name: 'Send message' }).click();
+  await page.getByRole('button', { name: 'Send my request' }).click();
   await expect(status(page)).toContainText('has not been sent');
   await page.locator('#contact-form').screenshot({ path: `${OUT}/contact-not-sent-${info.project.name}.png` });
   expect(errors).toEqual([]);
