@@ -11,8 +11,11 @@ interface Props {
   study: CaseStudy;
   imageAlt: string;
   sourceLabel?: string;
+  /** The project's real screenshot: replaces the first single image placeholder. */
+  image?: { src: string; alt: string; width: number; height: number };
 }
-const { study, imageAlt, sourceLabel = 'Source' } = Astro.props;
+const { study, imageAlt, sourceLabel = 'Source', image } = Astro.props;
+const firstSingle = study.blocks.findIndex((b) => b.kind === 'image' && b.layout === 'single');
 ---
 
 <div class="case-study" data-section="project-body" data-placeholder={study.placeholder ? '' : undefined}>
@@ -38,6 +41,8 @@ const { study, imageAlt, sourceLabel = 'Source' } = Astro.props;
                   </div>
                 ))}
               </div>
+            ) : image && i === firstSingle ? (
+              <img class="case-media__shot" src={image.src} alt={image.alt} width={image.width} height={image.height} data-reveal="content" />
             ) : (
               <div class="case-media__image" role="img" aria-label={imageAlt} data-reveal="content" data-placeholder>
                 <span aria-hidden="true">{imageAlt}</span>

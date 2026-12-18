@@ -1,34 +1,45 @@
 /**
- * Projects listing data.
+ * Projects listing data: the 12 Grow Spark Consulting projects supplied for the portfolio (2026-12-18;
+ * Nenjam Matrimony added third, after Chelliah Website).
+ * Display names of the three CRMs were set by the client: Sales & Marketing CRM, HR & People CRM,
+ * Project Management CRM (originally Sales n CRM, HR n People, Project Management App).
+ * Copy is used exactly as supplied. Nothing else is claimed: no dates, hours, metrics, technologies or
+ * testimonials. Live URLs and home-page screenshots (public/media/projects, as supplied by the client)
+ * were supplied for BoutiqueWare, Chelliah Website, McCarthy Website and McCarthy Tech (2026-12-18), plus a
+ * screenshot (no URL) for Sales & Marketing CRM, HR & People CRM, mbiz.online and Spark Agent. Where the brief gave only a minimal description
+ * (mbiz.online, Water Vita) the record stays minimal. HR & People CRM is shown as a platform foundation
+ * in development ("timeline: In development"), with no claims of finished HR modules.
+ * The other projects keep the shared, labelled image placeholder until screenshots are supplied.
  *
- * VERIFIED RECORDS (2): the two engagements published as case studies on the official website,
- * https://www.growsparkconsulting.com/case-studies/ (read 2026-12-14):
- * - Cloud Kitchen (Food & Beverage): /case-studies/cloud-kitchen/
- * - Water Manufacturer (Manufacturing & Distribution): /case-studies/water-manufacturer/
- * Their copy is a faithful summary of the official pages, with every qualifier kept ("reported",
- * "approximate", "under the assumptions tested"). No client names, logos or screenshots exist, so
- * none are shown; their images stay neutral placeholders.
- *
- * NOT PUBLISHED: the official "Founder Dependency" case study is labelled "Illustrative case study ...
- * not a claim about an actual client", so it is not presented as an engagement here. The brief's
- * "E-commerce & D2C" (women's fashion) case does not exist on the official site: the only related
- * material is the white paper "Revenue Without Profit" (/rnd/revenue-without-profit/), which has no
- * client engagement, so no project record was created for it.
- *
- * PLACEHOLDER RECORDS (12): neutral stand-ins named "Placeholder project <name>", flagged
- * `placeholder: true` and rendered with `data-placeholder`. They are layout samples, not client work.
- *
- * Taxonomy: this is the Projects filter's own taxonomy, kept separate from the company's official
- * industry list (src/data/company.ts `industries`). It started from the reference filter (4 types,
- * 7 apps, 20 industries) and gained one type and one app for the verified records.
+ * Taxonomy (the filter's own, separate from src/data/company.ts `industries`):
+ * - type ("Type of project") = the project's category, as supplied;
+ * - app (shown as "Tags") = the project's tags, as supplied;
+ * - industry = only where the description states it (tailoring/boutique → Apparel); otherwise empty.
  * Counts are NEVER copied from anywhere: they are calculated from these records at build time.
  * Deviation: the reference spells "Cars & Vehicules"; the label here is corrected to "Cars & Vehicles".
  */
 import type { Project } from './home';
 import { site } from '../config/site';
 
-export const PROJECT_TYPES = ['Strategy & Transformation', 'Standard', 'Custom', 'Logo', 'Photography'] as const;
-export const PROJECT_APPS = ['Website', 'Ecommerce', 'Blog', 'Events', 'Portal', 'Jobs', 'Appointments', 'Ordering Platform'] as const;
+export const PROJECT_TYPES = [
+  'Corporate Website',
+  'Technology Platform',
+  'Business Software',
+  'HR & People Platform',
+  'Business Management Software',
+  'SaaS Website',
+  'Business Platform',
+  'AI & Automation',
+  'Business Website / Platform',
+  'Matrimony App / Mobile Application',
+] as const;
+/** The supplied project tags, in first-use order. Stored under the filter's `app` key, labelled "Tags". */
+export const PROJECT_APPS = [
+  'Corporate', 'Web Design', 'Responsive', 'Technology', 'Software', 'Web', 'CRM', 'Sales Automation', 'Analytics',
+  'HR Tech', 'Platform Architecture', 'Project Management', 'Workflow', 'SaaS', 'CMS', 'SEO', 'Business Management',
+  'Tailoring', 'Operations', 'Landing Page', 'Pricing', 'Business Platform', 'AI', 'WhatsApp', 'Automation',
+  'Business', 'Digital Solutions', 'Matrimony', 'Flutter', 'Mobile App', 'Membership', 'Razorpay', 'Agent Portal',
+] as const;
 export const PROJECT_INDUSTRIES = [
   'Art',
   'Food & Restaurant',
@@ -61,11 +72,11 @@ export interface ProjectRecord extends Project {
   id: string;
   /** Short numeric id: `/projects/<number>` redirects to `/projects/<slug>` [R: `/projects/32` → `/projects/lago-32`]. */
   number: number;
-  /** The client's live site ("Visit website" button). Placeholders have none, so the button isn't rendered. */
+  /** The client's live site ("Visit website" button on the detail page); omitted when none was supplied. */
   websiteUrl?: string;
   /** The project's own case study; until one is supplied the shared placeholder is shown. */
   caseStudy?: CaseStudy;
-  /** false only for records backed by an official case study (see the header). */
+  /** true only for layout samples; every current record is a real project (false). */
   placeholder: boolean;
   type: ProjectType[];
   app: ProjectApp[];
@@ -75,7 +86,7 @@ export interface ProjectRecord extends Project {
 /** Taxonomy keys used by the filter, in the order the filter bar shows them [R]. */
 export const TAXONOMIES = [
   { key: 'type', label: 'Type of project', values: PROJECT_TYPES, color: 'lavender' },
-  { key: 'app', label: 'App used', values: PROJECT_APPS, color: 'mint' },
+  { key: 'app', label: 'Tags', values: PROJECT_APPS, color: 'mint' },
   { key: 'industry', label: 'Industries', values: PROJECT_INDUSTRIES, color: 'lime' },
 ] as const;
 
@@ -100,57 +111,17 @@ export const projectsPage = {
   },
   allLabel: 'All projects',
   searchLabel: 'Search a project',
-  searchPlaceholder: 'e.g. kitchen',
+  searchPlaceholder: 'e.g. CRM',
   pageSize: 6,
   emptyTitle: 'No project found',
   resetLabel: 'Reset filters',
 };
 
-/** Placeholder names. "Alpha" and "Golf" were retired when the verified records took their places. */
-const NAMES = [
-  'Bravo', 'Charlie', 'Delta', 'Echo', 'Foxtrot',
-  'Hotel', 'India', 'Juliett', 'Kilo', 'Lima', 'Mike', 'November',
-];
-
-/** [type, apps, industries] per placeholder, chosen so every taxonomy value has at least one project. */
-const TAGS: [ProjectType, ProjectApp[], ProjectIndustry[]][] = [
-  ['Custom', ['Website', 'Ecommerce', 'Portal'], ['Apparel', 'Jewel Design', 'Furniture Design']],
-  ['Standard', ['Website', 'Appointments'], ['Health & Medical']],
-  ['Custom', ['Website', 'Blog', 'Events'], ['Art', 'Leisure & Events']],
-  ['Standard', ['Website', 'Jobs'], ['Construction', 'Real Estate']],
-  ['Logo', ['Website'], ['Business']],
-  ['Standard', ['Website', 'Events', 'Appointments'], ['Travel & Tourism']],
-  ['Photography', ['Website', 'Blog'], ['Sport & Fitness']],
-  ['Custom', ['Website', 'Portal', 'Jobs'], ['Technology & Gaming', 'Software']],
-  ['Standard', ['Website', 'Ecommerce'], ['Cars & Vehicles']],
-  ['Standard', ['Website', 'Blog', 'Events'], ['Education', 'Non-Profit']],
-  ['Logo', ['Website'], ['Energy']],
-  ['Custom', ['Website', 'Portal', 'Blog'], ['Science']],
-];
-
-const desc =
-  'Project description placeholder. Replace this text with a short summary of the project, the goals it set out to reach and the work that was delivered for it.';
-
-const placeholders: Omit<ProjectRecord, 'number'>[] = NAMES.map((n, i) => {
-  const [type, app, industry] = TAGS[i];
-  return {
-    id: `placeholder-${n.toLowerCase()}`,
-    slug: `placeholder-project-${n.toLowerCase()}`,
-    name: `Placeholder project ${n}`,
-    hours: '00',
-    type: [type],
-    app,
-    industry,
-    description: desc,
-    placeholder: true,
-  };
-});
-
-/** Verified records first, then the placeholders; `number` drives the /projects/<n> redirects. */
-export const projects: ProjectRecord[] = [...verifiedProjects(), ...placeholders].map((p, i) => ({ ...p, number: i + 1 }));
+/** `number` drives the /projects/<n> redirects. */
+export const projects: ProjectRecord[] = portfolioProjects().map((p, i) => ({ ...p, number: i + 1 }));
 
 /**
- * Project detail page (page-specifications.md §4), structured like the reference case study:
+ * Project detail page (page-specifications.md §4). The shared placeholder body below is structured like the reference case study:
  * cover image → "Our mission" → four numbered sections, each introduced by an image (the second by a
  * three-image row) → closing image → "Similar projects".
  * THE CASE-STUDY BODY IS ONE SHARED PLACEHOLDER (implementation-plan.md: "project case-study bodies
@@ -159,7 +130,7 @@ export const projects: ProjectRecord[] = [...verifiedProjects(), ...placeholders
  */
 export const projectDetail = {
   backLabel: 'Back to all projects',
-  labels: { app: 'Apps', industry: 'Industry', type: 'Type of project', hours: 'Hours spent', timeline: 'Timeline' },
+  labels: { app: 'Tags', industry: 'Industry', type: 'Type of project', hours: 'Hours spent', timeline: 'Timeline' },
   hoursUnit: 'hours',
   visitLabel: 'Visit website',
   similarTitle: 'Similar projects',
@@ -213,107 +184,86 @@ export function caseStudyFor(project: ProjectRecord): CaseStudy {
   return project.caseStudy ?? caseStudyPlaceholder;
 }
 
-/**
- * The two verified engagements, summarised from the official case studies (sources in each record).
- * The structure follows the official documentation format: Problem → Assessment → Strategy →
- * Implementation → Outcome. Images remain neutral placeholders: no screenshots or logos exist.
- * Defined as a function so `projects` above can list them first while this block sits at the end.
- */
-function verifiedProjects(): Omit<ProjectRecord, 'number'>[] {
+/** The 12 portfolio projects, in display order (BoutiqueWare, Chelliah, McCarthy Website and the three CRMs lead). Defined as a function so `projects` can list them above. */
+function portfolioProjects(): Omit<ProjectRecord, 'number'>[] {
+  // Detail body: one labelled image placeholder (the screenshot slot). There is no case-study copy,
+  // so none is shown: the hero and tag strip carry the supplied text.
+  const screenshotSlot: CaseStudy = { placeholder: true, missionTitle: '', mission: [], blocks: [{ kind: 'image', layout: 'single' }] };
+  const shot = (slug: string, name: string, height = 607, focus?: string, width = 1352) => ({
+    src: `/media/projects/${slug}.webp`,
+    alt: `${name} home page screenshot`,
+    width,
+    height,
+    ...(focus ? { focus } : {}),
+  });
+  const record = (
+    slug: string,
+    name: string,
+    type: ProjectType,
+    app: ProjectApp[],
+    description: string,
+    extra: Partial<Omit<ProjectRecord, 'number'>> = {},
+  ): Omit<ProjectRecord, 'number'> => ({
+    id: `project-${slug}`,
+    slug,
+    name,
+    type: [type],
+    app,
+    industry: [],
+    description,
+    placeholder: false,
+    // With a real screenshot the body is no longer a placeholder
+    caseStudy: extra.image ? { ...screenshotSlot, placeholder: false } : screenshotSlot,
+    ...extra,
+  });
   return [
-    {
-      id: 'case-cloud-kitchen',
-      slug: 'cloud-kitchen',
-      name: 'Building a Scalable Cloud-Kitchen Business',
-      timeline: '3 locations in 8 months (reported)',
-      type: ['Strategy & Transformation'],
-      app: [],
-      industry: ['Food & Restaurant'],
-      description:
-        'A founder about to build a restaurant. Under the assumptions tested the projected payback exceeded six years, so the analysis supported a cloud-kitchen model instead.',
-      placeholder: false,
-      caseStudy: {
-        missionTitle: 'The problem',
-        mission: [
-          'A founder was preparing to open a traditional, physical restaurant. Before the capital was committed, the plan went through a pre-investment review.',
-          'Under the original model and the assumptions tested, the analysis projected a payback period of more than six years. The risk sat in the business model and the concentration of capital, not in the restaurant idea itself. (The figure comes from the financial model used in that analysis; it is not a general restaurant payback period.)',
-        ],
-        blocks: [
-          { kind: 'mission' },
-          {
-            kind: 'text',
-            n: '01',
-            title: 'Assessment',
-            text: 'A pre-investment audit of the target area, the competition, the investment and operating structure, and the modelled economics: capital committed, fixed costs, the revenue needed and the payback period.',
-          },
-          {
-            kind: 'text',
-            n: '02',
-            title: 'Strategy',
-            text: 'A cloud-kitchen model was proposed and compared side by side with the traditional restaurant. The founder chose the cloud kitchen.',
-          },
-          {
-            kind: 'text',
-            n: '03',
-            title: 'Implementation',
-            text: 'Grow Spark helped establish the first cloud-kitchen operation and the foundation for expansion, following a launch, validate, optimise, measure, replicate and expand sequence.',
-          },
-          {
-            kind: 'text',
-            n: '04',
-            title: 'Outcome',
-            text: 'Eight months after the strategy shift, the business reported a footprint of three cloud-kitchen locations. Revenue, profit and capital figures are not published: the official case study says they will be, once verified and approved by the client.',
-          },
-        ],
-        source: { label: 'Official case study: Cloud Kitchen', href: 'https://www.growsparkconsulting.com/case-studies/cloud-kitchen/' },
-      },
-    },
-    {
-      id: 'case-water-manufacturer',
-      slug: 'water-manufacturer',
-      name: "Rebuilding a Water Manufacturer's Route to Market",
-      timeline: '4-month implementation',
-      type: ['Strategy & Transformation'],
-      app: ['Ordering Platform'],
-      industry: ['Manufacturing'],
-      description:
-        'A packaged drinking water manufacturer whose problem was not production but the route to market. Distribution was redesigned around direct ordering and delivery.',
-      placeholder: false,
-      caseStudy: {
-        missionTitle: 'The problem',
-        mission: [
-          "A district-wide packaged drinking water manufacturer had a working factory, machinery, staff and distribution. The problem wasn't production. It was the route to market.",
-          'Its products were sold at low prices and resold by others at much higher ones, which left the business with an approximate operating margin of 3–5% and little control over its own customers.',
-        ],
-        blocks: [
-          { kind: 'mission' },
-          {
-            kind: 'text',
-            n: '01',
-            title: 'Assessment',
-            text: "A business, market and competition audit, backed by field research rather than desk research alone. The diagnosis: the business didn't have a production problem; it had a distribution and value-capture problem.",
-          },
-          {
-            kind: 'text',
-            n: '02',
-            title: 'Strategy',
-            text: 'Give the business greater control over the customer relationship and the last mile, instead of depending on resellers.',
-          },
-          {
-            kind: 'text',
-            n: '03',
-            title: 'Implementation',
-            text: 'Over four months: a customer ordering platform, a delivery agent application with OTP-authenticated delivery, an order-to-confirmation distribution system, dashboards for orders, demand and delivery, and locality-based customer acquisition.',
-          },
-          {
-            kind: 'text',
-            n: '04',
-            title: 'Outcome',
-            text: 'About six months after implementation, the official case study reports an approximate margin of 20%, against approximately 3–5% before. The factory was not made more efficient and the product did not change.',
-          },
-        ],
-        source: { label: 'Official case study: Water Manufacturer', href: 'https://www.growsparkconsulting.com/case-studies/water-manufacturer/' },
-      },
-    },
+    record('boutiqueware', 'BoutiqueWare', 'SaaS Website', ['SaaS', 'Landing Page', 'Pricing'],
+      'A product landing page for a boutique and tailoring management platform, presenting the product and its subscription pricing options.',
+      { industry: ['Apparel'], websiteUrl: 'https://boutiqueware.in', image: shot('boutiqueware', 'BoutiqueWare', 710, undefined, 1263) }),
+    record('chelliah-website', 'Chelliah Website', 'Corporate Website', ['Corporate', 'CMS', 'SEO'],
+      'A professional corporate website for an industrial services company, featuring service pages, project showcases, CMS-powered content and enquiry functionality.',
+      { websiteUrl: 'https://www.chelliahenterprises.in/', image: shot('chelliah-website', 'Chelliah Enterprises', 744, undefined, 1322) }),
+    // Scope as verified by the client. Some agent/referral flows were tested with mocks, so the
+    // status note says so; no live payments, production deployment, users or results are claimed.
+    record('nenjam-matrimony', 'Nenjam Matrimony', 'Matrimony App / Mobile Application',
+      ['Matrimony', 'Flutter', 'Mobile App', 'Membership', 'Razorpay', 'Agent Portal'],
+      'A matrimony platform designed to help users discover potential life partners, with membership features and an agent referral programme. The project includes a Flutter mobile application and a companion Agent Portal for managing referrals and agent activities.',
+      {
+        // Two phone screenshots supplied by the client, framed side by side on a 16:9 background
+        image: { ...shot('nenjam-matrimony', 'Nenjam Matrimony', 900, undefined, 1600), alt: 'Nenjam Matrimony app: Discover and Matches screens' },
+        caseStudy: {
+          placeholder: false,
+          missionTitle: 'Project scope',
+          mission: [
+            'A Flutter-based matrimony mobile application with membership plans and a subscription purchase flow. Payments are integrated with Razorpay through razorpay_flutter for Android and iOS; the web platform displays membership pricing, and native payment checkout is not available on web.',
+            'An agent programme with referral codes and referral tracking, managed through a separate Agent Portal built with React, TypeScript and Vite. The portal covers OTP login, agent application and status, a dashboard, referral balance, joined members, earnings, payouts and help.',
+            'Status: some agent and referral flows have been tested with mock data.',
+          ],
+          blocks: [{ kind: 'image', layout: 'single' }, { kind: 'mission' }],
+        },
+      }),
+    record('mccarthy-website', 'McCarthy Website', 'Corporate Website', ['Corporate', 'Web Design', 'Responsive'],
+      'A modern corporate website focused on brand presentation, responsive layouts, accessible navigation and engaging digital experiences.',
+      { websiteUrl: 'https://mccarthy-ai.vercel.app/', image: shot('mccarthy-website', 'McCarthy', 711, undefined, 1264) }),
+    record('sales-marketing-crm', 'Sales & Marketing CRM', 'Business Software', ['CRM', 'Sales Automation', 'Analytics'],
+      'An end-to-end sales management platform for handling leads, contacts, companies, deals, activities, quotations and sales reporting.',
+      { image: shot('sales-marketing-crm', 'Sales & Marketing CRM', 720, undefined, 1280) }),
+    record('hr-people-crm', 'HR & People CRM', 'HR & People Platform', ['HR Tech', 'Platform Architecture'],
+      'A modular HR platform foundation designed to support people operations through a structured web application, API and database architecture.',
+      { timeline: 'In development', image: shot('hr-people-crm', 'HR & People CRM', 768, undefined, 1366) }),
+    record('project-management-crm', 'Project Management CRM', 'Business Software', ['Project Management', 'Workflow', 'SaaS'],
+      'A multi-portal project management platform connecting managers, employees and clients through projects, tasks, workflows, timesheets and approvals.'),
+    record('mccarthy-tech', 'McCarthy Tech', 'Technology Platform', ['Technology', 'Software', 'Web'],
+      'A technology-focused digital project developed to support business requirements through modern software architecture and user-focused experiences.',
+      { websiteUrl: 'https://mccarthytech.vercel.app/', image: shot('mccarthy-tech', 'McCarthy Digital', 362, 'center top', 643) }),
+    record('dreamfit', 'DreamFit', 'Business Management Software', ['Business Management', 'Tailoring', 'Operations'],
+      'A tailoring and boutique management application supporting customer orders, measurements, production workflows, staff coordination and payment tracking.',
+      { industry: ['Apparel'] }),
+    record('mbiz-online', 'mbiz.online', 'Business Platform', ['Business Platform'], 'A business-focused digital project.',
+      { image: shot('mbiz-online', 'mbiz.online', 663, undefined, 1178) }),
+    record('spark-agent', 'Spark Agent', 'AI & Automation', ['AI', 'WhatsApp', 'Automation'],
+      'An AI-powered WhatsApp business assistant for customer enquiries, lead qualification, appointment bookings, reminders and human handoff.',
+      { image: shot('spark-agent', 'Spark Agent', 944, undefined, 1678) }),
+    record('water-vita', 'Water Vita', 'Business Website / Platform', ['Business', 'Digital Solutions'], 'A digital project for Water Vita.'),
   ];
 }

@@ -16,7 +16,7 @@ const groups = [
   { key: 'industry', label: d.labels.industry, values: p.industry },
   { key: 'type', label: d.labels.type, values: p.type },
 ].filter((g) => g.values.length > 0) as { key: 'app' | 'industry' | 'type'; label: string; values: string[] }[];
-// Placeholders show their "00 hours"; verified case studies publish no hours, only a qualified timeline.
+// Hours if a record has them; otherwise a short status/timeline (e.g. "In development"). Nothing is invented.
 const time = p.hours ? { label: d.labels.hours, value: `${p.hours} ${d.hoursUnit}` } : p.timeline ? { label: d.labels.timeline, value: p.timeline } : undefined;
 ---
 

@@ -1,6 +1,6 @@
 /**
  * Home page content: docs/growspark tech copy.md ("Home page", sections 1–12 and the SEO table).
- * Projects come from src/data/projects.ts (verified case studies first).
+ * Projects come from src/data/projects.ts (the 11 portfolio projects).
  */
 import { site } from '../config/site';
 import { projects as allProjects } from './projects';
@@ -20,6 +20,8 @@ export interface Project {
   description: string;
   /** External projects open the client site in a new tab [R: link_only]. */
   externalUrl?: string;
+  /** Real screenshot of the project (public/media/projects). Without one, the labelled placeholder is shown. */
+  image?: { src: string; alt: string; width: number; height: number; /** Cover crop anchor (CSS object-position); default left top. */ focus?: string };
 }
 
 /** Home copy: docs/growspark tech copy.md ("Home page"). */
@@ -42,7 +44,7 @@ export const hero = {
   trust: ['150+ projects delivered', '6 months free support', 'Websites from ₹15,000'],
 };
 
-/** Verified case studies first, then labelled placeholders (src/data/projects.ts). */
+/** The portfolio projects, in data order (src/data/projects.ts). */
 export const projects = allProjects;
 
 export const latestProjects = { title: 'Recent work for businesses like yours', allLabel: 'See all projects', allHref: '/projects' };

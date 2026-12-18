@@ -1,8 +1,8 @@
 ---
 /**
  * Project detail (page-specifications.md §4): hero (back link, name, summary) → tag strip →
- * case-study body → "Similar projects". Content: src/data/projects.ts (two verified case studies
- * summarised from the official site, the rest labelled placeholders).
+ * case-study body → "Similar projects". Content: src/data/projects.ts (the 11 portfolio projects;
+ * image slots stay labelled placeholders).
  * `/projects/<number>` redirects to `/projects/<slug>` [R: `/projects/32` → `/projects/lago-32`].
  */
 import type { GetStaticPaths } from 'astro';
@@ -46,7 +46,7 @@ const similar = similarProjects(projects, p, d.similarCount);
   <TagStrip project={p} />
 
   <!-- 3. Case-study body [R structure; placeholder content] -->
-  <CaseStudy study={caseStudyFor(p)} imageAlt={d.imageAlt} sourceLabel={d.sourceLabel} />
+  <CaseStudy study={caseStudyFor(p)} imageAlt={d.imageAlt} sourceLabel={d.sourceLabel} image={p.image} />
 
   <!-- 4–5. Similar projects [R]: title pt80, cards pt64 pb112 in the fluid container -->
   <section class="pt-20" data-section="similar-title" data-reveal-section>

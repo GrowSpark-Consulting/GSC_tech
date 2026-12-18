@@ -24,9 +24,9 @@ test('six project cards; 3 columns at 1440, 1 column below 992', async ({ page }
   const lefts = new Set(await cards.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left))));
   expect(lefts.size).toBe(info.project.name === 'desktop' ? 3 : 1);
   await expect(page.getByRole('link', { name: 'See all projects' })).toHaveAttribute('href', '/projects');
-  // The two verified case studies come first and link to existing detail pages
-  await expect(cards.locator('h3').first()).toHaveText('Building a Scalable Cloud-Kitchen Business');
-  await expect(page.locator('[data-project-card][data-verified]')).toHaveCount(2);
+  // The first six portfolio projects, in data order, linking to existing detail pages
+  await expect(cards.locator('h3')).toHaveText(['BoutiqueWare', 'Chelliah Website', 'Nenjam Matrimony', 'McCarthy Website', 'Sales & Marketing CRM', 'HR & People CRM']);
+  await expect(page.locator('[data-project-card][data-verified]')).toHaveCount(6);
   for (const href of await cards.locator('a').evaluateAll((els) => els.map((e) => e.getAttribute('href')!))) {
     expect((await page.request.get(href)).status(), href).toBe(200);
   }
@@ -95,10 +95,11 @@ test('FAQ accordion: keyboard toggles, one item open at a time', async ({ page }
   await expect(page.locator('#faq-a-1')).toBeHidden();
 });
 
-test('only the placeholder projects and project images remain flagged', async ({ page }) => {
+test('no project image placeholders among the first six', async ({ page }) => {
   await page.goto('/');
-  // 4 placeholder project cards + 6 project-image blocks
-  await expect(page.locator('main [data-placeholder]')).toHaveCount(10);
+  // First six all have screenshots
+  await expect(page.locator('[data-section="projects"] .project-card__media img')).toHaveCount(6);
+  await expect(page.locator('main [data-placeholder]')).toHaveCount(0);
   await expect(page.locator('main [data-placeholder]:not([data-project-card]):not(.project-card__media)')).toHaveCount(0);
 });
 
