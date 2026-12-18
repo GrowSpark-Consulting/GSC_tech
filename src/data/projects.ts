@@ -6,7 +6,8 @@
  * Copy is used exactly as supplied. Nothing else is claimed: no dates, hours, metrics, technologies or
  * testimonials. Live URLs and home-page screenshots (public/media/projects, as supplied by the client)
  * were supplied for BoutiqueWare, Chelliah Website, McCarthy Website and McCarthy Tech (2026-12-18), plus a
- * screenshot (no URL) for Sales & Marketing CRM, HR & People CRM, mbiz.online and Spark Agent. Where the brief gave only a minimal description
+ * screenshot (no URL) for Sales & Marketing CRM, HR & People CRM, Project Management CRM, DreamFit,
+ * mbiz.online and Spark Agent. Where the brief gave only a minimal description
  * (mbiz.online, Water Vita) the record stays minimal. HR & People CRM is shown as a platform foundation
  * in development ("timeline: In development"), with no claims of finished HR modules.
  * The other projects keep the shared, labelled image placeholder until screenshots are supplied.
@@ -252,13 +253,14 @@ function portfolioProjects(): Omit<ProjectRecord, 'number'>[] {
       'A modular HR platform foundation designed to support people operations through a structured web application, API and database architecture.',
       { timeline: 'In development', image: shot('hr-people-crm', 'HR & People CRM', 768, undefined, 1366) }),
     record('project-management-crm', 'Project Management CRM', 'Business Software', ['Project Management', 'Workflow', 'SaaS'],
-      'A multi-portal project management platform connecting managers, employees and clients through projects, tasks, workflows, timesheets and approvals.'),
+      'A multi-portal project management platform connecting managers, employees and clients through projects, tasks, workflows, timesheets and approvals.',
+      { image: shot('project-management-crm', 'Project Management CRM', 900, undefined, 1600) }),
     record('mccarthy-tech', 'McCarthy Tech', 'Technology Platform', ['Technology', 'Software', 'Web'],
       'A technology-focused digital project developed to support business requirements through modern software architecture and user-focused experiences.',
       { websiteUrl: 'https://mccarthytech.vercel.app/', image: shot('mccarthy-tech', 'McCarthy Digital', 362, 'center top', 643) }),
     record('dreamfit', 'DreamFit', 'Business Management Software', ['Business Management', 'Tailoring', 'Operations'],
       'A tailoring and boutique management application supporting customer orders, measurements, production workflows, staff coordination and payment tracking.',
-      { industry: ['Apparel'] }),
+      { industry: ['Apparel'], image: shot('dreamfit', 'DreamFit', 890, undefined, 1582) }),
     record('mbiz-online', 'mbiz.online', 'Business Platform', ['Business Platform'], 'A business-focused digital project.',
       { image: shot('mbiz-online', 'mbiz.online', 663, undefined, 1178) }),
     record('spark-agent', 'Spark Agent', 'AI & Automation', ['AI', 'WhatsApp', 'Automation'],

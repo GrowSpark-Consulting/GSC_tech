@@ -56,20 +56,21 @@ test('fully keyboard operable', async ({ page }) => {
   await expect(cards(page)).toHaveCount(12);
 });
 
-test('the 12 projects: 9 real screenshots, 3 labelled placeholders; every card links to an existing detail page', async ({ page }) => {
+test('the 12 projects: 11 real screenshots, 1 labelled placeholder (Water Vita); every card links to an existing detail page', async ({ page }) => {
   await expect(page.locator('[data-project-card][data-placeholder]')).toHaveCount(0);
   await expect(page.locator('[data-project-card][data-verified]')).toHaveCount(12);
   const shots = page.locator('[data-project-card] .project-card__media img');
   expect(await shots.evaluateAll((els) => els.map((e) => e.getAttribute('src')))).toEqual([
     '/media/projects/boutiqueware.webp', '/media/projects/chelliah-website.webp', '/media/projects/nenjam-matrimony.webp',
     '/media/projects/mccarthy-website.webp', '/media/projects/sales-marketing-crm.webp',
-    '/media/projects/hr-people-crm.webp', '/media/projects/mccarthy-tech.webp',
+    '/media/projects/hr-people-crm.webp', '/media/projects/project-management-crm.webp', '/media/projects/mccarthy-tech.webp',
+    '/media/projects/dreamfit.webp',
     '/media/projects/mbiz-online.webp', '/media/projects/spark-agent.webp',
   ]);
   for (const src of await shots.evaluateAll((els) => els.map((e) => e.getAttribute('src')!))) {
     expect((await page.request.get(src)).status(), src).toBe(200);
   }
-  await expect(page.locator('[data-project-card] .project-card__media[data-placeholder]')).toHaveCount(3);
+  await expect(page.locator('[data-project-card] .project-card__media[data-placeholder]')).toHaveCount(1);
   await expect(page.locator('[data-section="projects-hero"] [data-placeholder]')).toHaveCount(0);
   // Cards open the detail page (the live site is linked from there)
   const hrefs = await page.locator('[data-project-card] a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));

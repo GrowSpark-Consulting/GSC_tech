@@ -86,7 +86,7 @@ test('Nenjam Matrimony: screenshot, verified scope and status, no live link', as
 });
 
 test('a project without a screenshot keeps the labelled placeholder', async ({ page }) => {
-  await page.goto('/projects/project-management-crm');
+  await page.goto('/projects/water-vita');
   const body = page.locator('[data-section="project-body"]');
   await expect(body).toHaveAttribute('data-placeholder', '');
   await expect(body.locator('.case-media__image')).toHaveAttribute('aria-label', 'Project image placeholder');

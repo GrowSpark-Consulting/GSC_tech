@@ -63,7 +63,7 @@ describe('project data', () => {
       ['mccarthy-tech', 'https://mccarthytech.vercel.app/'],
     ]);
     expect(projects.filter((p) => p.image).map((p) => p.slug)).toEqual([
-      'boutiqueware', 'chelliah-website', 'nenjam-matrimony', 'mccarthy-website', 'sales-marketing-crm', 'hr-people-crm', 'mccarthy-tech', 'mbiz-online', 'spark-agent',
+      'boutiqueware', 'chelliah-website', 'nenjam-matrimony', 'mccarthy-website', 'sales-marketing-crm', 'hr-people-crm', 'project-management-crm', 'mccarthy-tech', 'dreamfit', 'mbiz-online', 'spark-agent',
     ]);
     for (const p of projects) {
       if (p.image) {
