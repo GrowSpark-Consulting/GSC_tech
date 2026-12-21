@@ -1,0 +1,61 @@
+---
+import type { GetStaticPaths } from 'astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Button from '../../components/ui/Button.astro';
+import Container from '../../components/ui/Container.astro';
+import GlowBlob from '../../components/ui/GlowBlob.astro';
+import { blogPage as b } from '../../data/blog';
+import { fetchBlogPosts, type BlogPost } from '../../lib/sanityContent';
+
+export const getStaticPaths = (async () => {
+  const posts = await fetchBlogPosts();
+  return posts.map((post) => ({
+    params: { slug: post.slug },
+    props: { post },
+  }));
+}) satisfies GetStaticPaths;
+
+interface Props {
+  post: BlogPost;
+}
+const { post } = Astro.props;
+---
+
+<BaseLayout title={post.title} description={post.excerpt || b.description} footerCta={b.cta}>
+  <article>
+    <section class="relative pt-hero pb-12 lg:pb-16" data-section="blog-post-hero" data-reveal-section>
+      <GlowBlob color="lime" size="14rem" class="top-[24%] right-[14%]" />
+      <Container>
+        <div class="mb-8" data-reveal="content">
+          <Button variant="arrow" direction="left" href="/blog" ariaLabel="Back to blog" />
+        </div>
+        {post.publishedAt && (
+          <time class="block text-sm font-semibold text-lime" datetime={post.publishedAt} data-reveal="content">
+            {new Date(post.publishedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+          </time>
+        )}
+        <h1 class="mt-4 max-w-[22ch]" data-reveal="title">{post.title}</h1>
+        {post.author && <p class="mt-4 text-sm text-white/70" data-reveal="content">By {post.author}</p>}
+      </Container>
+    </section>
+
+    <section class="pb-24 lg:pb-32" data-section="blog-post-body" data-reveal-section>
+      <Container>
+        <div class="mx-auto max-w-[46rem] space-y-6 text-white/85" data-reveal="content">
+          {post.coverImageUrl && (
+            <img
+              src={post.coverImageUrl}
+              alt={post.coverImageAlt ?? post.title}
+              class="mb-10 w-full rounded-card object-cover"
+              loading="lazy"
+              decoding="async"
+            />
+          )}
+          {post.body.map((paragraph) => (
+            <p class="text-base leading-relaxed">{paragraph}</p>
+          ))}
+        </div>
+      </Container>
+    </section>
+  </article>
+</BaseLayout>

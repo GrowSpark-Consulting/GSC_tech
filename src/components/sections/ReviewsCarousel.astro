@@ -1,22 +1,18 @@
 ---
 import Icon from '../ui/Icon.astro';
 import StrokeText from '../ui/StrokeText.astro';
-import { hasSampleReviews, initials, reviews, reviewsCarousel as t } from '../../data/reviews';
+import { initials, reviews as localReviews, reviewsCarousel as t, type Review } from '../../data/reviews';
 
 /**
  * Reviews carousel [D 2026-12-15], shared by Home, Services, Projects and About (not Contact).
- * Data: src/data/reviews.ts (sample placeholders only, labelled on every card and in the section).
- *
- * A native horizontal scroller with scroll-snap: touch swipe, trackpad and keyboard (the viewport
- * is focusable, arrow keys scroll it) work without a library. Previous / next buttons move one
- * card at a time and disable at either end (src/scripts/reviewsCarousel.ts). Without JS every
- * review is shown in full and the track still scrolls. 1 card (+ a peek) below 768 px, 2 to
- * 991 px, 3 from 992 px.
+ * Data: src/data/reviews.ts or Sanity CMS via fetchReviews().
  */
 interface Props {
   class?: string;
+  items?: Review[];
 }
-const { class: className } = Astro.props;
+const { class: className, items: reviews = localReviews } = Astro.props;
+const hasSampleReviews = reviews.some((r) => r.placeholder);
 const uid = 'reviews';
 ---
 

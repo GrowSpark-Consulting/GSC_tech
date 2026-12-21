@@ -14,19 +14,23 @@ import SectionTitle from '../../components/ui/SectionTitle.astro';
 import TagStrip from '../../components/sections/TagStrip.astro';
 import CaseStudy from '../../components/sections/CaseStudy.astro';
 import ProjectGrid from '../../components/sections/ProjectGrid.astro';
-import { caseStudyFor, projectDetail as d, projects, type ProjectRecord } from '../../data/projects';
+import { caseStudyFor, projectDetail as d, type ProjectRecord } from '../../data/projects';
+import { fetchProjects } from '../../lib/sanityContent';
 import { similarProjects } from '../../scripts/projectFilter';
 
-export const getStaticPaths = (() => [
-  ...projects.map((project) => ({ params: { slug: project.slug }, props: { project } })),
-  ...projects.map((project) => ({ params: { slug: String(project.number) }, props: { redirectTo: `/projects/${project.slug}` } })),
-]) satisfies GetStaticPaths;
+export const getStaticPaths = (async () => {
+  const projectList = await fetchProjects();
+  return [
+    ...projectList.map((project) => ({ params: { slug: project.slug }, props: { project, projectList } })),
+    ...projectList.map((project) => ({ params: { slug: String(project.number) }, props: { redirectTo: `/projects/${project.slug}` } })),
+  ];
+}) satisfies GetStaticPaths;
 
-type Props = { project: ProjectRecord; redirectTo?: never } | { project?: never; redirectTo: string };
+type Props = { project: ProjectRecord; projectList: ProjectRecord[]; redirectTo?: never } | { project?: never; projectList?: never; redirectTo: string };
 const props = Astro.props as Props;
 if (props.redirectTo) return Astro.redirect(props.redirectTo, 301);
 const p = props.project!;
-const similar = similarProjects(projects, p, d.similarCount);
+const similar = similarProjects(props.projectList!, p, d.similarCount);
 ---
 
 <BaseLayout title={p.name} description={p.description} noindex={p.placeholder}>

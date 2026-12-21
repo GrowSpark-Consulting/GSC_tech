@@ -25,49 +25,16 @@ export const contactHero = {
     "Tell us about your business and what you need. You'll get a clear plan, a fixed price and a delivery date within 24 hours. Free, no obligation.",
 };
 
-export interface SelectOption {
-  value: string;
-  label: string;
-}
-
-/** "What do you need?" (docs/growspark tech copy.md, Home §2 Quote form). */
-export const serviceOptions: SelectOption[] = [
-  { value: 'website', label: 'Website' },
-  { value: 'online-store', label: 'Online store' },
-  { value: 'mobile-app', label: 'Mobile app' },
-  { value: 'web-app', label: 'Web app or custom software' },
-  { value: 'not-sure', label: 'Not sure yet' },
-];
-
-/** Budget bands (docs/growspark tech copy.md, Home §2 Quote form). Optional. */
-export const budgetOptions: SelectOption[] = [
-  { value: 'under-25k', label: 'Under ₹25,000' },
-  { value: '25k-75k', label: '₹25,000–₹75,000' },
-  { value: '75k-2l', label: '₹75,000–₹2,00,000' },
-  { value: 'above-2l', label: 'Above ₹2,00,000' },
-  { value: 'not-sure', label: 'Not sure' },
-];
-
-/** Quote form: the same fields, button and success message on Home and /contactus. */
+/** Quote form: 5 fields (name, phone, email required; city, business name optional) on Home and /contactus. */
 export const contactForm = {
   title: 'Get a free quote for your project',
   requiredNote: 'Fields marked with an asterisk (*) are required.',
   fields: {
     name: { label: 'Your name', autocomplete: 'name', maxLength: 100 },
-    phone: { label: 'WhatsApp number', autocomplete: 'tel', maxLength: 30, hint: "We'll message you here first" },
+    phone: { label: 'Phone number', autocomplete: 'tel', maxLength: 30, hint: "We'll message or call you here first" },
     email: { label: 'Email', autocomplete: 'email', maxLength: 254 },
+    city: { label: 'City', autocomplete: 'address-level2', maxLength: 100 },
     company: { label: 'Business name', autocomplete: 'organization', maxLength: 120 },
-    service: { label: 'What do you need?', placeholder: 'Choose one' },
-    budget: { label: 'Budget', placeholder: 'Choose a range' },
-    message: {
-      label: 'Tell us about your project',
-      minLength: 20,
-      maxLength: 5000,
-      hint: 'What does your business do, and what do you want the website or app to do for you?',
-    },
-    consent: {
-      label: 'I agree that Grow Spark Tech can contact me about this enquiry.',
-    },
   },
   submitLabel: 'Send my request',
   sendingLabel: 'Sending',

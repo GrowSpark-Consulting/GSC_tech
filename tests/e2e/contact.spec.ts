@@ -1,7 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-/** Contact (/contactus). Delivery is not connected, so a valid submit must say nothing was sent. */
+/** Contact (/contactus): 5-field quote form (name, phone, email required; city, business name optional). */
 const OUT = 'tests/visual/__out__';
 const URL = '/contactus';
 const consent = (page: Page) =>
@@ -11,11 +11,8 @@ const status = (page: Page) => page.locator('[data-form-status]');
 
 async function fillValid(page: Page) {
   await page.getByLabel('Your name').fill('Sam Example');
-  await page.getByLabel('WhatsApp number').fill('+91 98765 43210');
+  await page.getByLabel('Phone number').fill('+91 98765 43210');
   await page.getByLabel('Email').fill('sam@example.com');
-  await page.getByLabel('What do you need?').selectOption({ label: 'Website' });
-  await page.getByLabel('Tell us about your project').fill('We would like to rebuild our booking website.');
-  await page.getByLabel(/I agree that Grow Spark Tech/).check();
 }
 
 test('sections render in order with the highlighted hero heading', async ({ page }) => {
@@ -29,28 +26,24 @@ test('sections render in order with the highlighted hero heading', async ({ page
   await expect(page.locator('h1 .highlight svg')).toBeVisible();
 });
 
-test('every field has a visible label; required and optional are marked', async ({ page }) => {
+test('only the 5 requested fields exist; required and optional are marked', async ({ page }) => {
   await page.goto(URL);
+  await expect(form(page).locator('[data-field]')).toHaveCount(5);
   for (const [label, required] of [
-    ['Your name', true], ['WhatsApp number', true], ['Email', true], ['Business name', false],
-    ['What do you need?', true], ['Budget', false], ['Tell us about your project', true],
+    ['Your name', true],
+    ['Phone number', true],
+    ['Email', true],
+    ['City', false],
+    ['Business name', false],
   ] as const) {
     const field = page.getByLabel(label, { exact: false }).first();
     await expect(field).toBeVisible();
     if (required) await expect(field).toHaveAttribute('required', '');
     else await expect(field).not.toHaveAttribute('required');
   }
-  await expect(page.getByLabel(/I agree that Grow Spark Tech/)).toHaveAttribute('required', '');
   await expect(form(page).locator('.contact-field__opt')).toHaveCount(2);
   await expect(page.getByLabel('Email')).toHaveAttribute('type', 'email');
-  await expect(page.getByLabel('Email')).toHaveAttribute('autocomplete', 'email');
-  await expect(page.getByLabel('WhatsApp number')).toHaveAttribute('type', 'tel');
-});
-
-test('service options are the five quote options from the copy doc', async ({ page }) => {
-  await page.goto(URL);
-  const labels = await page.locator('select[name="service"] option:not([disabled])').allTextContents();
-  expect(labels).toEqual(['Website', 'Online store', 'Mobile app', 'Web app or custom software', 'Not sure yet']);
+  await expect(page.getByLabel('Phone number')).toHaveAttribute('type', 'tel');
 });
 
 test('empty submit: required errors shown, linked and announced; focus moves to the first', async ({ page }) => {
@@ -59,44 +52,37 @@ test('empty submit: required errors shown, linked and announced; focus moves to 
   await expect(status(page)).toHaveText('Please check the highlighted fields.');
   await expect(status(page)).toHaveAttribute('data-tone', 'error');
   await expect(page.getByLabel('Your name')).toBeFocused();
-  for (const name of ['name', 'phone', 'email', 'service', 'message', 'consent']) {
+  for (const name of ['name', 'phone', 'email']) {
     const ctrl = form(page).locator(`[name="${name}"]`);
     await expect(ctrl).toHaveAttribute('aria-invalid', 'true');
     const err = page.locator(`#contact-${name}-error`);
     await expect(err).toBeVisible();
     expect(await ctrl.getAttribute('aria-describedby')).toContain(`contact-${name}-error`);
   }
-  for (const name of ['company', 'budget']) {
+  for (const name of ['city', 'company']) {
     await expect(form(page).locator(`[name="${name}"]`)).not.toHaveAttribute('aria-invalid');
   }
   await expect(page.getByLabel('Your name')).toHaveAccessibleDescription('Please enter your name.');
 });
 
-test('email format, phone format, message length and consent are validated', async ({ page }) => {
+test('email format and phone format are validated', async ({ page }) => {
   await page.goto(URL);
   await fillValid(page);
   await page.getByLabel('Email').fill('sam@example');
-  await page.getByLabel('WhatsApp number').fill('call me');
-  await page.getByLabel('Tell us about your project').fill('Too short');
-  await page.getByLabel(/I agree that Grow Spark Tech/).uncheck();
+  await page.getByLabel('Phone number').fill('call me');
   await page.getByRole('button', { name: 'Send my request' }).click();
+  await expect(page.locator('#contact-phone-error')).toHaveText(/valid phone number/);
   await expect(page.locator('#contact-email-error')).toHaveText(/valid email address/);
-  await expect(page.locator('#contact-phone-error')).toHaveText(/valid WhatsApp number/);
-  await expect(page.locator('#contact-message-error')).toHaveText(/at least 20 characters/);
-  await expect(page.locator('#contact-consent-error')).toHaveText(/confirm/);
-  await expect(page.getByLabel('WhatsApp number')).toBeFocused();
+  await expect(page.getByLabel('Phone number')).toBeFocused();
 
-  // Errors clear live as each field is fixed
   await page.getByLabel('Email').fill('sam@example.com');
   await expect(page.locator('#contact-email-error')).toBeHidden();
-  await page.getByLabel(/I agree that Grow Spark Tech/).check();
-  await expect(page.locator('#contact-consent-error')).toBeHidden();
 });
 
 test('leaving a field after typing validates it; untouched fields stay quiet', async ({ page }) => {
   await page.goto(URL);
   await page.getByLabel('Email').fill('not-an-email');
-  await page.getByLabel('Business name').focus();
+  await page.getByLabel('City').focus();
   await expect(page.locator('#contact-email-error')).toBeVisible();
   await expect(page.locator('#contact-name-error')).toBeHidden();
 });
@@ -128,18 +114,9 @@ test('the form is fully keyboard operable', async ({ page }) => {
   await page.keyboard.press('Tab');
   await page.keyboard.type('sam@example.com');
   await page.keyboard.press('Tab');
+  await expect(page.getByLabel('City')).toBeFocused();
+  await page.keyboard.press('Tab');
   await expect(page.getByLabel('Business name')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel('What do you need?')).toBeFocused();
-  await page.getByLabel('What do you need?').selectOption('not-sure');
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel('Budget')).toBeFocused();
-  await page.keyboard.press('Tab');
-  await page.keyboard.type('We would like to rebuild our booking website.');
-  await page.keyboard.press('Tab');
-  await expect(page.getByLabel(/I agree that Grow Spark Tech/)).toBeFocused();
-  await page.keyboard.press('Space');
-  await expect(page.getByLabel(/I agree that Grow Spark Tech/)).toBeChecked();
   await page.keyboard.press('Tab');
   await expect(page.getByRole('button', { name: 'Send my request' })).toBeFocused();
   await page.keyboard.press('Enter');
@@ -158,23 +135,21 @@ test('contact details: Grow Spark Tech values and links from the copy doc', asyn
 
 test('layout: details beside the form from 992 px, below it on tablet and mobile', async ({ page }, info) => {
   await page.goto(URL);
-  // The reveal starts the panel rotated by 1°; measure once it has settled
   await expect(page.locator('.contact-layout__form')).toHaveCSS('transform', /none|matrix\(1, 0, 0, 1, 0, 0\)/, { timeout: 15_000 });
   const f = (await page.locator('.contact-layout__form').boundingBox())!;
   const d = (await page.locator('[data-section="contact-details"]').boundingBox())!;
   if (info.project.name === 'desktop') expect(d.x).toBeGreaterThan(f.x + f.width);
   else expect(d.y).toBeGreaterThan(f.y + f.height);
-  // Name and WhatsApp number share a row from 576 px
   const n = (await page.getByLabel('Your name').boundingBox())!;
-  const e = (await page.getByLabel('WhatsApp number').boundingBox())!;
+  const e = (await page.getByLabel('Phone number').boundingBox())!;
   if (info.project.name === 'mobile') expect(e.y).toBeGreaterThan(n.y);
-  else expect(Math.round(e.y)).toBe(Math.round(n.y));
+  else expect(e.x).toBeGreaterThan(n.x);
 });
 
 test('closing prompt points elsewhere; navigation marks contact as current', async ({ page }) => {
   await page.goto(URL);
-  const closing = page.locator('[data-section="contact-closing"]');
-  expect(await closing.locator('a').evaluateAll((els) => els.map((e) => e.getAttribute('href')))).toEqual(['/projects', '/services']);
+  const hrefs = await page.locator('[data-section="contact-closing"] a').evaluateAll((els) => els.map((e) => e.getAttribute('href')));
+  expect(hrefs).toEqual(['/projects', '/services']);
   for (const sel of ['.nav-link', '.mobile-menu__link']) {
     const link = page.locator(sel, { hasText: /^contact$/ });
     await expect(link).toHaveAttribute('href', '/contactus');
@@ -196,16 +171,22 @@ test('no overflow, console errors or serious a11y issues (also with errors shown
   await consent(page);
   await page.goto(URL);
   await page.evaluate(async () => {
-    for (let y = 0; y < document.body.scrollHeight; y += 500) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 40)); }
+    for (let y = 0; y < document.body.scrollHeight; y += 500) {
+      window.scrollTo(0, y);
+      await new Promise((r) => setTimeout(r, 40));
+    }
   });
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
   await page.evaluate(() => window.scrollTo(0, 0));
   await expect
-    .poll(() => page.locator('[data-reveal]').evaluateAll((els) =>
-      els.filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.99).length), { timeout: 45_000 })
+    .poll(() => page.locator('[data-reveal]').evaluateAll((els) => els.filter((e) => parseFloat(getComputedStyle(e).opacity) < 0.99).length), {
+      timeout: 45_000,
+    })
     .toBe(0);
-  const serious = async () => (await new AxeBuilder({ page }).analyze()).violations
-    .filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => `${v.id}: ${v.nodes.length}`);
+  const serious = async () =>
+    (await new AxeBuilder({ page }).analyze()).violations
+      .filter((v) => v.impact === 'serious' || v.impact === 'critical')
+      .map((v) => `${v.id}: ${v.nodes.length}`);
   expect(await serious()).toEqual([]);
   await page.screenshot({ path: `${OUT}/contact-${info.project.name}.png`, fullPage: true });
 

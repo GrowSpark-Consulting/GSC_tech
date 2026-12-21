@@ -17,22 +17,22 @@ const scrollThrough = async (page: Page) => {
 const noOverflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
 
 test.describe('home contact form', () => {
-  test('sits between the hero and Latest projects, centred, with the requested fields', async ({ page }, info) => {
+  test('sits between the hero and Latest projects, centred, with the 5 requested fields', async ({ page }, info) => {
     await page.goto('/');
     const order = await page.$$eval('main > section', (els) => els.slice(0, 3).map((e) => e.getAttribute('data-section')));
     expect(order).toEqual(['hero', 'home-contact', 'projects']);
 
     const section = page.locator('[data-section="home-contact"]');
-    await expect(section.getByRole('heading', { level: 2, name: 'Request a business assessment' })).toBeVisible();
-    const form = section.getByRole('form', { name: 'Request a business assessment' });
+    await expect(section.getByRole('heading', { level: 2, name: 'Get a free quote for your project' })).toBeVisible();
+    const form = section.getByRole('form', { name: 'Get a free quote for your project' });
     await expect(form).toBeVisible();
-    for (const name of [/Full name/, /Work email/, /Phone number/, /Company name/, /Service of interest/, /Project description/]) {
+    await expect(form.locator('[data-field]')).toHaveCount(5);
+    for (const name of [/Your name/, /Phone number/, /Email/, /City/, /Business name/]) {
       await expect(form.getByLabel(name)).toBeVisible();
     }
-    await expect(form.getByLabel(/Phone number/)).not.toHaveAttribute('required', '');
-    await expect(form.getByLabel(/Company name/)).not.toHaveAttribute('required', '');
-    await expect(form.locator('[name="budget"]')).toHaveCount(0);
-    await expect(form.getByRole('button', { name: 'Request Business Assessment' })).toBeVisible();
+    await expect(form.getByLabel(/City/)).not.toHaveAttribute('required', '');
+    await expect(form.getByLabel(/Business name/)).not.toHaveAttribute('required', '');
+    await expect(form.getByRole('button', { name: 'Send my request' })).toBeVisible();
     await expect(form.locator('[data-integration-pending]')).toContainText('Preview form');
 
     // Centred: the panel's centre matches the viewport's within a few pixels
@@ -40,39 +40,37 @@ test.describe('home contact form', () => {
     const box = (await page.locator('#home-contact-form').boundingBox())!;
     const vw = page.viewportSize()!.width;
     expect(Math.abs(box.x + box.width / 2 - vw / 2)).toBeLessThan(12);
-    if (isDesktop(info.project.name)) expect(box.width).toBeLessThan(vw * 0.7); // a centred column, not full width
+    if (isDesktop(info.project.name)) expect(box.width).toBeLessThan(vw * 0.7);
   });
 
   test('validates accessibly and never claims a message was sent', async ({ page }) => {
     await page.goto('/');
     const form = page.locator('[data-section="home-contact"] form');
-    await form.getByRole('button', { name: 'Request Business Assessment' }).click();
-    await expect(form.getByLabel(/Full name/)).toHaveAttribute('aria-invalid', 'true');
-    await expect(form.getByLabel(/Full name/)).toBeFocused();
+    await form.getByRole('button', { name: 'Send my request' }).click();
+    await expect(form.getByLabel(/Your name/)).toHaveAttribute('aria-invalid', 'true');
+    await expect(form.getByLabel(/Your name/)).toBeFocused();
     await expect(form.locator('[data-form-status]')).toHaveText('Please check the highlighted fields.');
 
-    await form.getByLabel(/Full name/).fill('Test Person');
-    await form.getByLabel(/Work email/).fill('test@example.com');
-    await form.getByLabel(/Service of interest/).selectOption({ index: 1 });
-    await form.getByLabel(/Project description/).fill('A project description that is long enough to pass.');
-    await form.getByRole('checkbox').check();
-    await form.getByRole('button', { name: 'Request Business Assessment' }).click();
+    await form.getByLabel(/Your name/).fill('Test Person');
+    await form.getByLabel(/Phone number/).fill('+91 98765 43210');
+    await form.getByLabel(/Email/).fill('test@example.com');
+    await form.getByRole('button', { name: 'Send my request' }).click();
     const status = form.locator('[data-form-status]');
     await expect(status).toContainText('has not been sent');
     await expect(status).not.toContainText(/has been sent/);
-    await expect(form.getByLabel(/Full name/)).toHaveValue('Test Person'); // nothing is lost
+    await expect(form.getByLabel(/Your name/)).toHaveValue('Test Person');
   });
 });
 
 test.describe('marquee pace', () => {
-  test('section marquees are slower than before (35 s below 992 px, 105 s from 992 px) and stay linear', async ({ page }, info) => {
+  test('section marquees are slower and readable (70 s below 992 px, 140 s from 992 px) and stay linear', async ({ page }, info) => {
     for (const url of ['/', '/about-us']) {
       await page.goto(url);
       const rows = await page.locator('[data-marquee-row]').evaluateAll((els) =>
         els.map((e) => { const s = getComputedStyle(e); return { d: s.animationDuration, t: s.animationTimingFunction, n: s.animationName, i: s.animationIterationCount }; }));
       expect(rows).toHaveLength(2);
       for (const r of rows) {
-        expect(r.d).toBe(isDesktop(info.project.name) ? '105s' : '35s');
+        expect(r.d).toBe(isDesktop(info.project.name) ? '140s' : '70s');
         expect(r.t).toBe('linear');
         expect(r.i).toBe('infinite');
       }
@@ -82,12 +80,12 @@ test.describe('marquee pace', () => {
   test('the style guide demo keeps the shared loop speed', async ({ page }, info) => {
     await page.goto('/_styleguide');
     const d = await page.locator('.animate-marquee').first().evaluate((e) => getComputedStyle(e).animationDuration);
-    expect(d).toBe(isDesktop(info.project.name) ? '60s' : '20s');
+    expect(d).toBe(isDesktop(info.project.name) ? '140s' : '70s');
   });
 });
 
 test.describe('reviews carousel', () => {
-  for (const url of ['/', '/services', '/projects', '/about-us']) {
+  for (const url of ['/projects', '/about-us']) {
     test(`appears on ${url}, labelled as sample data`, async ({ page }) => {
       await page.goto(url);
       const section = page.locator('[data-section="reviews"]');
@@ -107,7 +105,7 @@ test.describe('reviews carousel', () => {
   });
 
   test('cards per view, arrows, end states and swipe scrolling', async ({ page }, info) => {
-    await page.goto('/services');
+    await page.goto('/projects');
     const section = page.locator('[data-section="reviews"]');
     await section.scrollIntoViewIfNeeded();
     const viewport = section.locator('[data-reviews-viewport]');

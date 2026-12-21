@@ -19,9 +19,10 @@ import ServiceCards from '../components/sections/ServiceCards.astro';
 import FAQ from '../components/sections/FAQ.astro';
 import HomeContact from '../components/sections/HomeContact.astro';
 import ReviewsCarousel from '../components/sections/ReviewsCarousel.astro';
-import { closingCta, faq, featureCards, industries, latestProjects, marquee, methodology, outcomes, projects, reviewsMinimum, seo, services, servicesHead, why } from '../data/home';
-import { reviews } from '../data/reviews';
+import { closingCta, faq, featureCards, industries, latestProjects, marquee, methodology, outcomes, reviewsMinimum, seo, services, servicesHead, why } from '../data/home';
+import { fetchProjects, fetchReviews } from '../lib/sanityContent';
 
+const [projects, reviews] = await Promise.all([fetchProjects(), fetchReviews()]);
 /** "Show real Google reviews only … Hide this section until you have at least 3." */
 const showReviews = reviews.filter((r) => !r.placeholder && r.publicationApproved).length >= reviewsMinimum;
 ---
@@ -40,6 +41,6 @@ const showReviews = reviews.filter((r) => !r.placeholder && r.publicationApprove
   <FeatureCards {...featureCards} columns={4} />
   <EstimateCTA {...methodology} section="methodology" />
   <ServiceCards titleStart={why.title} intro={why.intro} items={why.items.map((w) => ({ title: w.title, description: w.text }))} section="why" columns={3} />
-  {showReviews && <ReviewsCarousel />}
+  {showReviews && <ReviewsCarousel items={reviews} />}
   <FAQ {...faq} section="faq" />
 </BaseLayout>

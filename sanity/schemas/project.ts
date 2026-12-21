@@ -1,0 +1,31 @@
+export const projectSchema = {
+  name: 'project',
+  title: 'Projects',
+  type: 'document',
+  fields: [
+    { name: 'name', title: 'Project Title', type: 'string', validation: (Rule: { required: () => unknown }) => Rule.required() },
+    {
+      name: 'slug',
+      title: 'Slug',
+      type: 'slug',
+      options: { source: 'name', maxLength: 96 },
+      validation: (Rule: { required: () => unknown }) => Rule.required(),
+    },
+    { name: 'order', title: 'Display Order', type: 'number' },
+    { name: 'timeline', title: 'Timeline / Status', type: 'string' },
+    { name: 'description', title: 'Short Summary', type: 'text', rows: 3 },
+    { name: 'type', title: 'Type of Project', type: 'array', of: [{ type: 'string' }] },
+    { name: 'app', title: 'Tags', type: 'array', of: [{ type: 'string' }] },
+    { name: 'industry', title: 'Industries', type: 'array', of: [{ type: 'string' }] },
+    { name: 'externalUrl', title: 'Live Website URL', type: 'url' },
+    {
+      name: 'coverImage',
+      title: 'Cover Screenshot',
+      type: 'image',
+      options: { hotspot: true },
+      fields: [{ name: 'alt', title: 'Alt Text', type: 'string' }],
+    },
+    { name: 'missionTitle', title: 'Case Study Heading', type: 'string', initialValue: 'The problem' },
+    { name: 'mission', title: 'Case Study Paragraphs', type: 'array', of: [{ type: 'text' }] },
+  ],
+};

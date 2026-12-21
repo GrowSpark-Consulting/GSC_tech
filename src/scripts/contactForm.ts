@@ -3,7 +3,7 @@ import { CONTACT_FIELDS, validateContact, validateField, type ContactField, type
 import { submitContact, type SubmitResult } from './contactSubmit';
 
 /**
- * Contact form controller (/contactus).
+ * Contact form controller (/contactus and Home).
  * - Validates on submit, on leaving a field the user has typed in, and live while a field shows
  *   an error (so it clears as soon as it is fixed). Errors are linked with aria-describedby
  *   and aria-invalid; on a failed submit focus moves to the first invalid field.
@@ -30,37 +30,21 @@ export function initContactForm(form: HTMLFormElement): void {
     sent: form.dataset.msgSent ?? '',
     failed: form.dataset.msgFailed ?? '',
   };
-  const services = [...form.querySelectorAll<HTMLOptionElement>('select[name="service"] option')]
-    .map((o) => o.value)
-    .filter(Boolean);
-  const budgets = [...form.querySelectorAll<HTMLOptionElement>('select[name="budget"] option')]
-    .map((o) => o.value)
-    .filter(Boolean);
-  const message = form.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
-  const opts = {
-    services,
-    budgets: budgets.length ? budgets : undefined,
-    messageMinLength: Number(message?.dataset.minLength ?? 20),
-    messageMaxLength: message?.maxLength && message.maxLength > 0 ? message.maxLength : 5000,
-  };
 
-  const control = (f: ContactField) => form.elements.namedItem(f) as HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement | null;
+  const control = (f: ContactField) => form.elements.namedItem(f) as HTMLInputElement | null;
   const errorEl = (f: ContactField) => form.querySelector<HTMLElement>(`[data-error-for="${f}"]`);
   const dirty = new Set<ContactField>();
   let submittedOnce = false;
   let busy = false;
 
   const read = (): ContactValues => {
-    const v = (f: ContactField) => (control(f) as HTMLInputElement | null)?.value ?? '';
+    const v = (f: ContactField) => control(f)?.value ?? '';
     return {
       name: v('name'),
-      email: v('email'),
       phone: v('phone'),
+      email: v('email'),
+      city: v('city'),
       company: v('company'),
-      service: v('service'),
-      budget: v('budget'),
-      message: v('message'),
-      consent: (control('consent') as HTMLInputElement | null)?.checked ?? false,
     };
   };
 
@@ -71,7 +55,6 @@ export function initContactForm(form: HTMLFormElement): void {
     if (msg) el.setAttribute('aria-invalid', 'true');
     else el.removeAttribute('aria-invalid');
     err.textContent = msg ?? '';
-    // The text span sits inside an error row with an icon; the row is what shows and hides.
     const row = err.closest<HTMLElement>('.contact-field__error') ?? err;
     row.hidden = !msg;
     el.closest('[data-field]')?.classList.toggle('is-invalid', Boolean(msg));
@@ -83,28 +66,24 @@ export function initContactForm(form: HTMLFormElement): void {
     status.classList.toggle('is-visible', Boolean(tone && msg));
   };
 
-  const checkField = (f: ContactField) => showError(f, validateField(f, read(), opts));
+  const checkField = (f: ContactField) => showError(f, validateField(f, read()));
 
-  // A field blurs on pointerdown of the next target. Showing its error at that moment moves the
-  // layout under the pointer and the click lands elsewhere, so wait until the pointer is released.
   let pointerDown = false;
   const queued = new Set<ContactField>();
   form.addEventListener('pointerdown', () => { pointerDown = true; }, true);
   document.addEventListener('pointerup', () => {
     pointerDown = false;
     if (!queued.size) return;
-    setTimeout(() => { queued.forEach(checkField); queued.clear(); }, 0); // after the click event
+    setTimeout(() => { queued.forEach(checkField); queued.clear(); }, 0);
   }, true);
   document.addEventListener('pointercancel', () => { pointerDown = false; }, true);
 
   for (const f of CONTACT_FIELDS) {
     const el = control(f);
     if (!el) continue;
-    const isToggle = el instanceof HTMLInputElement && el.type === 'checkbox';
-    el.addEventListener(isToggle || el instanceof HTMLSelectElement ? 'change' : 'input', () => {
+    el.addEventListener('input', () => {
       dirty.add(f);
-      // Live re-check only once an error is showing, so typing is not interrupted early.
-      if (el.getAttribute('aria-invalid') === 'true' || isToggle || el instanceof HTMLSelectElement) checkField(f);
+      if (el.getAttribute('aria-invalid') === 'true') checkField(f);
     });
     el.addEventListener('blur', () => {
       if (!(dirty.has(f) || submittedOnce)) return;
@@ -127,7 +106,7 @@ export function initContactForm(form: HTMLFormElement): void {
     submittedOnce = true;
 
     const values = read();
-    const errors = validateContact(values, opts);
+    const errors = validateContact(values);
     CONTACT_FIELDS.forEach((f) => showError(f, errors[f]));
     const first = CONTACT_FIELDS.find((f) => errors[f]);
     if (first) {

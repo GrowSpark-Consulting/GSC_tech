@@ -5,7 +5,12 @@
  * Without JS every card is listed and "Load more" (which needs JS) is hidden.
  */
 import ProjectGrid from './ProjectGrid.astro';
-import { projects, projectsPage as t } from '../../data/projects';
+import { projects as localProjects, projectsPage as t, type ProjectRecord } from '../../data/projects';
+
+interface Props {
+  projects?: ProjectRecord[];
+}
+const { projects = localProjects } = Astro.props;
 ---
 
 <section class="projects-filter pb-24 lg:pb-40" data-section="projects-list" data-projects-filter>

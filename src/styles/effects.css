@@ -4,11 +4,11 @@
  */
 
 @theme {
-  /* Loop speeds: 20 s below 992 px, 60 s at ≥ 992 px [R interactions §3] */
+  /* Loop speeds: 70 s below 992 px, 140 s at ≥ 992 px (calm, readable pace) */
   --animate-marquee: marquee var(--loop-duration) linear infinite;
   --animate-marquee-reverse: marquee-reverse var(--loop-duration) linear infinite;
-  --animate-testimonial-left: testimonial-left 60s linear infinite;
-  --animate-testimonial-right: testimonial-right 60s linear infinite;
+  --animate-testimonial-left: testimonial-left 90s linear infinite;
+  --animate-testimonial-right: testimonial-right 90s linear infinite;
   --animate-waving: waving 3s linear infinite;
 
   @keyframes marquee {
@@ -34,7 +34,7 @@
 }
 
 :root {
-  --loop-duration: 20s;
+  --loop-duration: 70s;
 
   /* Own sine-wave tile (80 px period) for the nav squiggle and the waving animation [D] */
   --squiggle-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='10' viewBox='0 0 80 10'%3E%3Cpath d='M0 5 Q10 0 20 5 T40 5 T60 5 T80 5' fill='none' stroke='%23E7FE56' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
@@ -43,7 +43,7 @@
   --grain-tile: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .35 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
 }
 @media (min-width: 992px) {
-  :root { --loop-duration: 60s; }
+  :root { --loop-duration: 140s; }
 }
 
 /* ---------- Grain: fixed, opacity .5 [R] ---------- */
@@ -134,11 +134,11 @@
  * unchanged, so the loop stays seamless. Scoped to [data-marquee-row]: the style guide's marquee
  * demo and every other animation keep their timing. Reduced motion still pauses it (below). */
 [data-marquee-row] {
-  animation-duration: 35s;
+  animation-duration: 70s;
   will-change: transform;
 }
 @media (min-width: 992px) {
-  [data-marquee-row] { animation-duration: 105s; }
+  [data-marquee-row] { animation-duration: 140s; }
 }
 
 /* Track wrappers: clip, not hidden, so focus/scrollIntoView can't shift the page sideways

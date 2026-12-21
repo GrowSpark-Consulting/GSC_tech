@@ -34,7 +34,7 @@ export async function submitContact(values: ContactValues, config: SubmitConfig)
     const res = await doFetch(endpoint, {
       method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ...values, consent: values.consent ? 'yes' : 'no' }),
+      body: JSON.stringify(values),
       signal: controller.signal,
     });
     return res.ok ? { status: 'sent' } : { status: 'failed', reason: `HTTP ${res.status}` };

@@ -2,25 +2,17 @@
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import { site } from '../../config/site';
-import { budgetOptions, contactForm as t, serviceOptions } from '../../data/contact';
+import { contactForm as t } from '../../data/contact';
 
 /**
- * Contact form [D: the reference has no contact form in the researched pages]. Native controls,
- * visible labels, hints under the control (so inputs in a row line up), `novalidate` with our
- * own linked error messages (src/scripts/contactForm.ts).
- * Delivery: src/scripts/contactSubmit.ts. While `site.contactForm.enabled` is false a visible
- * notice says the form cannot send yet, and submitting never shows a success message.
+ * Contact form (5 fields: name, phone, email required; city, business name optional).
+ * Native controls, visible labels, hints under the control, `novalidate` with linked error
+ * messages (src/scripts/contactForm.ts).
  */
 interface Props {
   class?: string;
-  /**
-   * full: /contactus (own title). compact: the Home section, which supplies its own heading
-   * (`labelledBy`) and may change the button and notices. Both carry the same fields.
-   */
   variant?: 'full' | 'compact';
-  /** id of an external heading that names the form (compact variant). */
   labelledBy?: string;
-  /** Prefix for every control id, so the form can appear on a page with other forms. */
   idPrefix?: string;
   submitLabel?: string;
   pendingNotice?: string;
@@ -42,12 +34,13 @@ const titleId = `${idPrefix}-form-title`;
 const f = t.fields;
 const connected = site.contactForm.enabled;
 
-type TextField = 'name' | 'email' | 'phone' | 'company';
-const textFields: { key: TextField; type: 'text' | 'email' | 'tel'; required: boolean }[] = [
+type TextField = 'name' | 'phone' | 'email' | 'city' | 'company';
+const textFields: { key: TextField; type: 'text' | 'email' | 'tel'; required: boolean; wide?: boolean }[] = [
   { key: 'name', type: 'text', required: true },
   { key: 'phone', type: 'tel', required: true },
   { key: 'email', type: 'email', required: true },
-  { key: 'company', type: 'text', required: false },
+  { key: 'city', type: 'text', required: false },
+  { key: 'company', type: 'text', required: false, wide: true },
 ];
 const id = (k: string) => `${idPrefix}-${k}`;
 const describedBy = (k: string, hint?: string) => [hint && `${id(k)}-hint`, `${id(k)}-error`].filter(Boolean).join(' ');
@@ -82,10 +75,10 @@ const describedBy = (k: string, hint?: string) => [hint && `${id(k)}-hint`, `${i
 
   <div class="contact-form__grid">
     {
-      textFields.map(({ key, type, required }) => {
+      textFields.map(({ key, type, required, wide }) => {
         const def = f[key] as { label: string; autocomplete?: string; maxLength: number; hint?: string };
         return (
-          <div class="contact-field" data-field>
+          <div class:list={['contact-field', wide && 'contact-field--wide']} data-field>
             <label for={id(key)} class="contact-field__label">
               {def.label}
               {required ? <span class="contact-field__req" aria-hidden="true">*</span> : <span class="contact-field__opt">(optional)</span>}
@@ -111,76 +104,6 @@ const describedBy = (k: string, hint?: string) => [hint && `${id(k)}-hint`, `${i
         );
       })
     }
-
-    <!-- What do you need? -->
-    <div class="contact-field" data-field>
-      <label for={id('service')} class="contact-field__label">
-        {f.service.label}<span class="contact-field__req" aria-hidden="true">*</span>
-      </label>
-      <div class="contact-field__select">
-        <select id={id('service')} name="service" class="contact-field__control" required aria-describedby={describedBy('service')}>
-          <option value="" selected disabled>{f.service.placeholder}</option>
-          {serviceOptions.map((o) => <option value={o.value}>{o.label}</option>)}
-        </select>
-        <Icon name="arrow-down" size={18} class="contact-field__chevron" />
-      </div>
-      <p class="contact-field__error" hidden>
-        <Icon name="alert" size={18} class="shrink-0" />
-        <span id={`${id('service')}-error`} data-error-for="service"></span>
-      </p>
-    </div>
-
-    <!-- Budget bands (optional), beside "What do you need?" -->
-    <div class="contact-field" data-field>
-      <label for={id('budget')} class="contact-field__label">
-        {f.budget.label}<span class="contact-field__opt">(optional)</span>
-      </label>
-      <div class="contact-field__select">
-        <select id={id('budget')} name="budget" class="contact-field__control" aria-describedby={describedBy('budget')}>
-          <option value="" selected>{f.budget.placeholder}</option>
-          {budgetOptions.map((o) => <option value={o.value}>{o.label}</option>)}
-        </select>
-        <Icon name="arrow-down" size={18} class="contact-field__chevron" />
-      </div>
-      <p class="contact-field__error" hidden>
-        <Icon name="alert" size={18} class="shrink-0" />
-        <span id={`${id('budget')}-error`} data-error-for="budget"></span>
-      </p>
-    </div>
-
-    <div class="contact-field contact-field--wide" data-field>
-      <label for={id('message')} class="contact-field__label">
-        {f.message.label}<span class="contact-field__req" aria-hidden="true">*</span>
-      </label>
-      <textarea
-        id={id('message')}
-        name="message"
-        rows="6"
-        class="contact-field__control contact-field__control--area"
-        required
-        minlength={f.message.minLength}
-        maxlength={f.message.maxLength}
-        data-min-length={f.message.minLength}
-        aria-describedby={describedBy('message', f.message.hint)}></textarea>
-      <p id={`${id('message')}-hint`} class="contact-field__hint">{f.message.hint}</p>
-      <p class="contact-field__error" hidden>
-        <Icon name="alert" size={18} class="shrink-0" />
-        <span id={`${id('message')}-error`} data-error-for="message"></span>
-      </p>
-    </div>
-
-    <div class="contact-field contact-field--wide contact-field--check" data-field>
-      <div class="contact-check">
-        <input id={id('consent')} name="consent" type="checkbox" class="contact-check__box" required aria-describedby={describedBy('consent')} />
-        <label for={id('consent')} class="contact-check__label">
-          {f.consent.label}<span class="contact-field__req" aria-hidden="true">*</span>
-        </label>
-      </div>
-      <p class="contact-field__error" hidden>
-        <Icon name="alert" size={18} class="shrink-0" />
-        <span id={`${id('consent')}-error`} data-error-for="consent"></span>
-      </p>
-    </div>
   </div>
 
   <div class="contact-form__actions">

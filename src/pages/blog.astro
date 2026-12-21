@@ -1,6 +1,7 @@
 ---
 /**
- * Blog (/blog): placeholder until articles exist. Linked from the footer's Navigation column.
+ * Blog (/blog): displays published posts from Sanity CMS when configured,
+ * or the placeholder empty state until articles are uploaded.
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import Container from '../components/ui/Container.astro';
@@ -8,18 +9,48 @@ import Highlight from '../components/ui/Highlight.astro';
 import GlowBlob from '../components/ui/GlowBlob.astro';
 import Button from '../components/ui/Button.astro';
 import { blogPage as b } from '../data/blog';
+import { fetchBlogPosts } from '../lib/sanityContent';
+
+const posts = await fetchBlogPosts();
 ---
 
 <BaseLayout title="Blog" description={b.description} footerCta={b.cta}>
-  <section class="relative pt-hero pb-24 lg:pb-32" data-section="blog-hero" data-reveal-section>
+  <section class="relative pt-hero pb-16 lg:pb-20" data-section="blog-hero" data-reveal-section>
     <GlowBlob color="lime" size="14rem" class="top-[30%] left-[12%]" />
     <Container class="text-center">
       <h1 class="mx-auto max-w-[16ch]" data-reveal="title">{b.titleStart} <Highlight>{b.titleHighlight}</Highlight></h1>
       <p class="text-lead-muted mx-auto mt-10 max-w-[40rem]" data-reveal="content">{b.intro}</p>
-      <p class="blog-empty mx-auto mt-12 max-w-[34rem]" data-reveal="content" data-blog-empty>{b.empty}</p>
-      <div class="mt-10 flex flex-wrap justify-center gap-4" data-reveal="content">
-        <Button variant="outline" href={b.action.href} label={b.action.label} />
-      </div>
+      {posts.length === 0 && (
+        <>
+          <p class="blog-empty mx-auto mt-12 max-w-[34rem]" data-reveal="content" data-blog-empty>{b.empty}</p>
+          <div class="mt-10 flex flex-wrap justify-center gap-4" data-reveal="content">
+            <Button variant="outline" href={b.action.href} label={b.action.label} />
+          </div>
+        </>
+      )}
     </Container>
   </section>
+
+  {posts.length > 0 && (
+    <section class="pb-24 lg:pb-32" data-section="blog-list" data-reveal-section>
+      <Container>
+        <ul class="service-grid">
+          {posts.map((post) => (
+            <li class="service-card glass" data-reveal="content">
+              {post.publishedAt && (
+                <time class="text-sm font-semibold text-lime" datetime={post.publishedAt}>
+                  {new Date(post.publishedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}
+                </time>
+              )}
+              <h2 class="service-card__title mt-3">{post.title}</h2>
+              <p class="service-card__text">{post.excerpt}</p>
+              <div class="mt-6">
+                <Button variant="text" href={`/blog/${post.slug}`} label="Read article" />
+              </div>
+            </li>
+          ))}
+        </ul>
+      </Container>
+    </section>
+  )}
 </BaseLayout>
