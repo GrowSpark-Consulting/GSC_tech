@@ -3,6 +3,7 @@ import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
 import { site } from '../../config/site';
 import { contactForm as t } from '../../data/contact';
+import { contactEndpoint } from '../../lib/contactEndpoint';
 
 /**
  * Contact form (5 fields: name, phone, email required; city, business name optional).
@@ -32,7 +33,8 @@ const {
 const compact = variant === 'compact';
 const titleId = `${idPrefix}-form-title`;
 const f = t.fields;
-const connected = site.contactForm.enabled;
+const endpoint = contactEndpoint();
+const connected = endpoint.length > 0;
 
 type TextField = 'name' | 'phone' | 'email' | 'city' | 'company';
 const textFields: { key: TextField; type: 'text' | 'email' | 'tel'; required: boolean; wide?: boolean }[] = [
@@ -53,6 +55,7 @@ const describedBy = (k: string, hint?: string) => [hint && `${id(k)}-hint`, `${i
   novalidate
   aria-labelledby={compact && labelledBy ? labelledBy : titleId}
   data-contact-form
+  data-endpoint={endpoint}
   data-integration={connected ? 'connected' : 'pending'}
   data-sending-label={t.sendingLabel}
   data-msg-invalid={t.messages.invalid}
@@ -105,6 +108,9 @@ const describedBy = (k: string, hint?: string) => [hint && `${id(k)}-hint`, `${i
       })
     }
   </div>
+
+  <!-- Spam trap: hidden from people and assistive technology -->
+  <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" hidden />
 
   <div class="contact-form__actions">
     <Button variant="primary" type="submit" label={submitLabel} data-form-submit />

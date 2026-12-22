@@ -1,5 +1,5 @@
 import { gsap } from 'gsap';
-import { projects, projectsPage } from '../data/projects';
+import { projectsPage, type ProjectRecord } from '../data/projects';
 import { prefersReducedMotion } from './reducedMotion';
 import { animateCards } from './projectsReveal';
 import {
@@ -16,7 +16,7 @@ import {
 } from './projectFilter';
 
 /**
- * /projects filter bar [R interactions §5.3], fully client-side over src/data/projects.ts (no backend):
+ * /projects filter bar [R interactions §5.3], fully client-side over the records the page was built with (`data-projects-json`; Sanity or src/data/projects.ts):
  * - Type / App / Industry selects combine with AND and apply immediately.
  * - Search: 400 ms debounce; filters the grid and opens an autocomplete listbox (WAI-ARIA combobox).
  *   Choosing a suggestion (Enter or click) opens that project's detail page.
@@ -27,6 +27,8 @@ import {
  * The filter bar was removed from /projects (2026-12-18): without its controls only the paging runs.
  */
 const SEARCH_DEBOUNCE_MS = 400;
+
+type FilterProject = Pick<ProjectRecord, 'id' | 'slug' | 'name' | 'type' | 'app' | 'industry' | 'placeholder'>;
 
 export function initProjectsFilter(root: HTMLElement): void {
   const q = <T extends Element>(sel: string) => root.querySelector<T>(sel);
@@ -40,7 +42,9 @@ export function initProjectsFilter(root: HTMLElement): void {
   const loadMore = q<HTMLButtonElement>('[data-load-more]');
   const loadMoreCount = q<HTMLElement>('[data-load-more-count]');
   const status = q<HTMLElement>('[data-status]');
-  if (!grid || !loadMore || !loadMoreCount || !status) return;
+  const data = q<HTMLScriptElement>('[data-projects-json]');
+  if (!grid || !loadMore || !loadMoreCount || !status || !data) return;
+  const projects = JSON.parse(data.textContent ?? '[]') as FilterProject[];
 
   const cards = new Map<string, HTMLElement>();
   grid
@@ -54,7 +58,7 @@ export function initProjectsFilter(root: HTMLElement): void {
   let pages = 1;
   let visible = new Set<string>();
   let firstRender = true;
-  let suggestions: typeof projects = [];
+  let suggestions: FilterProject[] = [];
   let active = -1;
 
   const animate = () =>
@@ -122,7 +126,7 @@ export function initProjectsFilter(root: HTMLElement): void {
       input!.setAttribute('aria-expanded', 'true');
     }
 
-    function renderSuggestions(list: typeof projects) {
+    function renderSuggestions(list: FilterProject[]) {
       suggestions = list;
       listbox!.replaceChildren(
         ...list.map((p) => {

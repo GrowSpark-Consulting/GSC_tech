@@ -58,12 +58,51 @@ cd C:\Users\PC\GSC_tech
 node --env-file=.env scripts/migrate-projects-to-sanity.ts --write
 ```
 
-## 4. Connect the Astro website & Vercel
+## 4. Connect the Astro website on Vercel
 
-1. In Sanity Manage → **API → CORS Origins**, add `http://localhost:4321` and your Vercel production/preview URLs.
-2. In Vercel → **Project Settings → Environment Variables**, add:
-   - `SANITY_PROJECT_ID` = `ju0suhwf`
-   - `SANITY_DATASET` = `production`
-   - `SANITY_API_VERSION` = `2026-01-01`
-   - (Optional, server-only if dataset is private) `SANITY_API_TOKEN` = `<read-token>`
-3. Trigger a Vercel redeploy. (If using static output, also add a Sanity Webhook → Vercel Deploy Hook so publishing in Sanity triggers a fresh Vercel build automatically.)
+In Vercel → **Project Settings → Environment Variables**, set for Production (and Preview if used):
+
+| Name | Value |
+|---|---|
+| `SANITY_PROJECT_ID` | `ju0suhwf` |
+| `SANITY_DATASET` | `production` |
+| `SANITY_API_VERSION` | `2026-01-01` |
+
+The dataset is public, so the website needs no `SANITY_API_TOKEN`. The website reads Sanity only
+while it is being built, so it needs no CORS origin either.
+
+What the website shows: published documents only (never drafts); reviews only with **Client Approved
+for Publication** switched on and a name, text and rating; posts only with a slug. The home page shows
+the reviews section from 3 approved reviews. If Sanity can't be reached during a build, the build log
+says so and the site falls back to its local projects, with no Sanity reviews or posts.
+
+## 5. Rebuild the website when content is published (webhook)
+
+1. Vercel → **Project Settings → Git → Deploy Hooks**: create a hook named `Sanity` for the branch
+   `main` and copy its URL. **Treat the URL as a secret**: anyone who has it can trigger builds. Never
+   put it in this repository.
+2. [Sanity Manage](https://www.sanity.io/manage/project/ju0suhwf/api) → **API → Webhooks**: one
+   webhook with these settings:
+
+| Setting | Value |
+|---|---|
+| Name | `GSC Tech Website Rebuild` |
+| URL | the Vercel Deploy Hook URL |
+| Dataset | `production` |
+| Trigger on | Create, Update, Delete |
+| Filter | `_type in ["project", "review", "post"]` |
+| Projection | empty |
+| HTTP method | POST |
+| Drafts / versions | off |
+| Secret | empty (Vercel Deploy Hooks don't check one) |
+| Status | enabled |
+
+Check it: publish a small edit in the Studio, then
+
+```powershell
+cd C:\Users\PC\GSC_tech\sanity
+npx sanity hooks logs "GSC Tech Website Rebuild"
+```
+
+A `201` result means Vercel accepted the rebuild; the change is live about 30 seconds later. Do not
+share the output of `npx sanity hooks list`: it prints the Deploy Hook URL.

@@ -14,7 +14,7 @@ export interface BlogPost {
   body: string[];
 }
 
-interface SanityProjectDoc {
+export interface SanityProjectDoc {
   _id: string;
   slug?: string;
   name: string;
@@ -57,7 +57,7 @@ interface SanityPostDoc {
   body?: string[] | string;
 }
 
-const PROJECTS_QUERY = `*[_type == "project"] | order(order asc, _createdAt desc) {
+export const PROJECTS_QUERY = `*[_type == "project"] | order(order asc, _createdAt desc) {
   _id,
   "slug": slug.current,
   name,
@@ -75,7 +75,7 @@ const PROJECTS_QUERY = `*[_type == "project"] | order(order asc, _createdAt desc
   mission
 }`;
 
-const REVIEWS_QUERY = `*[_type == "review" && publicationApproved == true] | order(publishedAt desc, _createdAt desc) {
+export const REVIEWS_QUERY = `*[_type == "review" && publicationApproved == true && defined(name) && defined(text) && defined(rating)] | order(publishedAt desc, _createdAt desc) {
   _id,
   name,
   date,
@@ -88,7 +88,7 @@ const REVIEWS_QUERY = `*[_type == "review" && publicationApproved == true] | ord
   publicationApproved
 }`;
 
-const POSTS_QUERY = `*[_type == "post" && defined(slug.current)] | order(publishedAt desc, _createdAt desc) {
+export const POSTS_QUERY = `*[_type == "post" && defined(slug.current)] | order(publishedAt desc, _createdAt desc) {
   _id,
   "slug": slug.current,
   title,
@@ -100,44 +100,52 @@ const POSTS_QUERY = `*[_type == "post" && defined(slug.current)] | order(publish
   body
 }`;
 
+/**
+ * Maps a Sanity project onto the website's record. Text comes from Sanity. The screenshot comes from
+ * Sanity when a cover image is uploaded, otherwise from the site's own file for the same slug, so
+ * projects without an upload keep their picture. Without a picture the labelled image slot is shown,
+ * never the template case-study copy.
+ */
+export function mapProject(d: SanityProjectDoc, index: number): ProjectRecord {
+  const image: ProjectRecord['image'] = d.coverImageUrl
+    ? {
+        src: d.coverImageUrl,
+        alt: d.coverImageAlt ?? d.name,
+        width: d.coverImageWidth ?? 1280,
+        height: d.coverImageHeight ?? 720,
+      }
+    : localProjects.find((p) => p.slug === d.slug)?.image;
+  const mission = d.mission ?? [];
+
+  return {
+    id: d._id,
+    number: index + 1,
+    slug: d.slug!,
+    name: d.name,
+    description: d.description ?? '',
+    industry: (d.industry ?? []) as ProjectRecord['industry'],
+    type: (d.type?.length ? d.type : ['Business Platform']) as ProjectRecord['type'],
+    app: (d.app?.length ? d.app : ['Web']) as ProjectRecord['app'],
+    ...(d.timeline ? { timeline: d.timeline } : {}),
+    ...(d.externalUrl ? { websiteUrl: d.externalUrl } : {}),
+    ...(image ? { image } : {}),
+    placeholder: false,
+    caseStudy: {
+      placeholder: !image,
+      missionTitle: mission.length ? (d.missionTitle ?? 'The problem') : '',
+      mission,
+      blocks: [
+        { kind: 'image', layout: 'single' },
+        ...(mission.length ? [{ kind: 'mission' as const }] : []),
+      ],
+    },
+  };
+}
+
 export async function fetchProjects(): Promise<ProjectRecord[]> {
   const docs = await sanityFetch<SanityProjectDoc[]>(PROJECTS_QUERY);
   if (!docs || docs.length === 0) return localProjects;
-
-  return docs
-    .filter((d) => Boolean(d.slug && d.name))
-    .map((d, i) => ({
-      id: d._id,
-      number: i + 1,
-      slug: d.slug!,
-      name: d.name,
-      timeline: d.timeline,
-      description: d.description ?? '',
-      industry: (d.industry ?? []) as ProjectRecord['industry'],
-      type: (d.type?.length ? d.type : ['Business Platform']) as ProjectRecord['type'],
-      app: (d.app?.length ? d.app : ['Web']) as ProjectRecord['app'],
-      websiteUrl: d.externalUrl,
-      ...(d.coverImageUrl
-        ? {
-            image: {
-              src: d.coverImageUrl,
-              alt: d.coverImageAlt ?? d.name,
-              width: d.coverImageWidth ?? 1280,
-              height: d.coverImageHeight ?? 720,
-            },
-          }
-        : {}),
-      placeholder: false,
-      ...(d.mission?.length
-        ? {
-            caseStudy: {
-              missionTitle: d.missionTitle ?? 'The problem',
-              mission: d.mission,
-              blocks: [{ kind: 'mission' as const }],
-            },
-          }
-        : {}),
-    }));
+  return docs.filter((d) => Boolean(d.slug && d.name)).map(mapProject);
 }
 
 export async function fetchReviews(): Promise<Review[]> {

@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import { handleContact } from '../../src/server/contactHandler';
 
 /** Contact (/contactus): 5-field quote form (name, phone, email required; city, business name optional). */
 const OUT = 'tests/visual/__out__';
@@ -103,6 +104,48 @@ test('valid submit with no backend: says plainly it was NOT sent, keeps the inpu
   await expect(form(page).locator('[aria-invalid="true"]')).toHaveCount(0);
   expect(posts).toEqual([]);
   expect(page.url()).toMatch(/\/contactus$/);
+});
+
+/** Runs the real /api/contact handler behind the page; only the email provider is simulated. */
+async function connect(page: Page, provider: () => Promise<Response>) {
+  const mails: { to: string[]; reply_to: string }[] = [];
+  await page.route('**/api/contact', async (route) => {
+    const r = route.request();
+    const res = await handleContact(
+      new Request(r.url(), { method: 'POST', headers: await r.allHeaders().then((h) => ({ 'content-type': h['content-type'] })), body: r.postData() }),
+      {
+        apiKey: 'test-key',
+        from: 'site@example.com',
+        fetchImpl: async (_url, init) => {
+          mails.push(JSON.parse(String(init!.body)));
+          return provider();
+        },
+      },
+    );
+    await route.fulfill({ status: res.status, contentType: 'application/json', body: await res.text() });
+  });
+  await page.goto(URL);
+  await form(page).evaluate((f) => (f.dataset.endpoint = '/api/contact'));
+  return mails;
+}
+
+test('connected: a delivered message shows success and clears the form', async ({ page }) => {
+  const mails = await connect(page, async () => new Response('{}', { status: 200 }));
+  await fillValid(page);
+  await page.getByRole('button', { name: 'Send my request' }).click();
+  await expect(status(page)).toHaveAttribute('data-tone', 'success');
+  await expect(page.getByLabel('Your name')).toHaveValue('');
+  expect(mails).toHaveLength(1);
+  expect(mails[0]).toMatchObject({ to: ['info@growspark.tech'], reply_to: 'sam@example.com' });
+});
+
+test('connected: a provider failure says it was not sent and keeps the input', async ({ page }) => {
+  await connect(page, async () => new Response('{}', { status: 500 }));
+  await fillValid(page);
+  await page.getByRole('button', { name: 'Send my request' }).click();
+  await expect(status(page)).toHaveAttribute('data-tone', 'error');
+  await expect(status(page)).toContainText('could not be sent');
+  await expect(page.getByLabel('Your name')).toHaveValue('Sam Example');
 });
 
 test('the form is fully keyboard operable', async ({ page }) => {

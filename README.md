@@ -52,7 +52,7 @@ Placeholder company information was replaced with verified content from the offi
 | Group team photo | `src/data/about.ts` `team.photo` | None supplied. It is no longer rendered: the individual official portraits replace it. |
 | Customer testimonials | `src/data/reviews.ts` (`testimonials = []`) | None supplied or approved. |
 | Brand logo files | `src/components/layout/Logo.astro`, `Wordmark.astro` | The text logo and outline wordmark are still generated from `site.brand.name` ("Grow Spark" / "consulting"). The official `/logo/gsc-white.png` was not imported. |
-| Contact form delivery | `src/config/site.ts` `contactForm.endpoint` | Still not connected. The form never claims that a message was sent. |
+| Contact form delivery | `api/contact.ts` | Built, but inactive until `RESEND_API_KEY` and `CONTACT_FROM_EMAIL` are set in Vercel (see Vercel deployment). |
 | Privacy and cookie policy pages | none | They don't exist (see above). |
 
 Things to confirm before launch: the right to use the leadership portraits (taken from the official site); whether the ten service descriptions match how Grow Spark wants each offering worded; and whether the placeholder projects should be removed from public view.
@@ -107,13 +107,16 @@ The four background loops (`waves-loop`, `fish-2`, `jelly-2`, `bottom`) were sup
 - Custom 404 page at `src/pages/404.astro` (`dist/404.html`), favicon at `public/favicon.svg`, `src/pages/robots.txt.ts`, and `src/pages/sitemap.xml.ts`.
 - Environment variables (see [`.env.example`](.env.example)):
   - `SITE_URL` (optional; falls back to `VERCEL_PROJECT_PRODUCTION_URL` / `VERCEL_URL` on Vercel).
-  - `PUBLIC_FORMSPREE_ENDPOINT` (optional; enables live Formspree submission on `/contactus`).
+  - `RESEND_API_KEY` and `CONTACT_FROM_EMAIL`: contact form email to info@growspark.tech through [Resend](https://resend.com). The sender must be on a domain verified in Resend. Redeploy after setting them: the build switches the form on only when both exist.
+  - `PUBLIC_FORMSPREE_ENDPOINT` (optional alternative, used only when the two above are not set).
+  - `SANITY_*`: see [`sanity/README.md`](sanity/README.md), which also documents the rebuild webhook.
+- `api/contact.ts` is a Vercel Function, so `astro dev` and `astro preview` do not serve it; use a Vercel preview deployment to try it.
 
 ## Decisions (2026-12-11)
 - Heading font: **Syne** (OFL), a free substitute for the commercial Obviously.
 - 2px dividers kept through a configurable token.
 - Lenis disabled to preserve native scrolling; it is lazy-loaded only when enabled.
-- Contact form: Formspree, disabled until an endpoint is supplied.
+- Contact form: email through Resend (2026-12-22); Formspree remains as an alternative. Off until configured.
 - Background videos (approved): the original placements and geometry. Video plays only at ≥ 768 px; below that, the waves layer shows a 21 KB poster still. Lazy-loaded, played only while visible, posters only under reduced motion. Media stays out of Git.
 
 ## Roadmap progress
@@ -224,7 +227,7 @@ The four background loops (`waves-loop`, `fish-2`, `jelly-2`, `bottom`) were sup
 - Sections: centred hero ("Let's talk about your next project", squiggle under "talk"), the form in a glass panel with "Other ways to reach us" beside it (≥ 992 px; below it on tablet and mobile), and a short closing prompt ("Not ready to talk yet?" → `/projects`, `/services`). That prompt deliberately offers a different next step: the footer CTA ("Ask for a quote") links back to `/contactus` itself.
 - Fields: full name*, work email*, phone, company, service of interest* (the ten `/services` categories + "Not sure yet", built from `src/data/services.ts`), approximate budget, project description* (20–5000 characters), privacy consent*. Budget is free text on purpose: no currency or price bands have been agreed.
 - Validation (`src/scripts/contactValidation.ts`, pure and unit-tested): required fields, email format (the domain needs a dot), phone format when given (7–15 digits), length limits, consent. Errors are visible text with an icon, linked through `aria-describedby`, flagged with `aria-invalid`; on submit, focus moves to the first invalid field and a polite live status line summarises. A field is checked when the visitor leaves it after typing, and re-checked live while it shows an error. Validation on leaving a field waits for the pointer to be released, so an error appearing cannot shift the layout under a click.
-- **Form delivery: PENDING.** `site.contactForm.endpoint` (`src/config/site.ts`) is empty, so a visible notice in the form says sending is not connected, and a valid submit says "Your message has not been sent" and keeps what was typed. No request is made and no success message is ever shown. Delivery lives only in `src/scripts/contactSubmit.ts`: set a Formspree endpoint (`https://formspree.io/f/<id>`) to enable it, or replace that module with another API. It reports success only on a 2xx reply. It already provides a loading state (disabled button, "Sending", aria-busy), failure and timeout handling (15 s).
+- **Form delivery:** `src/scripts/contactSubmit.ts` posts to `/api/contact` (`src/server/contactHandler.ts`), which validates again on the server, rejects other origins and a hidden spam trap, and emails info@growspark.tech through Resend. It reports success only when Resend accepted the message. Until it is configured, a visible notice says sending is not connected and nothing is sent.
 - Before launch, also needed: a privacy policy page to link from the consent label (none exists; the label has no link rather than a broken one), spam protection appropriate to the chosen service, and a decision on where enquiries are delivered and stored.
 - **Contact details: none verified.** Email, phone and office show "To be confirmed" (`data-placeholder`); no address or business hours are stated. Fill `value`/`href` in `src/data/contact.ts` once confirmed. All page copy is placeholder in the same file.
 - The lavender glow behind the form is shown only from 992 px: below that it sat behind the field labels and failed contrast.

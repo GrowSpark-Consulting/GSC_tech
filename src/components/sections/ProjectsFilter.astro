@@ -11,6 +11,10 @@ interface Props {
   projects?: ProjectRecord[];
 }
 const { projects = localProjects } = Astro.props;
+/** The script pages over exactly the records rendered here. `<` is escaped so CMS text can't close the tag. */
+const records = JSON.stringify(
+  projects.map(({ id, slug, name, type, app, industry, placeholder }) => ({ id, slug, name, type, app, industry, placeholder })),
+).replace(/</g, '\\u003c');
 ---
 
 <section class="projects-filter pb-24 lg:pb-40" data-section="projects-list" data-projects-filter>
@@ -18,6 +22,7 @@ const { projects = localProjects } = Astro.props;
   <div class="container-fluid-site">
     <p class="sr-only" role="status" aria-live="polite" data-status></p>
 
+    <script is:inline type="application/json" data-projects-json set:html={records} />
     <ProjectGrid projects={projects} limit={t.pageSize} filterable id="project-grid" />
 
     <div class="flex justify-center pt-10" data-requires-js>

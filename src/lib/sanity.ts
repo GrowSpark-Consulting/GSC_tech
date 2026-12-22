@@ -56,7 +56,8 @@ export function getSanityClient(env: SanityEnv = getSanityEnv()): SanityClient |
     dataset: env.dataset,
     apiVersion: env.apiVersion,
     perspective: 'published',
-    useCdn: !env.token,
+    // Builds run seconds after a publish webhook: read the live API, not the CDN's cached copy.
+    useCdn: false,
     ...(env.token ? { token: env.token } : {}),
   });
   cachedKey = key;

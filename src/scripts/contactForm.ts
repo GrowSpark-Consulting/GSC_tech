@@ -1,4 +1,3 @@
-import { site } from '../config/site';
 import { CONTACT_FIELDS, validateContact, validateField, type ContactField, type ContactValues } from './contactValidation';
 import { submitContact, type SubmitResult } from './contactSubmit';
 
@@ -119,7 +118,10 @@ export function initContactForm(form: HTMLFormElement): void {
     setBusy(true);
     let result: SubmitResult;
     try {
-      result = await submitContact(values, { endpoint: site.contactForm.endpoint });
+      result = await submitContact(values, {
+        endpoint: form.dataset.endpoint ?? '',
+        website: form.querySelector<HTMLInputElement>('[name="website"]')?.value,
+      });
     } finally {
       setBusy(false);
     }

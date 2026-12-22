@@ -1,17 +1,18 @@
 import type { APIRoute } from 'astro';
-import { projects } from '../data/projects';
 import { serviceDetails } from '../data/services';
+import { fetchBlogPosts, fetchProjects } from '../lib/sanityContent';
 
 const staticPaths = ['/', '/about-us', '/projects', '/services', '/contactus', '/blog'];
 
-export const GET: APIRoute = ({ site }) => {
+export const GET: APIRoute = async ({ site }) => {
+  const [projects, posts] = await Promise.all([fetchProjects(), fetchBlogPosts()]);
   const origin = site ? site.toString().replace(/\/+$/, '') : '';
   const servicePaths = serviceDetails.map((s) => `/services/${s.slug}`);
   const verifiedProjects = projects
     .filter((p) => p.placeholder === false)
     .map((p) => `/projects/${p.slug}`);
 
-  const urls = [...staticPaths, ...servicePaths, ...verifiedProjects];
+  const urls = [...staticPaths, ...servicePaths, ...verifiedProjects, ...posts.map((p) => `/blog/${p.slug}`)];
   const entries = urls
     .map((path) => {
       const loc = path === '/' ? `${origin}/` : `${origin}${path}`;
