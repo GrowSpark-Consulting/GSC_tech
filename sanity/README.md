@@ -1,49 +1,68 @@
 # Sanity Studio Setup (Grow Spark Tech CMS)
 
-This folder contains the Sanity v3 Studio configuration and schemas for:
+This folder is a self-contained Sanity Studio package with its own `package.json` and lockfile,
+separate from the Astro website in the repository root. It contains the schemas for:
 - **Projects** (`sanity/schemas/project.ts`)
 - **Client Reviews** (`sanity/schemas/review.ts`)
 - **Blog Posts** (`sanity/schemas/post.ts`)
 
-## 1. Run Sanity Studio locally
+It always uses the existing Sanity project `ju0suhwf` and dataset `production` (set in
+`sanity/project.ts`), so no environment variables or tokens are needed to run or deploy it.
 
-From a directory with Sanity CLI installed (or using `npx`):
+**Run every Studio command from the `sanity` folder, not the repository root.** Use `npx sanity`,
+not `npx sanity@latest`, so the installed version is used. Commands below are for PowerShell.
 
-```sh
-cd sanity
-npx sanity@latest dev
+## 1. Install and run locally
+
+Requires Node.js 22.21 or newer. Install once, and again whenever the dependencies change:
+
+```powershell
+cd C:\Users\PC\GSC_tech\sanity
+npm ci
+npx sanity login
+npx sanity dev
 ```
 
-Set `SANITY_PROJECT_ID` and `SANITY_DATASET` (default `production`) in your shell before running.
+The Studio opens at `http://localhost:3333`.
 
-## 2. Deploy Sanity Studio
+## 2. Check and deploy
 
-```sh
-cd sanity
-npx sanity@latest deploy
+```powershell
+cd C:\Users\PC\GSC_tech\sanity
+npm run check
+npx sanity deploy --dry-run
+npx sanity deploy
 ```
 
-This hosts your Studio at `https://<your-studio-name>.sanity.studio` where you can upload projects, approved client reviews, and blog posts.
+`npm run check` type-checks the configuration and validates the schemas. `--dry-run` reports what
+would be deployed without uploading anything.
 
-## 3. Migrate the 12 existing projects (idempotent)
+The Studio is live at https://ju0suhwf.sanity.studio. Later deploys update that same Studio, using
+the `appId` in `sanity.cli.ts`. Deploying does not change any project, review or post documents.
 
-Preview the 12 documents without writing:
+## 3. Project migration (already done)
 
-```sh
+The 12 projects are already in the `production` dataset. To preview what the script would prepare,
+without writing, run it from the repository root:
+
+```powershell
+cd C:\Users\PC\GSC_tech
 node scripts/migrate-projects-to-sanity.ts --dry-run
 ```
 
-Write them to Sanity (uses deterministic `project-<slug>` IDs and `createIfNotExists` to prevent duplicates):
+To write any missing projects, using the credentials in the git-ignored root `.env` (existing
+documents are left untouched):
 
-```sh
-SANITY_PROJECT_ID=<your-project-id> SANITY_DATASET=production SANITY_API_TOKEN=<write-token> node scripts/migrate-projects-to-sanity.ts --write
+```powershell
+cd C:\Users\PC\GSC_tech
+node --env-file=.env scripts/migrate-projects-to-sanity.ts --write
 ```
 
 ## 4. Connect the Astro website & Vercel
 
 1. In Sanity Manage → **API → CORS Origins**, add `http://localhost:4321` and your Vercel production/preview URLs.
 2. In Vercel → **Project Settings → Environment Variables**, add:
-   - `SANITY_PROJECT_ID` = `<your-project-id>`
+   - `SANITY_PROJECT_ID` = `ju0suhwf`
    - `SANITY_DATASET` = `production`
    - `SANITY_API_VERSION` = `2026-01-01`
    - (Optional, server-only if dataset is private) `SANITY_API_TOKEN` = `<read-token>`

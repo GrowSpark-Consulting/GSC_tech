@@ -1,6 +1,7 @@
-export default {
-  api: {
-    projectId: process.env.SANITY_PROJECT_ID ?? process.env.PUBLIC_SANITY_PROJECT_ID ?? '',
-    dataset: process.env.SANITY_DATASET ?? 'production',
-  },
-};
+import { defineCliConfig } from 'sanity/cli';
+import { dataset, projectId } from './project';
+
+export default defineCliConfig({
+  api: { projectId, dataset },
+  deployment: { appId: 'nydbvqo2m161tx3glgcyw8cn' },
+});

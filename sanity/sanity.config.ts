@@ -1,18 +1,16 @@
+import { defineConfig } from 'sanity';
+import { structureTool } from 'sanity/structure';
+import { dataset, projectId } from './project';
 import { schemaTypes } from './schemas';
 
-/**
- * Sanity Studio v3 configuration.
- * Set SANITY_PROJECT_ID (and optionally SANITY_DATASET, default "production") before running
- * `npx sanity dev` or `npx sanity deploy` from the `sanity/` directory.
- */
-export const sanityConfig = {
+/** Sanity Studio configuration. Run Studio commands from the `sanity/` directory. */
+export default defineConfig({
   name: 'gsc-tech',
   title: 'Grow Spark Tech CMS',
-  projectId: process.env.SANITY_PROJECT_ID ?? process.env.PUBLIC_SANITY_PROJECT_ID ?? '',
-  dataset: process.env.SANITY_DATASET ?? 'production',
+  projectId,
+  dataset,
+  plugins: [structureTool()],
   schema: {
     types: schemaTypes,
   },
-};
-
-export default sanityConfig;
+});
